@@ -74,6 +74,7 @@ export class Player {
   private getTextureForWeapon(weapon: WeaponId): string {
     if (weapon === 'combat_knife') return 'char_pliskin_knife';
     if (weapon === 'ens_shotgun') return 'char_pliskin_shotgun';
+    if (weapon === 'smg_tech_assault') return 'char_pliskin_smg';
     return 'char_pliskin';
   }
 

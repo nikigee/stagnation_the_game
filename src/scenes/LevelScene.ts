@@ -5,7 +5,6 @@ import type {
   LevelDefinition,
   LevelId,
   LevelPhase,
-  PartyMemberId,
   ZoneDefinition,
 } from '@/core/Types';
 import type { RectBounds } from '@/core/Geometry';
@@ -64,7 +63,7 @@ export class LevelScene extends Phaser.Scene {
   private player!: Player;
   private enemies: Enemy[] = [];
   private turret: Turret | null = null;
-  private partyAllies = new Map<PartyMemberId, PartyAlly>();
+  private partyAllies = new Map<string, PartyAlly>();
 
   // Zone visual & physics containers
   private zoneObjects: Phaser.GameObjects.GameObject[] = [];
@@ -318,6 +317,10 @@ export class LevelScene extends Phaser.Scene {
     } else if (key === '3') {
       const res = this.player.switchWeapon('ens_shotgun');
       this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#ffb000' : '#ff2a4b');
+      this.refreshHUD();
+    } else if (key === '4') {
+      const res = this.player.switchWeapon('smg_tech_assault');
+      this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#33ff88' : '#ff2a4b');
       this.refreshHUD();
     }
   }
@@ -599,7 +602,7 @@ export class LevelScene extends Phaser.Scene {
     for (const cfg of spawns) {
       let ally = this.partyAllies.get(cfg.id);
       if (!ally) {
-        ally = new PartyAlly(this, cfg.id, cfg.x, cfg.y, cfg.angle ?? 0);
+        ally = new PartyAlly(this, cfg.id, cfg.x, cfg.y, cfg.angle ?? 0, cfg.customProfile);
         this.partyAllies.set(cfg.id, ally);
       } else {
         ally.setPosition(cfg.x, cfg.y);

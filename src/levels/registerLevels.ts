@@ -1,4 +1,6 @@
 import { levelRegistry } from './LevelRegistry';
+import { GROTTO_LEVEL_DEFINITION } from './grotto/grottoMapData';
+import { GrottoController } from './grotto/GrottoController';
 import { SUITES_LEVEL_DEFINITION } from './suites/suitesMapData';
 import { SuitesController } from './suites/SuitesController';
 
@@ -7,6 +9,11 @@ let registered = false;
 export function registerAllLevels(): void {
   if (registered) return;
   registered = true;
+
+  levelRegistry.register({
+    definition: GROTTO_LEVEL_DEFINITION,
+    createController: (host) => new GrottoController(host),
+  });
 
   levelRegistry.register({
     definition: SUITES_LEVEL_DEFINITION,

@@ -19,8 +19,8 @@ function deepClone<T>(obj: T): T {
 }
 
 export function createInitialSaveData(
-  levelId: LevelId = 'act1_suites_la_rosiere',
-  zoneId = 'floor1_street_lobby',
+  levelId: LevelId = 'act1_halo_grotto',
+  zoneId = 'grotto_bar',
 ): CampaignSaveData {
   const defaultLore = LORE_ENTRIES.filter((entry) => entry.unlockedByDefault).map((e) => e.id);
   return {
@@ -28,7 +28,7 @@ export function createInitialSaveData(
     savedAt: new Date().toISOString(),
     currentLevelId: levelId,
     currentZoneId: zoneId,
-    unlockedLevels: ['act1_suites_la_rosiere'],
+    unlockedLevels: ['act1_halo_grotto', 'act1_suites_la_rosiere'],
     completedLevels: [],
     flags: {},
     evidence: [],
@@ -41,6 +41,7 @@ export function createInitialSaveData(
         pistol_9mm: 12,
         combat_knife: 0,
         ens_shotgun: 0,
+        smg_tech_assault: 0,
       },
       unlockedWeapons: ['pistol_9mm', 'combat_knife'],
       stims: 2,
@@ -62,20 +63,62 @@ export class CampaignState implements CampaignStateReader {
 
   constructor(initial?: CampaignSaveData | null) {
     this.data = initial ? deepClone(initial) : createInitialSaveData();
+    this.migrateLoadedData();
   }
 
-  reset(levelId: LevelId = 'act1_suites_la_rosiere', zoneId = 'floor1_street_lobby'): void {
-    this.data = createInitialSaveData(levelId, zoneId);
+  private migrateLoadedData(): void {
+    if (this.data.player.ammo.smg_tech_assault === undefined) {
+      this.data.player.ammo.smg_tech_assault = 0;
+    }
+    for (const id of ['act1_halo_grotto', 'act1_suites_la_rosiere'] as LevelId[]) {
+      if (!this.data.unlockedLevels.includes(id)) {
+        this.data.unlockedLevels.push(id);
+      }
+    }
+    for (const entry of LORE_ENTRIES) {
+      if (entry.unlockedByDefault && !this.data.lore.includes(entry.id)) {
+        this.data.lore.push(entry.id);
+      }
+    }
+  }
+
+  reset(levelId: LevelId = 'act1_halo_grotto', zoneId = ''): void {
+    const resolvedZone =
+      zoneId || (levelId === 'act1_halo_grotto' ? 'grotto_bar' : 'floor1_street_lobby');
+    this.data = createInitialSaveData(levelId, resolvedZone);
     this.checkpoint = null;
     eventBus.emit('state:changed');
   }
 
   loadFromSave(saveData: CampaignSaveData): void {
     this.data = deepClone(saveData);
-    // Ensure any newly introduced default lore or party entries exist
-    for (const entry of LORE_ENTRIES) {
-      if (entry.unlockedByDefault && !this.data.lore.includes(entry.id)) {
-        this.data.lore.push(entry.id);
+    this.migrateLoadedData();
+    this.checkpoint = null;
+    eventBus.emit('state:changed');
+  }
+
+  /**
+   * Advances to the next campaign chapter while preserving looted weapons,
+   * Eurocredits, Stims, unlocked Lore Codex, flags, and combat stats.
+   */
+  advanceToChapter(nextLevelId: LevelId, nextZoneId: string): void {
+    this.data.currentLevelId = nextLevelId;
+    this.data.currentZoneId = nextZoneId;
+    if (!this.data.unlockedLevels.includes(nextLevelId)) {
+      this.data.unlockedLevels.push(nextLevelId);
+    }
+    // Restore combat readiness for the fresh chapter while preserving gear & ammo
+    this.data.player.hp = this.data.player.maxHp;
+    this.data.player.ammo.pistol_9mm = 12;
+    if (
+      this.data.player.unlockedWeapons.includes('smg_tech_assault') &&
+      (this.data.player.ammo.smg_tech_assault ?? 0) < 25
+    ) {
+      this.data.player.ammo.smg_tech_assault = 25;
+    }
+    for (const member of Object.values(this.data.party)) {
+      if (member.status === 'ko' || member.status === 'injured') {
+        member.status = 'active';
       }
     }
     this.checkpoint = null;

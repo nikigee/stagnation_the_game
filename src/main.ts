@@ -10,6 +10,7 @@ import { eventBus } from '@/core/EventBus';
 import { UIManager } from '@/ui/UIManager';
 import { BootScene } from '@/scenes/BootScene';
 import { MenuBackdropScene } from '@/scenes/MenuBackdropScene';
+import { CinematicScene } from '@/scenes/CinematicScene';
 import { LevelScene } from '@/scenes/LevelScene';
 
 function bootstrap(): void {
@@ -65,35 +66,78 @@ function bootstrap(): void {
         debug: false,
       },
     },
-    scene: [BootScene, MenuBackdropScene, LevelScene],
+    scene: [BootScene, MenuBackdropScene, CinematicScene, LevelScene],
   });
 
+  const stopActiveScenes = () => {
+    if (game.scene.isActive('MenuBackdropScene')) {
+      game.scene.stop('MenuBackdropScene');
+    }
+    if (game.scene.isActive('CinematicScene')) {
+      game.scene.stop('CinematicScene');
+    }
+    if (game.scene.isActive('LevelScene')) {
+      game.scene.stop('LevelScene');
+    }
+  };
+
   // Scene routing via EventBus
-  eventBus.on('scene:launch-level', ({ levelId, fromSave }) => {
+  eventBus.on('scene:launch-level', ({ levelId, fromSave, carryOver }) => {
     sound.init();
     dialogue.clear();
     ui.mainMenu.hide();
     ui.dossier.close();
     ui.modals.closeAll();
 
-    if (fromSave) {
-      const loaded = saveManager.load();
-      if (loaded) {
-        state.loadFromSave(loaded);
+    if (!carryOver) {
+      if (fromSave) {
+        const loaded = saveManager.load();
+        if (loaded) {
+          state.loadFromSave(loaded);
+        } else {
+          state.reset(levelId);
+        }
       } else {
         state.reset(levelId);
       }
-    } else {
-      state.reset(levelId);
     }
 
-    if (game.scene.isActive('MenuBackdropScene')) {
-      game.scene.stop('MenuBackdropScene');
-    }
-    if (game.scene.isActive('LevelScene')) {
-      game.scene.stop('LevelScene');
-    }
+    eventBus.emit('cutscene:active', { active: false });
+    eventBus.emit('cinematic:hud', { visible: false });
+    stopActiveScenes();
     game.scene.start('LevelScene', { levelId, fromSave: Boolean(fromSave) });
+  });
+
+  eventBus.on('scene:launch-cinematic', ({ cinematicId, nextLevelId }) => {
+    sound.init();
+    dialogue.clear();
+    ui.mainMenu.hide();
+    ui.dossier.close();
+    ui.modals.closeAll();
+    ui.hud.setVisible(false);
+
+    state.reset(nextLevelId);
+
+    stopActiveScenes();
+    game.scene.start('CinematicScene', { cinematicId, nextLevelId });
+  });
+
+  eventBus.on('scene:continue-next-level', ({ nextLevelId }) => {
+    sound.init();
+    dialogue.clear();
+    ui.mainMenu.hide();
+    ui.dossier.close();
+    ui.modals.closeAll();
+
+    const nextZoneId =
+      nextLevelId === 'act1_suites_la_rosiere' ? 'floor1_street_lobby' : 'grotto_bar';
+    state.advanceToChapter(nextLevelId, nextZoneId);
+    saveManager.save(state.serialize());
+
+    eventBus.emit('cutscene:active', { active: false });
+    eventBus.emit('cinematic:hud', { visible: false });
+    stopActiveScenes();
+    game.scene.start('LevelScene', { levelId: nextLevelId, fromSave: false });
   });
 
   eventBus.on('scene:return-menu', () => {
@@ -101,7 +145,12 @@ function bootstrap(): void {
     ui.dossier.close();
     ui.modals.closeAll();
     ui.hud.setVisible(false);
+    eventBus.emit('cinematic:hud', { visible: false });
+    eventBus.emit('cutscene:active', { active: false });
 
+    if (game.scene.isActive('CinematicScene')) {
+      game.scene.stop('CinematicScene');
+    }
     if (game.scene.isActive('LevelScene')) {
       game.scene.stop('LevelScene');
     }

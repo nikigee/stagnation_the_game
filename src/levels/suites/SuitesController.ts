@@ -511,8 +511,10 @@ export class SuitesController implements LevelController {
       nextLeadTitle: 'NEXT LEAD: OXXO CONVENIENCE STORE',
       debriefParagraph:
         'The ENS cleanup cell is neutralized. Sav didn’t survive the breach, Kostika is groaning on the hardwood floor after eating a Shroud blast mid-SCON charge, and Damian’s suite revealed PROJECT: Athena and his mysterious collaborator Hades. Bituitus’s burner phone points straight to the OXXO Convenience Store safe house.',
-      entryRouteLabel: describeSuitesEntryRoute(state),
-      eliseOutcomeLabel: describeEliseOutcome(state),
+      highlights: [
+        { label: 'INFILTRATION ROUTE', value: describeSuitesEntryRoute(state) },
+        { label: 'ELISE STANDOFF', value: describeEliseOutcome(state) },
+      ],
       evidenceFound: state.getEvidenceCount('act1_suites_la_rosiere'),
       evidenceTotal: state.getTotalEvidenceForLevel('act1_suites_la_rosiere'),
       kills: stats.kills,
@@ -594,13 +596,16 @@ export class SuitesController implements LevelController {
     this.host.rebuildZoneWallsAndProps();
     this.host.refreshHUD();
 
+    const usedScanner = Boolean(state.getFlag('grotto.techscannerLooted'));
     dialogue.enqueue([
       {
         speaker: 'MITCH [CODEC]',
         portrait: 'mitch',
         mode: 'codec',
         freq: 'FREQ 140.85',
-        text: 'Clean bypass, Pliskin—just like Morocco. Your crew’s slipping in behind you. Head upstairs to Floor 2.',
+        text: usedScanner
+          ? 'That Techscanner you lifted from the Grizzly Grotto tore right through their mag-lock! Your crew’s slipping in behind you—head upstairs to Floor 2.'
+          : 'Clean bypass, Pliskin—just like Morocco. Your crew’s slipping in behind you. Head upstairs to Floor 2.',
       },
     ]);
   }

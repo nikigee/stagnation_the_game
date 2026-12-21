@@ -29,17 +29,22 @@ export interface ChapterMeta {
   tags: string[];
 }
 
-export type WeaponId = 'pistol_9mm' | 'combat_knife' | 'ens_shotgun';
+export type WeaponId = 'pistol_9mm' | 'combat_knife' | 'ens_shotgun' | 'smg_tech_assault';
 
 export type SfxName =
   | 'codec'
   | 'pistol'
   | 'shotgun'
+  | 'smg'
   | 'knife'
   | 'laser'
   | 'laser_lock'
   | 'psy_charge'
   | 'psy_blast'
+  | 'virus_surge'
+  | 'alarm'
+  | 'wind'
+  | 'phone_ring'
   | 'impact'
   | 'pickup'
   | 'hack'
@@ -50,11 +55,18 @@ export type SfxName =
   | 'reload'
   | 'ricochet';
 
-export type MusicMode = 'menu' | 'explore' | 'apartment' | 'combat' | 'victory';
+export type MusicMode =
+  | 'menu'
+  | 'cinematic'
+  | 'grotto_ambient'
+  | 'explore'
+  | 'apartment'
+  | 'combat'
+  | 'victory';
 
 export interface WeaponSpec {
   id: WeaponId;
-  slot: 1 | 2 | 3;
+  slot: 1 | 2 | 3 | 4;
   name: string;
   shortName: string;
   kind: 'ranged' | 'melee';
@@ -110,6 +122,9 @@ export type PartyMemberStatus = 'active' | 'injured' | 'ko' | 'absent';
 export type PortraitId =
   | 'mitch'
   | 'pliskin'
+  | 'rich'
+  | 'damian'
+  | 'bartender'
   | 'sav'
   | 'marcus'
   | 'houston'
@@ -379,12 +394,13 @@ export interface VictorySummaryData {
   title: string;
   nextLeadTitle: string;
   debriefParagraph: string;
-  entryRouteLabel: string;
-  eliseOutcomeLabel: string;
+  highlights: Array<{ label: string; value: string }>;
   evidenceFound: number;
   evidenceTotal: number;
   kills: number;
   shotsFired: number;
   restarts: number;
   eurocredits: number;
+  nextLevelId?: LevelId;
+  nextLevelLabel?: string;
 }

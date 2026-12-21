@@ -1,5 +1,7 @@
 import type { AppServices } from '@/core/AppContext';
-import { CAMPAIGN_CHAPTERS } from '@/data/campaign';
+import type { LevelId } from '@/core/Types';
+import { CAMPAIGN_CHAPTERS, getChapterMeta } from '@/data/campaign';
+import { EVIDENCE_BY_ID, EVIDENCE_LIST } from '@/data/evidence';
 import { PARTY_ORDER, PARTY_PROFILES } from '@/data/party';
 import { eventBus } from '@/core/EventBus';
 
@@ -43,7 +45,7 @@ export class MainMenuUI {
       <div class="menu-shell">
         <div class="menu-hero">
           <div>
-            <div class="menu-kicker">PARIS 2070s // BAY STATE CITY // NEW YORK</div>
+            <div class="menu-kicker">PARIS 2083 // BAY STATE CITY // NEW YORK</div>
             <h1 class="menu-title">CYBERPUNK: STAGNATION</h1>
             <div class="menu-tagline">A 3-Act Cyberpunk Tactical Action-Investigation Adaptation</div>
           </div>
@@ -61,10 +63,20 @@ export class MainMenuUI {
     const body = this.root.querySelector<HTMLDivElement>('#menu-body-slot')!;
 
     if (this.activeTab === 'home') {
+      const saveChapterTitle = save
+        ? getChapterMeta(save.currentLevelId)?.title ?? save.currentLevelId
+        : '';
+      const saveEvidenceFound = save
+        ? save.evidence.filter((id) => EVIDENCE_BY_ID[id]?.levelId === save.currentLevelId).length
+        : 0;
+      const saveEvidenceTotal = save
+        ? EVIDENCE_LIST.filter((e) => e.levelId === save.currentLevelId).length
+        : 0;
+
       const saveInfo = save
         ? `<div class="save-badge">
             <b>SAVED OPERATION DETECTED</b><br/>
-            Chapter: Suites La Rosière | Clues: ${save.evidence.length}/5 | Credits: €${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
+            Chapter: ${saveChapterTitle} | Clues: ${saveEvidenceFound}/${saveEvidenceTotal} | Credits: €${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
            </div>`
         : `<div class="save-badge" style="border-color: rgba(148,163,184,0.3); color: #94a3b8; background: rgba(15,23,42,0.5);">
             No active operation save detected. Ready for fresh deployment.
@@ -76,8 +88,8 @@ export class MainMenuUI {
             ${
               save
                 ? `<button type="button" class="primary-btn" id="btn-menu-continue">CONTINUE OPERATION</button>
-                   <button type="button" class="secondary-btn" id="btn-menu-new">NEW DEMO RUN — SUITES LA ROSIÈRE</button>`
-                : `<button type="button" class="primary-btn" id="btn-menu-new">DEPLOY: SUITES LA ROSIÈRE (DEMO)</button>`
+                   <button type="button" class="secondary-btn" id="btn-menu-new">NEW CAMPAIGN — CH. 1: THE GRIZZLY GROTTO</button>`
+                : `<button type="button" class="primary-btn" id="btn-menu-new">DEPLOY: ACT I, CH. 1 (2083)</button>`
             }
             <button type="button" class="secondary-btn" id="btn-menu-open-chapters">VIEW 3-ACT CAMPAIGN ROADMAP</button>
             <button type="button" class="secondary-btn" id="btn-menu-open-settings">AUDIO &amp; DISPLAY SETTINGS</button>
@@ -85,18 +97,18 @@ export class MainMenuUI {
           </div>
 
           <div class="brief-card">
-            <h3>PLAYABLE VERTICAL SLICE // ACT I, CH. 2</h3>
+            <h3>ACT I (2083) — CH. 1 &amp; CH. 2 PLAYABLE</h3>
             <p>
-              Rain hammers the neon asphalt opposite <b>Arasake Noodle Soup</b>. You are <b>Iroquois Pliskin</b>—ex-soldier tracking the fallout of hacker Damian’s murder at the Grizzly Grotto.
+              Twenty years after The Incursion, technological progress has flatlined beneath neon rain and megacorp stagnation. You are <b>Iroquois Pliskin</b>—dropping 20,000ft into restricted <b>Paris 2083</b> airspace to meet war buddy Detective Mitch.
             </p>
             <p>
-              <b>Three ways inside:</b> Bluff or bribe Sav at the security intercom, hack the west side-alley lock, or slip past Arasake Noodle Soup onto the elevated <b>overpass bridge</b> and vault straight onto Damian’s open balcony. Uncover <b>PROJECT: Athena</b> and his enigmatic partner <b>Hades</b> before the ENS cleanup squad tears the lobby apart.
+              <b>Two interconnected chapters:</b> Explore <b>The Grizzly Grotto</b> beside the Seine before an <b>ENS</b> hit squad guns down hacker Damian, then carry your looted gear and clues into <b>Suites La Rosière</b> to uncover <b>PROJECT: Athena</b> and <b>Hades</b>.
             </p>
             <div class="tag-row">
-              <span class="tag-pill playable">PLAYABLE NOW</span>
-              <span class="tag-pill">3 ENTRY ROUTES</span>
+              <span class="tag-pill playable">CH. 1 &amp; CH. 2 PLAYABLE</span>
+              <span class="tag-pill">HALO INTRO CUTSCENE</span>
               <span class="tag-pill">MGS CODEC 140.85</span>
-              <span class="tag-pill">PHASER 3 ENGINE</span>
+              <span class="tag-pill">GEAR CARRYOVER</span>
             </div>
           </div>
         </div>
@@ -112,9 +124,9 @@ export class MainMenuUI {
 
       body.querySelector('#btn-menu-new')?.addEventListener('click', () => {
         eventBus.emit('audio:sfx', { name: 'ui_click' });
-        eventBus.emit('scene:launch-level', {
-          levelId: 'act1_suites_la_rosiere',
-          fromSave: false,
+        eventBus.emit('scene:launch-cinematic', {
+          cinematicId: 'ch1_intro',
+          nextLevelId: 'act1_halo_grotto',
         });
       });
 
@@ -147,13 +159,18 @@ export class MainMenuUI {
                     <div style="font-size:10px; color:#8ea4bc; margin-bottom:6px;">${ch.location}</div>
                     <p class="chapter-desc">${ch.summary}</p>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
                     <span class="tag-pill ${isPlayable ? 'playable' : 'locked'}">
-                      ${isPlayable ? 'PLAYABLE DEMO' : 'IN DEVELOPMENT'}
+                      ${isPlayable ? 'PLAYABLE NOW' : 'IN DEVELOPMENT'}
                     </span>
                     ${
                       isPlayable
-                        ? `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch="${ch.id}">LAUNCH</button>`
+                        ? ch.id === 'act1_halo_grotto'
+                          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+                               <button type="button" class="primary-btn" style="padding:7px 12px; font-size:11px;" data-launch-cinematic="${ch.id}">LAUNCH (INTRO)</button>
+                               <button type="button" class="secondary-btn" style="padding:7px 10px; font-size:11px;" data-launch-level="${ch.id}">SKIP TO BAR</button>
+                             </div>`
+                          : `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch-level="${ch.id}">LAUNCH</button>`
                         : ''
                     }
                   </div>
@@ -165,11 +182,21 @@ export class MainMenuUI {
         })
         .join('');
 
-      body.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach((btn) => {
+      body.querySelectorAll<HTMLButtonElement>('[data-launch-cinematic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          eventBus.emit('audio:sfx', { name: 'ui_click' });
+          eventBus.emit('scene:launch-cinematic', {
+            cinematicId: 'ch1_intro',
+            nextLevelId: btn.dataset.launchCinematic as LevelId,
+          });
+        });
+      });
+
+      body.querySelectorAll<HTMLButtonElement>('[data-launch-level]').forEach((btn) => {
         btn.addEventListener('click', () => {
           eventBus.emit('audio:sfx', { name: 'ui_click' });
           eventBus.emit('scene:launch-level', {
-            levelId: btn.dataset.launch as 'act1_suites_la_rosiere',
+            levelId: btn.dataset.launchLevel as LevelId,
             fromSave: false,
           });
         });
@@ -192,7 +219,7 @@ export class MainMenuUI {
           <div><b>WASD / ARROWS</b> — Move</div>
           <div><b>MOUSE + LMB</b> — Aim &amp; Shoot / Slash</div>
           <div><b>SPACE / RMB</b> — Tactical Dash</div>
-          <div><b>1 / 2 / 3</b> — 9mm / Knife / Shotgun</div>
+          <div><b>1 / 2 / 3 / 4</b> — 9mm / Knife / Shotgun / SMG</div>
           <div><b>E</b> — Interact / Talk / Vault</div>
           <div><b>C</b> — Mitch Codec (140.85)</div>
           <div><b>TAB</b> — Case Dossier &amp; Lore</div>

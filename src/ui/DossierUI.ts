@@ -1,4 +1,5 @@
 import type { AppServices } from '@/core/AppContext';
+import { getChapterMeta } from '@/data/campaign';
 import { EVIDENCE_LIST, LORE_ENTRIES } from '@/data/evidence';
 import { PARTY_ORDER, PARTY_PROFILES } from '@/data/party';
 import { eventBus } from '@/core/EventBus';
@@ -45,12 +46,17 @@ export class DossierUI {
 
   render(): void {
     const state = this.services.state;
+    const currentLevelId = state.getCurrentLevelId();
+    const chapterTitle =
+      getChapterMeta(currentLevelId)?.title.toUpperCase() ?? 'ACTIVE CASE';
+    const evidenceFound = state.getEvidenceCount(currentLevelId);
+    const evidenceTotal = state.getTotalEvidenceForLevel(currentLevelId);
     const unlockedLore = new Set(state.getUnlockedLoreIds());
 
     let contentHtml = '';
     if (this.tab === 'evidence') {
       const levelEvidence = EVIDENCE_LIST.filter(
-        (ev) => ev.levelId === state.getCurrentLevelId(),
+        (ev) => ev.levelId === currentLevelId,
       );
       contentHtml = `<div class="evidence-grid">${levelEvidence
         .map((ev) => {
@@ -58,7 +64,7 @@ export class DossierUI {
           return `
             <div class="ev-card ${found ? 'found' : ''}">
               <h4>${found ? '✓ ' : '✗ [LOCKED] '}${ev.title}</h4>
-              <p>${found ? ev.detail : 'Unexamined. Sweep Damian’s apartment on Floor 2 to log this evidence.'}</p>
+              <p>${found ? ev.detail : 'Unexamined. Explore the area and inspect key terminals or bodies to log this clue.'}</p>
             </div>
           `;
         })
@@ -96,15 +102,15 @@ export class DossierUI {
     this.backdrop.innerHTML = `
       <div class="modal-panel">
         <div class="modal-header">
-          <h2 class="modal-title">CASE DOSSIER // SUITES LA ROSIÈRE</h2>
+          <h2 class="modal-title">CASE DOSSIER // ${chapterTitle}</h2>
           <button type="button" class="secondary-btn" id="btn-dossier-close">CLOSE [TAB]</button>
         </div>
         <div style="font-size:12px; color:#ffb000; margin-bottom:12px;">
-          CURRENT OBJECTIVE: ${this.objectiveText || 'INFILTRATE SUITES LA ROSIÈRE'}
+          CURRENT OBJECTIVE: ${this.objectiveText || 'INVESTIGATE THE SCENE'}
         </div>
         <div class="dossier-tabs">
           <button type="button" class="menu-tab-btn ${this.tab === 'evidence' ? 'active' : ''}" data-dtab="evidence">
-            EVIDENCE (${state.getEvidenceCount(state.getCurrentLevelId())}/5)
+            EVIDENCE (${evidenceFound}/${evidenceTotal})
           </button>
           <button type="button" class="menu-tab-btn ${this.tab === 'party' ? 'active' : ''}" data-dtab="party">
             PARTY ROSTER (5)

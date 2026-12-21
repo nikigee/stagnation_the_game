@@ -7,23 +7,23 @@ import type { CutsceneSystem } from '@/systems/CutsceneSystem';
 import type { Player } from '@/entities/Player';
 import type { Enemy } from '@/entities/Enemy';
 import type { Turret } from '@/entities/Turret';
-import type { PartyAlly } from '@/entities/PartyAlly';
+import type { PartyAlly, AllyVisualProfile } from '@/entities/PartyAlly';
 import type {
   EnemyType,
   InteractableRuntime,
   LevelDefinition,
   LevelId,
   LevelPhase,
-  PartyMemberId,
   VictorySummaryData,
 } from '@/core/Types';
 
 export interface PartySpawnConfig {
-  id: PartyMemberId;
+  id: string;
   x: number;
   y: number;
   angle?: number;
   ko?: boolean;
+  customProfile?: AllyVisualProfile;
 }
 
 export interface LevelHostContext {
@@ -45,7 +45,7 @@ export interface LevelHostContext {
   setTurret(turret: Turret | null): void;
   getTurret(): Turret | null;
   syncPartyAllies(spawns: PartySpawnConfig[]): void;
-  getPartyAllies(): Map<PartyMemberId, PartyAlly>;
+  getPartyAllies(): Map<string, PartyAlly>;
   refreshHUD(): void;
   setCameraOverride(x: number, y: number): void;
   clearCameraOverride(): void;

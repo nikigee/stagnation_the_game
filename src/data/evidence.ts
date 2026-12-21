@@ -1,6 +1,49 @@
 import type { EvidenceItem, LoreEntry } from '@/core/Types';
 
 export const EVIDENCE_LIST: EvidenceItem[] = [
+  // ================= CH. 1 — THE GRIZZLY GROTTO =================
+  {
+    id: 'grotto_cctv',
+    levelId: 'act1_halo_grotto',
+    order: 1,
+    shortTitle: 'Bar CCTV — Bridge Surveillance',
+    title: '1. Owner’s Office CCTV — Hooded Figures on the Bridge',
+    detail:
+      'Grainy monochrome footage from the Grizzly Grotto’s exterior cameras: unmarked vans idling across the bridge and masked ENS spotters watching the entrance through the rain.',
+    loreUnlocks: ['grizzly_grotto'],
+  },
+  {
+    id: 'grotto_techscanner',
+    levelId: 'act1_halo_grotto',
+    order: 2,
+    shortTitle: 'Techscanner Microcomp',
+    title: '2. Owner’s Bedroom — Handheld Techscanner',
+    detail:
+      'A pocket diagnostic microcomp fitted with I/O probes and schematic overlays. Useful for diagnosing cyberware faults and slicing low-security electronic keylocks faster.',
+    loreUnlocks: ['techscanner_lore'],
+  },
+  {
+    id: 'grotto_damian_upload',
+    levelId: 'act1_halo_grotto',
+    order: 3,
+    shortTitle: 'Damian’s Emergency Upload',
+    title: '3. Damian’s Corpse — Unfinished Bio-Tech Virus Transfer',
+    detail:
+      'Before ENS assassins gunned him down beside the DJ stage, runaway programmer Damian forcibly jacked his cable into Skye’s neural port—dumping an unstable, unfinished bio-tech virus built against something called "Athena".',
+    loreUnlocks: ['damian_hacker', 'project_athena'],
+  },
+  {
+    id: 'grotto_ens_phone',
+    levelId: 'act1_halo_grotto',
+    order: 4,
+    shortTitle: 'ENS Burner — Suites La Rosière',
+    title: '4. ENS Assassin’s Burner Phone — Bituitus Orders',
+    detail:
+      'Encrypted SMS from "Bituitus": "Confirm target Damian eliminated at Grizzly Grotto. Next cleanup squad moves on his hideout at Suites La Rosière (opposite Arasake Noodle Soup) at 19:30."',
+    loreUnlocks: ['suites_la_rosiere', 'ens'],
+  },
+
+  // ================= CH. 2 — SUITES LA ROSIÈRE =================
   {
     id: 'server',
     levelId: 'act1_suites_la_rosiere',
@@ -57,6 +100,54 @@ export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
 );
 
 export const LORE_ENTRIES: LoreEntry[] = [
+  {
+    id: 'age_of_stagnation_2083',
+    category: 'location',
+    title: '2083 — The Age of Stagnation',
+    summary:
+      'Earth decays beneath risen seas and mega-city overcrowding after the Northern Arctic ice melted in the 2050s. Strangest of all, real technological progression has mysteriously stalled since the mid-2060s—twenty years of slick ads masking hollow, marginal revisions.',
+    unlockedByDefault: true,
+  },
+  {
+    id: 'three_superpowers',
+    category: 'faction',
+    title: 'The Three Superpowers & Scottish Proxy War',
+    summary:
+      'A frozen Cold War divides the globe between the United States & Allies, the federalized European Union (formed in 2035), and the Sino-Russian Confederacy. Tensions boiled over in the 2058–2061 Scottish Proxy War until a devastating storm shattered England’s economic centers.',
+    unlockedByDefault: true,
+  },
+  {
+    id: 'the_incursion',
+    category: 'tech',
+    title: 'The Incursion (2060–2065)',
+    summary:
+      'Global psionic storms tore through technological infrastructure worldwide, abruptly halting a looming World War III and exposing humanity to an immaterial psionic realm called The Shroud—and pockets of psychic energy that changed reality forever.',
+    unlockedByDefault: true,
+  },
+  {
+    id: 'megacorps_2083',
+    category: 'faction',
+    title: 'The Big Three Megacorps',
+    summary:
+      'NanoDigital (US — invented functional nanomachines in 2036), ZhengIO (China — robotics & nano-augmentations), and ForeignLegion (France — massive PMC forged during the Scottish War and now the EU’s premier military contractor).',
+    unlockedByDefault: true,
+  },
+  {
+    id: 'air_rich',
+    category: 'person',
+    title: 'Rich ("Air-Rich" Smuggler Pilot)',
+    summary:
+      'Pliskin’s eccentric twin-engine VTOL pilot who runs covert, no-bag-check drops into restricted EU airspace. "Civvy stuff has better amenities, but I don’t check your bags on boarding."',
+    unlockedByDefault: true,
+  },
+  {
+    id: 'grizzly_grotto',
+    category: 'location',
+    title: 'The Grizzly Grotto',
+    summary:
+      'A dim, sticky-floored Paris bar perched beside a rainy bridge over the Seine. Lit mostly by blinding ad screens and glitchy vending machines—and home to ambient DJ Skye.',
+    unlockedByDefault: true,
+  },
   {
     id: 'ens',
     category: 'faction',
@@ -116,6 +207,20 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Bituitus & OXXO Safe House',
     summary:
       'Recovered from the ENS hit squad’s burner phone: "Bituitus" ordered the cleanup of Damian’s suite and instructed operatives to regroup at an OXXO Convenience Store safe house.',
+  },
+  {
+    id: 'damian_hacker',
+    category: 'person',
+    title: 'Damian (Runaway Programmer)',
+    summary:
+      'A paranoid U.S. programmer who faked his death and vanished into Paris. Hunted down and murdered by the ENS at the Grizzly Grotto—moments after uploading an unfinished virus into Skye’s skull.',
+  },
+  {
+    id: 'techscanner_lore',
+    category: 'tech',
+    title: 'Techscanner & Kibble',
+    summary:
+      'Techscanners are handheld diagnostic microcomps capable of probing electronics and schematics. Kibble is the mass-produced nutrient paste that looks, smells, and tastes suspiciously like dry pet food.',
   },
 ];
 

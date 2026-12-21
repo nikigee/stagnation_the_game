@@ -26,6 +26,30 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#1e293b',
     accent: '#00f0ff',
   },
+  rich: {
+    bg: '#1c1408',
+    grid: 'rgba(255,176,0,0.18)',
+    skin: '#d9a984',
+    hair: '#3f2e20',
+    coat: '#422006',
+    accent: '#ffb000',
+  },
+  damian: {
+    bg: '#1a0a12',
+    grid: 'rgba(255,42,75,0.18)',
+    skin: '#e5d4cc',
+    hair: '#18181b',
+    coat: '#1e293b',
+    accent: '#33ff88',
+  },
+  bartender: {
+    bg: '#130e1c',
+    grid: 'rgba(148,163,184,0.14)',
+    skin: '#d2a282',
+    hair: '#451a03',
+    coat: '#27272a',
+    accent: '#94a3b8',
+  },
   sav: {
     bg: '#160b10',
     grid: 'rgba(255,42,75,0.16)',
@@ -192,6 +216,24 @@ export function drawCodecPortrait(
       // Corpo tinted shades
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(34, 37, 28, 7);
+    } else if (who === 'rich') {
+      // Aviator headset + tinted pilot visor
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(48, 36, 19, Math.PI * 1.05, -0.05);
+      ctx.stroke();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(34, 37, 28, 7);
+    } else if (who === 'damian') {
+      // Neural datajack temples
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(30, 40, 4, 4);
+      ctx.fillRect(62, 40, 4, 4);
+    } else if (who === 'bartender') {
+      // Thick beard
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(35, 49, 26, 11);
     }
 
     // Eyes / Cyber-visor

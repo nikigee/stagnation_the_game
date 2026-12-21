@@ -1,6 +1,6 @@
 import type { AppServices } from '@/core/AppContext';
 import type { ModalId } from '@/core/Types';
-import { eventBus } from '@/core/EventBus';
+import { eventBus, type CinematicHudPayload } from '@/core/EventBus';
 import { MainMenuUI } from './MainMenuUI';
 import { HUDUI } from './HUDUI';
 import { DialogueUI } from './DialogueUI';
@@ -15,13 +15,44 @@ export class UIManager {
   readonly dossier: DossierUI;
   readonly modals: ModalsUI;
   private crtOverlay: HTMLElement | null;
+  private cinematicHud: HTMLDivElement;
+  private cinKicker: HTMLElement;
+  private cinTitle: HTMLElement;
+  private cinSubtitle: HTMLElement;
+  private cinTelemetry: HTMLElement;
+  private cinSkipBtn: HTMLButtonElement;
   private cutsceneActive = false;
+  private cinematicHudVisible = false;
 
   constructor(root: HTMLElement, services: AppServices) {
     this.services = services;
     this.crtOverlay = document.getElementById('crt-overlay');
 
     this.hud = new HUDUI(root);
+    this.cinematicHud = document.createElement('div');
+    this.cinematicHud.id = 'cinematic-hud';
+    this.cinematicHud.className = 'hidden';
+    this.cinematicHud.innerHTML = `
+      <div class="cinematic-meta">
+        <div class="cinematic-kicker" id="cin-kicker"></div>
+        <div class="cinematic-title" id="cin-title"></div>
+        <div class="cinematic-subtitle" id="cin-subtitle"></div>
+        <div class="cinematic-telemetry" id="cin-telemetry"></div>
+      </div>
+      <button type="button" class="cinematic-skip-btn" id="btn-cinematic-skip">[TAB] SKIP INTRO ▶▶</button>
+    `;
+    root.appendChild(this.cinematicHud);
+
+    this.cinKicker = this.cinematicHud.querySelector('#cin-kicker')!;
+    this.cinTitle = this.cinematicHud.querySelector('#cin-title')!;
+    this.cinSubtitle = this.cinematicHud.querySelector('#cin-subtitle')!;
+    this.cinTelemetry = this.cinematicHud.querySelector('#cin-telemetry')!;
+    this.cinSkipBtn = this.cinematicHud.querySelector('#btn-cinematic-skip')!;
+    this.cinSkipBtn.addEventListener('click', () => {
+      eventBus.emit('audio:sfx', { name: 'ui_click' });
+      eventBus.emit('cinematic:skip');
+    });
+
     this.dialogueUI = new DialogueUI(root, services.dialogue);
     this.dossier = new DossierUI(root, services);
     this.modals = new ModalsUI(root, services);
@@ -63,6 +94,10 @@ export class UIManager {
       document.body.classList.toggle('cutscene', active);
     });
 
+    eventBus.on('cinematic:hud', (payload) => {
+      this.updateCinematicHud(payload);
+    });
+
     eventBus.on('modal:open', ({ id, data }) => {
       this.openModal(id, data);
     });
@@ -88,6 +123,20 @@ export class UIManager {
         }
       }
     });
+  }
+
+  private updateCinematicHud(payload: CinematicHudPayload): void {
+    this.cinematicHudVisible = payload.visible;
+    this.cinematicHud.classList.toggle('hidden', !payload.visible);
+    document.body.classList.toggle('cinematic-mode', payload.visible);
+
+    if (!payload.visible) return;
+
+    this.cinKicker.textContent = payload.kicker ?? '';
+    this.cinTitle.textContent = payload.title ?? '';
+    this.cinSubtitle.textContent = payload.subtitle ?? '';
+    this.cinTelemetry.textContent = payload.telemetry ?? '';
+    this.cinSkipBtn.style.display = payload.canSkip === false ? 'none' : '';
   }
 
   private openModal(id: ModalId, data?: import('@/core/Types').VictorySummaryData): void {
@@ -127,6 +176,13 @@ export class UIManager {
       }
 
       if (this.mainMenu.isVisible()) {
+        return;
+      }
+
+      if (key === 'tab' && this.cinematicHudVisible) {
+        e.preventDefault();
+        eventBus.emit('audio:sfx', { name: 'ui_click' });
+        eventBus.emit('cinematic:skip');
         return;
       }
 

@@ -129,6 +129,32 @@ export class SoundEngine {
             const shimmer = [220, 261.63, 329.63, 293.66];
             this.tone(shimmer[Math.floor(this.step / 8) % shimmer.length], 'sine', 0.45, 0.02, 1100, 'music');
           }
+        } else if (this.mode === 'cinematic') {
+          if (this.step % 16 === 0) {
+            const drone = [41.2, 43.65, 36.71, 49];
+            const f = drone[Math.floor(this.step / 16) % drone.length];
+            this.tone(f, 'sawtooth', 2.4, 0.055, 220, 'music');
+            this.tone(f * 1.5, 'triangle', 2.1, 0.03, 420, 'music');
+          }
+          if (this.step % 12 === 6) {
+            const bells = [329.63, 293.66, 261.63, 246.94];
+            this.tone(bells[Math.floor(this.step / 12) % bells.length], 'sine', 0.65, 0.022, 950, 'music');
+          }
+        } else if (this.mode === 'grotto_ambient') {
+          // Skye's calm ambient cyberpunk club groove
+          if (this.step % 8 === 0) {
+            const chords = [65.41, 73.42, 55, 61.74];
+            const f = chords[Math.floor(this.step / 8) % chords.length];
+            this.tone(f, 'triangle', 1.15, 0.055, 380, 'music');
+            this.tone(f * 2, 'sine', 0.9, 0.025, 760, 'music');
+          }
+          if (this.step % 4 === 2) {
+            const chillArp = [196, 246.94, 293.66, 261.63, 220, 261.63, 329.63, 246.94];
+            this.tone(chillArp[Math.floor(this.step / 4) % chillArp.length], 'sine', 0.35, 0.024, 980, 'music');
+          }
+          if (this.step % 8 === 0) {
+            this.kick(now);
+          }
         } else if (this.mode === 'explore') {
           if (this.step % 8 === 0) {
             const notes = [55, 65.41, 49, 61.74];
@@ -268,6 +294,28 @@ export class SoundEngine {
       case 'shotgun':
         this.noise(0.24, 300, 0.36);
         this.tone(86, 'sawtooth', 0.18, 0.26, 360);
+        break;
+      case 'smg':
+        this.noise(0.045, 1650, 0.14);
+        this.tone(275, 'square', 0.04, 0.1, 1200);
+        break;
+      case 'alarm':
+        this.tone(720, 'sawtooth', 0.14, 0.12, 1600);
+        window.setTimeout(() => this.tone(540, 'sawtooth', 0.16, 0.11, 1400), 150);
+        break;
+      case 'wind':
+        this.noise(0.45, 420, 0.16);
+        this.tone(110, 'sine', 0.35, 0.07, 450);
+        break;
+      case 'phone_ring':
+        this.tone(880, 'sine', 0.11, 0.11);
+        window.setTimeout(() => this.tone(1174.66, 'sine', 0.11, 0.11), 120);
+        window.setTimeout(() => this.tone(880, 'sine', 0.14, 0.11), 250);
+        break;
+      case 'virus_surge':
+        this.noise(0.28, 1200, 0.24);
+        this.tone(180, 'sawtooth', 0.35, 0.19, 1800);
+        window.setTimeout(() => this.tone(920, 'square', 0.22, 0.15, 2400), 90);
         break;
       case 'knife':
         this.noise(0.075, 2500, 0.16);

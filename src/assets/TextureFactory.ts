@@ -273,6 +273,48 @@ export class TextureFactory {
       ctx.strokeStyle = 'rgba(255, 42, 75, 0.12)';
       ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
     });
+
+    // Seine River dark water with neon shimmer
+    createCanvasTex(scene, 'tile_water', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#07111e';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+      ctx.fillRect(8, 14, 24, 2);
+      ctx.fillRect(34, 38, 22, 2);
+      ctx.fillStyle = 'rgba(255, 42, 75, 0.07)';
+      ctx.fillRect(14, 52, 28, 2);
+    });
+
+    // Grizzly Grotto sticky dark club floor
+    createCanvasTex(scene, 'tile_bar_floor', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#17131e';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.06)';
+      ctx.strokeRect(0.5, 0.5, 31, 31);
+      ctx.strokeRect(32.5, 32.5, 31, 31);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(12, 22, 5, 4);
+      ctx.fillRect(46, 48, 4, 3);
+    });
+
+    // DJ stage illuminated floor
+    createCanvasTex(scene, 'tile_stage', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#1d1230';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+      ctx.fillRect(0, h - 4, w, 4);
+    });
+
+    // Industrial storage concrete
+    createCanvasTex(scene, 'tile_storage', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#191d24';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    });
   }
 
   private static generateCharacters(scene: Phaser.Scene): void {
@@ -306,6 +348,62 @@ export class TextureFactory {
         hair: '#4a3525',
         weapon: 'shotgun',
         bandana: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_pliskin_smg', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#33ff88',
+        skin: '#d8b494',
+        hair: '#4a3525',
+        weapon: 'rifle',
+        bandana: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_mitch', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#143828',
+        accent: '#33ff88',
+        skin: '#d8b494',
+        hair: '#2a221c',
+        weapon: 'pistol',
+      });
+    });
+
+    createCanvasTex(scene, 'char_damian', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#33ff88',
+        skin: '#e5d4cc',
+        hair: '#18181b',
+        weapon: 'none',
+      });
+    });
+
+    createCanvasTex(scene, 'char_damian_kia', 44, 28, (ctx) => {
+      drawFallenBody(ctx, '#1e293b', '#33ff88', '#e5d4cc');
+    });
+
+    createCanvasTex(scene, 'char_bartender', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#27272a',
+        accent: '#94a3b8',
+        skin: '#d2a282',
+        hair: '#451a03',
+        weapon: 'none',
+        bulky: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_patron', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#334155',
+        accent: '#64748b',
+        skin: '#d6b49c',
+        hair: '#3f3f46',
+        weapon: 'none',
       });
     });
 
@@ -639,6 +737,182 @@ export class TextureFactory {
       ctx.fillRect(6, 2, 6, 14);
       ctx.fillStyle = '#33ff88';
       ctx.fillRect(7, 4, 4, 8);
+    });
+
+    // === GRIZZLY GROTTO PROPS ===
+    createCanvasTex(scene, 'prop_bar_counter', 190, 48, (ctx, w, h) => {
+      ctx.fillStyle = '#2d1c16';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Neon bottles & glasses
+      const cols = ['#00f0ff', '#ffb000', '#33ff88', '#c84bff', '#ff2a4b'];
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.fillRect(18 + i * 21, 10, 6, 12);
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(14, 30, w - 28, 10);
+    });
+
+    createCanvasTex(scene, 'prop_round_table', 46, 46, (ctx) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.arc(24, 25, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2b2434';
+      ctx.beginPath();
+      ctx.arc(23, 23, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(18, 18, 4, 4);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(26, 22, 4, 4);
+    });
+
+    createCanvasTex(scene, 'prop_dj_booth', 110, 38, (ctx, w, h) => {
+      ctx.fillStyle = '#181028';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Turntables
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(28, 19, 12, 0, Math.PI * 2);
+      ctx.arc(82, 19, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(28, 19, 8, 0, Math.PI * 2);
+      ctx.arc(82, 19, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      // Mixer LEDs
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(48, 10, 14, 4);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(48, 18, 14, 4);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(48, 25, 14, 4);
+    });
+
+    createCanvasTex(scene, 'prop_roulette', 34, 34, (ctx) => {
+      ctx.fillStyle = '#1e1b2e';
+      ctx.fillRect(2, 2, 30, 30);
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, 30, 30);
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.arc(17, 17, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#33ff88';
+      ctx.beginPath();
+      ctx.arc(17, 17, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_toilet', 28, 34, (ctx) => {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(5, 2, 18, 10);
+      ctx.beginPath();
+      ctx.ellipse(14, 21, 9, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.ellipse(14, 21, 5, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_sink', 56, 20, (ctx, w, h) => {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(6, 4, 16, 12);
+      ctx.fillRect(34, 4, 16, 12);
+    });
+
+    createCanvasTex(scene, 'prop_crates', 54, 42, (ctx) => {
+      ctx.fillStyle = '#3b2f23';
+      ctx.fillRect(2, 2, 26, 26);
+      ctx.strokeStyle = '#785a3a';
+      ctx.strokeRect(2, 2, 26, 26);
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(41, 24, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_fridge', 36, 44, (ctx, w, h) => {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(8, 8, 14, 10);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(8, 24, 18, 4);
+    });
+
+    createCanvasTex(scene, 'prop_cctv_desk', 68, 42, (ctx, w, h) => {
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#57534e';
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Dual CCTV monitors
+      ctx.fillStyle = '#041a10';
+      ctx.fillRect(8, 7, 22, 16);
+      ctx.fillRect(36, 7, 22, 16);
+      ctx.strokeStyle = '#33ff88';
+      ctx.strokeRect(8, 7, 22, 16);
+      ctx.strokeRect(36, 7, 22, 16);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(14, 28, 36, 6);
+    });
+
+    createCanvasTex(scene, 'prop_wine_cabinet', 46, 36, (ctx, w, h) => {
+      ctx.fillStyle = '#3b1d26';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#be123c';
+      ctx.fillRect(10, 10, 8, 16);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(28, 12, 8, 12);
+    });
+
+    createCanvasTex(scene, 'prop_dumpster', 56, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#4ade80';
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#052e16';
+      ctx.fillRect(6, 6, w - 12, h - 12);
+    });
+
+    createCanvasTex(scene, 'prop_techscanner', 22, 22, (ctx) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(3, 4, 16, 14);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(3, 4, 16, 14);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(6, 7, 10, 5);
+    });
+
+    createCanvasTex(scene, 'prop_smg_pickup', 28, 14, (ctx) => {
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(3, 4, 22, 6);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(6, 3, 10, 8);
     });
   }
 

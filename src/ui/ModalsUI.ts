@@ -143,6 +143,13 @@ export class ModalsUI {
   openVictory(data: VictorySummaryData): void {
     this.closeAll();
     this.activeModal = 'victory';
+    const highlightsHtml = data.highlights
+      .map((h) => `<b>${h.label}:</b> ${h.value}<br/>`)
+      .join('');
+    const continueBtnHtml = data.nextLevelId
+      ? `<button type="button" class="primary-btn" id="btn-vic-continue">${data.nextLevelLabel ?? 'CONTINUE TO NEXT CHAPTER ▶'}</button>`
+      : '';
+
     this.victoryBackdrop.innerHTML = `
       <div class="modal-panel" style="max-width:660px;">
         <div class="modal-header">
@@ -155,8 +162,7 @@ export class ModalsUI {
           ${data.debriefParagraph}
         </p>
         <div class="summary-box">
-          <b>INFILTRATION ROUTE:</b> ${data.entryRouteLabel}<br/>
-          <b>ELISE STANDOFF:</b> ${data.eliseOutcomeLabel}<br/>
+          ${highlightsHtml}
           <b>EVIDENCE LOGGED:</b> ${data.evidenceFound} / ${data.evidenceTotal} Clues<br/>
           <b>HOSTILES NEUTRALIZED:</b> ${data.kills} | <b>SHOTS FIRED:</b> ${data.shotsFired} | <b>RESTARTS:</b> ${data.restarts}<br/>
           <b>REMAINING EUROCREDITS:</b> €${data.eurocredits}
@@ -164,12 +170,19 @@ export class ModalsUI {
         <div class="modal-actions">
           <button type="button" class="secondary-btn" id="btn-vic-explore">KEEP EXPLORING</button>
           <button type="button" class="secondary-btn" id="btn-vic-replay">REPLAY LEVEL</button>
-          <button type="button" class="primary-btn" id="btn-vic-menu">MAIN MENU</button>
+          <button type="button" class="${data.nextLevelId ? 'secondary-btn' : 'primary-btn'}" id="btn-vic-menu">MAIN MENU</button>
+          ${continueBtnHtml}
         </div>
       </div>
     `;
     this.victoryBackdrop.classList.add('open');
 
+    this.victoryBackdrop.querySelector('#btn-vic-continue')?.addEventListener('click', () => {
+      if (!data.nextLevelId) return;
+      eventBus.emit('audio:sfx', { name: 'ui_click' });
+      eventBus.emit('modal:close', { id: 'victory' });
+      eventBus.emit('scene:continue-next-level', { nextLevelId: data.nextLevelId });
+    });
     this.victoryBackdrop.querySelector('#btn-vic-explore')?.addEventListener('click', () => {
       eventBus.emit('modal:close', { id: 'victory' });
       eventBus.emit('scene:keep-exploring');

@@ -9,13 +9,26 @@ import type {
   VictorySummaryData,
 } from './Types';
 
+export interface CinematicHudPayload {
+  visible: boolean;
+  kicker?: string;
+  title?: string;
+  subtitle?: string;
+  telemetry?: string;
+  canSkip?: boolean;
+}
+
 export interface GameEvents {
   'app:boot-ready': void;
-  'scene:launch-level': { levelId: LevelId; fromSave?: boolean };
+  'scene:launch-level': { levelId: LevelId; fromSave?: boolean; carryOver?: boolean };
+  'scene:launch-cinematic': { cinematicId: 'ch1_intro'; nextLevelId: LevelId };
+  'scene:continue-next-level': { nextLevelId: LevelId };
   'scene:return-menu': void;
   'scene:restart-encounter': void;
   'scene:keep-exploring': void;
   'scene:call-codec': void;
+  'cinematic:hud': CinematicHudPayload;
+  'cinematic:skip': void;
   'hud:update': HUDSnapshot;
   'hud:visible': { visible: boolean };
   'dialogue:show': { node: DialogueNode };

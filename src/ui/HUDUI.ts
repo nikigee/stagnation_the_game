@@ -56,7 +56,7 @@ export class HUDUI {
       <div id="objective-banner">OBJECTIVE: INFILTRATE SUITES LA ROSIÈRE</div>
 
       <div id="controls-hint">
-        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1/2/3: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
+        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1/2/3/4: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
       </div>
     `;
 

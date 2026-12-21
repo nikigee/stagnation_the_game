@@ -64,6 +64,33 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     sfx: 'shotgun',
     description: 'Looted ENS pump-action breacher shotgun. Devastating 5-pellet cone with heavy punch.',
   },
+  smg_tech_assault: {
+    id: 'smg_tech_assault',
+    slot: 4,
+    name: 'TECH ASSAULT II SMG',
+    shortName: 'SMG',
+    kind: 'ranged',
+    damage: 17,
+    fireRateSec: 0.088,
+    reloadSec: 1.05,
+    magSize: 25,
+    pellets: 1,
+    spreadRad: 0.09,
+    projectileSpeed: 790,
+    projectileLifeSec: 0.95,
+    projectileColor: 0x33ff88,
+    range: 560,
+    knockback: 38,
+    shake: 0.0028,
+    sfx: 'smg',
+    description:
+      'Federated Arms Tech Assault II (6mm). Larger clip, fast auto fire, no melting. Honest.',
+  },
 };
 
-export const WEAPON_SLOT_ORDER: WeaponId[] = ['pistol_9mm', 'combat_knife', 'ens_shotgun'];
+export const WEAPON_SLOT_ORDER: WeaponId[] = [
+  'pistol_9mm',
+  'combat_knife',
+  'ens_shotgun',
+  'smg_tech_assault',
+];

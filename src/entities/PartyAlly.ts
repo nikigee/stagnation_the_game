@@ -1,19 +1,35 @@
 import Phaser from 'phaser';
-import type { PartyMemberId, PartyMemberProfile } from '@/core/Types';
+import type { PartyMemberId } from '@/core/Types';
 import { PARTY_PROFILES } from '@/data/party';
 
+export interface AllyVisualProfile {
+  name: string;
+  accentColor: string;
+  accentHex: number;
+  textureKey: string;
+  koTextureKey?: string;
+  combatCapable: boolean;
+}
+
 export class PartyAlly {
-  readonly id: PartyMemberId;
-  readonly profile: PartyMemberProfile;
+  readonly id: string;
+  readonly profile: AllyVisualProfile;
   readonly sprite: Phaser.GameObjects.Sprite;
 
   private label: Phaser.GameObjects.Text;
   private isKO = false;
-  private supportFireCd = 1.4;
+  private supportFireCd = 1.25;
 
-  constructor(scene: Phaser.Scene, id: PartyMemberId, x: number, y: number, angle = 0) {
+  constructor(
+    scene: Phaser.Scene,
+    id: string,
+    x: number,
+    y: number,
+    angle = 0,
+    customProfile?: AllyVisualProfile,
+  ) {
     this.id = id;
-    this.profile = PARTY_PROFILES[id];
+    this.profile = customProfile ?? PARTY_PROFILES[id as PartyMemberId];
 
     this.sprite = scene.add
       .sprite(x, y, this.profile.textureKey)
