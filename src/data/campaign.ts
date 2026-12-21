@@ -1,0 +1,169 @@
+import type { ChapterMeta } from '@/core/Types';
+
+export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
+  // ================= ACT I — PARIS =================
+  {
+    id: 'act1_halo_grotto',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 1,
+    title: 'HALO Jump & The Grizzly Grotto',
+    location: 'Parisian Airspace → The Grizzly Grotto',
+    timestamp: 'TUESDAY, 6:21 PM',
+    status: 'coming_soon',
+    summary:
+      'Drop 20,000ft over neon-drenched Paris from Air-Rich’s VTOL. Meet war buddy Detective Mitch at the Grizzly Grotto—where an ENS hit leaves hacker Damian dead and an unstable virus lodged inside Skye’s head.',
+    tags: ['Prologue', 'Intro', 'ENS First Contact'],
+  },
+  {
+    id: 'act1_suites_la_rosiere',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 2,
+    title: 'Suites La Rosière',
+    location: 'Cheap Residential Block // Opposite Arasake Noodle Soup',
+    timestamp: 'TUESDAY, 7:30 PM',
+    status: 'playable',
+    summary:
+      'Infiltrate Damian’s apartment before the ENS scrubs the evidence. Talk or bribe past Sav, hack the side alley, or scale Arasake Noodle Soup’s overpass to his open balcony—uncover PROJECT: Athena and survive the ENS cleanup squad.',
+    tags: ['PLAYABLE DEMO', '3 Entry Routes', 'Investigation & Combat'],
+  },
+  {
+    id: 'act1_oxxo',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 3,
+    title: 'OXXO Convenience Store',
+    location: 'Quiet District // Safe House Front',
+    timestamp: 'TUESDAY, 8:02 PM',
+    status: 'coming_soon',
+    summary:
+      'Follow Bituitus’s burner lead to Zhan Ping’s neon-pink convenience store. Ask for the "No-week Special", weather a cyberpsycho stickup, and hear the truth about Mitch’s late wife Maria.',
+    tags: ['Undercover', 'ENS Safe House', 'Mitch Lore'],
+  },
+  {
+    id: 'act1_la_pitt',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 4,
+    title: 'Eastern Combat Zone & La Pitt',
+    location: 'East Side Combat Zone // Underworld Market',
+    timestamp: 'TUESDAY, 8:53 PM',
+    status: 'coming_soon',
+    summary:
+      'Cross the EU military curfew checkpoints into the war-torn Combat Zone. Stand beneath Mr. Hammerhead’s towering hologram, negotiate with Louis the Emperor of the Rats, and hunt down Bituitus.',
+    tags: ['Combat Zone', 'Open Investigation', 'Bituitus'],
+  },
+  {
+    id: 'act1_eiffel_tower',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 5,
+    title: 'ForeignLegion: Eiffel Tower',
+    location: 'Corporate Zone de Paris // Military Camp',
+    timestamp: 'TUESDAY, 10:30 PM',
+    status: 'coming_soon',
+    summary:
+      'Intercepted by ForeignLegion’s Rayner and dragged before Vice President Enora above the city. Bargain for Kostika’s life and take the contract to stop Vercingetorix at midnight.',
+    tags: ['Corporate', 'High Stakes', 'ForeignLegion'],
+  },
+  {
+    id: 'act1_notre_dame',
+    act: 1,
+    actTitle: 'ACT I — PARIS',
+    chapterNumber: 6,
+    title: 'Notre Dame Finale',
+    location: 'Cathédrale Notre-Dame de Paris',
+    timestamp: 'TUESDAY, 11:55 PM',
+    status: 'coming_soon',
+    summary:
+      'Confront Vercingetorix inside the ruined cathedral as he channels PROJECT: Athena through the Shroud—until an unstoppable cybernetic assassin teleports into the crossfire and everything changes.',
+    tags: ['Act I Climax', 'Boss Encounter', 'C208'],
+  },
+
+  // ================= ACT II — BAY STATE CITY =================
+  {
+    id: 'act2_kuroshita_heist',
+    act: 2,
+    actTitle: 'ACT II — BAY STATE CITY',
+    chapterNumber: 7,
+    title: 'The Kuroshita Heist',
+    location: 'Bay State City // Kuroshita Hotel',
+    timestamp: 'ACT II — CLASSIFIED',
+    status: 'coming_soon',
+    summary:
+      'Fleeing Europe on Hades’s lifeline, partner with fixer Dexter DeShawn and gang boss Princess—only to stumble into a dark corporate conspiracy marked by a Black Triangle.',
+    tags: ['Heist', 'Hades & Princess', 'Act II'],
+  },
+  {
+    id: 'act2_little_china',
+    act: 2,
+    actTitle: 'ACT II — BAY STATE CITY',
+    chapterNumber: 8,
+    title: 'Trouble in Little China',
+    location: 'Hong Kong Market → Club Atlantis',
+    timestamp: 'ACT II — CLASSIFIED',
+    status: 'coming_soon',
+    summary:
+      'Recruit ripperdoc JC and join forces with Princess and Hades to tear into David Ling Po’s Weng Feng Tong syndicate and storm Club Atlantis.',
+    tags: ['Syndicate War', 'Rescue', 'Act II'],
+  },
+  {
+    id: 'act2_nanodigital_hq',
+    act: 2,
+    actTitle: 'ACT II — BAY STATE CITY',
+    chapterNumber: 9,
+    title: 'Point of No Return',
+    location: 'NanoDigital Corporate Headquarters',
+    timestamp: 'ACT II — FINALE',
+    status: 'coming_soon',
+    summary:
+      'Hard-upload the virus straight into NanoDigital’s mainframe as Olympus, Mr. Hammerhead, and PROJECT: Athena collide in an irreversible corporate war.',
+    tags: ['Act II Finale', 'Olympus', 'Point of No Return'],
+  },
+
+  // ================= ACT III — NEW YORK =================
+  {
+    id: 'act3_north_manhattan',
+    act: 3,
+    actTitle: 'ACT III — NEW YORK',
+    chapterNumber: 10,
+    title: 'America’s Most Wanted',
+    location: 'Post-Apocalyptic Northern Manhattan',
+    timestamp: 'ACT III — CLASSIFIED',
+    status: 'coming_soon',
+    summary:
+      'Shot down over ruined Manhattan with federal hunters and Ghost Squad closing in. Forge unlikely alliances in the metro tunnels to survive the night.',
+    tags: ['Survival', 'Manhunt', 'Act III'],
+  },
+  {
+    id: 'act3_grand_central',
+    act: 3,
+    actTitle: 'ACT III — NEW YORK',
+    chapterNumber: 11,
+    title: 'Be Human',
+    location: 'Grand Central Station → Southern Manhattan',
+    timestamp: 'ACT III — CLASSIFIED',
+    status: 'coming_soon',
+    summary:
+      'Face an AI-puppeteered XM1 Spider Tank in Grand Central’s ruins, reconnect with old faces in Southern Manhattan, and reckon with what remains of the crew’s humanity.',
+    tags: ['Boss Fight', 'Character Arcs', 'Act III'],
+  },
+  {
+    id: 'act3_statue_of_liberty',
+    act: 3,
+    actTitle: 'ACT III — NEW YORK',
+    chapterNumber: 12,
+    title: 'Beneath Liberty',
+    location: 'Liberty Island // Athena Digital Sub-Complex',
+    timestamp: 'ACT III — FINALE',
+    status: 'coming_soon',
+    summary:
+      'Descend beneath the Statue of Liberty for one final confrontation with a sentient Athena—and choose the pill that decides humanity’s future.',
+    tags: ['Campaign Finale', 'Multiple Endings'],
+  },
+];
+
+export function getChapterMeta(id: string): ChapterMeta | undefined {
+  return CAMPAIGN_CHAPTERS.find((c) => c.id === id);
+}

@@ -1,0 +1,281 @@
+import type {
+  CampaignSaveData,
+  CampaignStateReader,
+  CampaignStats,
+  FlagValue,
+  LevelId,
+  PartyMemberId,
+  PartyMemberState,
+  PartyMemberStatus,
+  PlayerStateData,
+  WeaponId,
+} from './Types';
+import { DEFAULT_PARTY_STATES } from '@/data/party';
+import { EVIDENCE_BY_ID, EVIDENCE_LIST, LORE_ENTRIES } from '@/data/evidence';
+import { eventBus } from './EventBus';
+
+function deepClone<T>(obj: T): T {
+  return JSON.parse(JSON.stringify(obj)) as T;
+}
+
+export function createInitialSaveData(
+  levelId: LevelId = 'act1_suites_la_rosiere',
+  zoneId = 'floor1_street_lobby',
+): CampaignSaveData {
+  const defaultLore = LORE_ENTRIES.filter((entry) => entry.unlockedByDefault).map((e) => e.id);
+  return {
+    schemaVersion: 1,
+    savedAt: new Date().toISOString(),
+    currentLevelId: levelId,
+    currentZoneId: zoneId,
+    unlockedLevels: ['act1_suites_la_rosiere'],
+    completedLevels: [],
+    flags: {},
+    evidence: [],
+    lore: defaultLore,
+    player: {
+      hp: 100,
+      maxHp: 100,
+      weapon: 'pistol_9mm',
+      ammo: {
+        pistol_9mm: 12,
+        combat_knife: 0,
+        ens_shotgun: 0,
+      },
+      unlockedWeapons: ['pistol_9mm', 'combat_knife'],
+      stims: 2,
+      eurocredits: 250,
+    },
+    party: deepClone(DEFAULT_PARTY_STATES),
+    stats: {
+      kills: 0,
+      shotsFired: 0,
+      restarts: 0,
+      playTimeSec: 0,
+    },
+  };
+}
+
+export class CampaignState implements CampaignStateReader {
+  private data: CampaignSaveData;
+  private checkpoint: CampaignSaveData | null = null;
+
+  constructor(initial?: CampaignSaveData | null) {
+    this.data = initial ? deepClone(initial) : createInitialSaveData();
+  }
+
+  reset(levelId: LevelId = 'act1_suites_la_rosiere', zoneId = 'floor1_street_lobby'): void {
+    this.data = createInitialSaveData(levelId, zoneId);
+    this.checkpoint = null;
+    eventBus.emit('state:changed');
+  }
+
+  loadFromSave(saveData: CampaignSaveData): void {
+    this.data = deepClone(saveData);
+    // Ensure any newly introduced default lore or party entries exist
+    for (const entry of LORE_ENTRIES) {
+      if (entry.unlockedByDefault && !this.data.lore.includes(entry.id)) {
+        this.data.lore.push(entry.id);
+      }
+    }
+    this.checkpoint = null;
+    eventBus.emit('state:changed');
+  }
+
+  serialize(): CampaignSaveData {
+    return deepClone({
+      ...this.data,
+      savedAt: new Date().toISOString(),
+    });
+  }
+
+  // ---- Level & Zone ----
+
+  getCurrentLevelId(): LevelId {
+    return this.data.currentLevelId;
+  }
+
+  getCurrentZoneId(): string {
+    return this.data.currentZoneId;
+  }
+
+  setCurrentLocation(levelId: LevelId, zoneId: string): void {
+    this.data.currentLevelId = levelId;
+    this.data.currentZoneId = zoneId;
+    if (!this.data.unlockedLevels.includes(levelId)) {
+      this.data.unlockedLevels.push(levelId);
+    }
+  }
+
+  markLevelCompleted(levelId: LevelId): void {
+    if (!this.data.completedLevels.includes(levelId)) {
+      this.data.completedLevels.push(levelId);
+    }
+    eventBus.emit('state:changed');
+  }
+
+  isLevelCompleted(levelId: LevelId): boolean {
+    return this.data.completedLevels.includes(levelId);
+  }
+
+  // ---- Flags ----
+
+  getFlag<T extends FlagValue = boolean>(key: string, fallback?: T): T | undefined {
+    const val = this.data.flags[key];
+    return (val === undefined ? fallback : val) as T | undefined;
+  }
+
+  setFlag(key: string, value: FlagValue): void {
+    this.data.flags[key] = value;
+    eventBus.emit('state:changed');
+  }
+
+  // ---- Player & Resources ----
+
+  getPlayer(): PlayerStateData {
+    return this.data.player;
+  }
+
+  getCredits(): number {
+    return this.data.player.eurocredits;
+  }
+
+  addCredits(amount: number): void {
+    this.data.player.eurocredits = Math.max(0, this.data.player.eurocredits + amount);
+    eventBus.emit('state:changed');
+  }
+
+  spendCredits(amount: number): boolean {
+    if (this.data.player.eurocredits < amount) return false;
+    this.data.player.eurocredits -= amount;
+    eventBus.emit('state:changed');
+    return true;
+  }
+
+  getStims(): number {
+    return this.data.player.stims;
+  }
+
+  addStims(amount: number): void {
+    this.data.player.stims = Math.max(0, this.data.player.stims + amount);
+    eventBus.emit('state:changed');
+  }
+
+  unlockWeapon(weaponId: WeaponId, bonusAmmo = 0): void {
+    if (!this.data.player.unlockedWeapons.includes(weaponId)) {
+      this.data.player.unlockedWeapons.push(weaponId);
+    }
+    if (bonusAmmo > 0) {
+      this.data.player.ammo[weaponId] = (this.data.player.ammo[weaponId] ?? 0) + bonusAmmo;
+    }
+    eventBus.emit('state:changed');
+  }
+
+  hasWeapon(weaponId: WeaponId): boolean {
+    return this.data.player.unlockedWeapons.includes(weaponId);
+  }
+
+  // ---- Evidence & Lore ----
+
+  hasEvidence(id: string): boolean {
+    return this.data.evidence.includes(id);
+  }
+
+  addEvidence(id: string): boolean {
+    const isNew = !this.data.evidence.includes(id);
+    if (isNew) {
+      this.data.evidence.push(id);
+    }
+    const item = EVIDENCE_BY_ID[id];
+    if (item?.loreUnlocks) {
+      for (const loreId of item.loreUnlocks) {
+        this.unlockLore(loreId);
+      }
+    }
+    if (isNew) eventBus.emit('state:changed');
+    return isNew;
+  }
+
+  getEvidenceIds(levelId?: LevelId): string[] {
+    if (!levelId) return [...this.data.evidence];
+    return this.data.evidence.filter((id) => EVIDENCE_BY_ID[id]?.levelId === levelId);
+  }
+
+  getEvidenceCount(levelId?: LevelId): number {
+    return this.getEvidenceIds(levelId).length;
+  }
+
+  getTotalEvidenceForLevel(levelId: LevelId): number {
+    return EVIDENCE_LIST.filter((e) => e.levelId === levelId).length;
+  }
+
+  unlockLore(loreId: string): boolean {
+    if (this.data.lore.includes(loreId)) return false;
+    this.data.lore.push(loreId);
+    eventBus.emit('state:changed');
+    return true;
+  }
+
+  getUnlockedLoreIds(): string[] {
+    return [...this.data.lore];
+  }
+
+  // ---- Party ----
+
+  getPartyMember(id: PartyMemberId): PartyMemberState {
+    return this.data.party[id];
+  }
+
+  getPartySnapshot(): Record<PartyMemberId, PartyMemberState> {
+    return deepClone(this.data.party);
+  }
+
+  setPartyStatus(id: PartyMemberId, status: PartyMemberStatus, note?: string): void {
+    const member = this.data.party[id];
+    if (!member) return;
+    member.status = status;
+    if (note !== undefined) member.note = note;
+    eventBus.emit('state:changed');
+  }
+
+  // ---- Stats ----
+
+  getStats(): CampaignStats {
+    return this.data.stats;
+  }
+
+  recordKill(): void {
+    this.data.stats.kills++;
+  }
+
+  recordShot(): void {
+    this.data.stats.shotsFired++;
+  }
+
+  recordRestart(): void {
+    this.data.stats.restarts++;
+  }
+
+  addPlayTime(dtSec: number): void {
+    this.data.stats.playTimeSec += dtSec;
+  }
+
+  // ---- Encounter Checkpoint ----
+
+  snapshotCheckpoint(): void {
+    this.checkpoint = this.serialize();
+  }
+
+  restoreCheckpoint(): boolean {
+    if (!this.checkpoint) return false;
+    const restarts = this.data.stats.restarts + 1;
+    const playTime = this.data.stats.playTimeSec;
+    this.data = deepClone(this.checkpoint);
+    this.data.stats.restarts = restarts;
+    this.data.stats.playTimeSec = playTime;
+    this.data.player.hp = this.data.player.maxHp;
+    this.data.player.ammo.pistol_9mm = 12;
+    eventBus.emit('state:changed');
+    return true;
+  }
+}

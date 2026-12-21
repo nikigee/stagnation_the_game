@@ -1,0 +1,178 @@
+import type { DialogueNode } from '@/core/Types';
+import type { DialogueSystem } from '@/systems/DialogueSystem';
+import { drawCodecPortrait } from '@/assets/PortraitRenderer';
+import { eventBus } from '@/core/EventBus';
+
+export class DialogueUI {
+  private box: HTMLDivElement;
+  private portraitCanvas: HTMLCanvasElement;
+  private freqEl: HTMLElement;
+  private speakerEl: HTMLElement;
+  private textEl: HTMLElement;
+  private choicesEl: HTMLElement;
+  private continueEl: HTMLElement;
+  private dialogueSystem: DialogueSystem;
+
+  private fullText = '';
+  private shownChars = 0;
+  private currentNode: DialogueNode | null = null;
+  private animFrame: number | null = null;
+  private animPhase = 0;
+  private lastTs = 0;
+
+  constructor(parent: HTMLElement, dialogueSystem: DialogueSystem) {
+    this.dialogueSystem = dialogueSystem;
+
+    this.box = document.createElement('div');
+    this.box.id = 'dialogue-box';
+    this.box.innerHTML = `
+      <div class="dlg-inner">
+        <div class="dlg-portrait-col">
+          <canvas id="dlg-portrait-canvas" width="96" height="96"></canvas>
+          <div class="dlg-freq" id="dlg-freq">FREQ 140.85</div>
+        </div>
+        <div class="dlg-content">
+          <div>
+            <div class="dlg-speaker" id="dlg-speaker">MITCH [CODEC]</div>
+            <div class="dlg-text" id="dlg-text"></div>
+          </div>
+          <div class="dlg-choices" id="dlg-choices"></div>
+          <div class="dlg-continue" id="dlg-continue">[E / SPACE / CLICK] CONTINUE ▶</div>
+        </div>
+      </div>
+    `;
+    parent.appendChild(this.box);
+
+    this.portraitCanvas = this.box.querySelector('#dlg-portrait-canvas')!;
+    this.freqEl = this.box.querySelector('#dlg-freq')!;
+    this.speakerEl = this.box.querySelector('#dlg-speaker')!;
+    this.textEl = this.box.querySelector('#dlg-text')!;
+    this.choicesEl = this.box.querySelector('#dlg-choices')!;
+    this.continueEl = this.box.querySelector('#dlg-continue')!;
+
+    this.box.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.dlg-choice-btn')) return;
+      this.handleAdvanceInput();
+    });
+  }
+
+  show(node: DialogueNode): void {
+    this.currentNode = node;
+    this.fullText = node.text;
+    this.shownChars = 0;
+    this.box.className = 'open';
+    if (node.mode !== 'codec') {
+      this.box.classList.add(`mode-${node.mode}`);
+    }
+
+    const colorMap: Record<DialogueNode['mode'], string> = {
+      codec: '#33ff88',
+      npc: '#00f0ff',
+      alert: '#ff2a4b',
+      narration: '#ffb000',
+    };
+
+    this.speakerEl.textContent = node.speaker;
+    this.speakerEl.style.color = colorMap[node.mode];
+    this.freqEl.textContent = node.freq ?? (node.mode === 'codec' ? 'FREQ 140.85' : 'LOCAL AUDIO');
+    this.freqEl.style.color = colorMap[node.mode];
+    this.textEl.textContent = '';
+
+    this.renderChoices();
+    this.startAnimationLoop();
+  }
+
+  hide(): void {
+    this.currentNode = null;
+    this.box.className = '';
+    if (this.animFrame !== null) {
+      cancelAnimationFrame(this.animFrame);
+      this.animFrame = null;
+    }
+  }
+
+  handleAdvanceInput(): void {
+    if (!this.currentNode) return;
+    if (this.shownChars < this.fullText.length) {
+      // Finish typewriter immediately on first press
+      this.shownChars = this.fullText.length;
+      this.textEl.textContent = this.fullText;
+      return;
+    }
+    this.dialogueSystem.advance();
+  }
+
+  handleNumberChoice(index: number): void {
+    if (!this.currentNode) return;
+    if (this.shownChars < this.fullText.length) {
+      this.shownChars = this.fullText.length;
+      this.textEl.textContent = this.fullText;
+    }
+    if (this.dialogueSystem.choose(index)) {
+      eventBus.emit('audio:sfx', { name: 'ui_click' });
+    }
+  }
+
+  private renderChoices(): void {
+    this.choicesEl.innerHTML = '';
+    if (!this.currentNode) return;
+
+    const visible = this.dialogueSystem.getVisibleChoices(this.currentNode);
+    if (visible.length === 0) {
+      this.continueEl.style.display = 'block';
+      return;
+    }
+
+    this.continueEl.style.display = 'none';
+    visible.forEach(({ choice, disabledReason }, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dlg-choice-btn';
+      btn.disabled = Boolean(disabledReason);
+
+      const num = `<span style="color:#8ea4bc; font-weight:bold;">[${idx + 1}]</span>`;
+      const badge = choice.badge ? `<span class="choice-badge">${choice.badge}</span>` : '';
+      const lockMsg = disabledReason
+        ? `<span style="margin-left:auto; color:#ff6b81; font-size:11px;">(${disabledReason})</span>`
+        : '';
+
+      btn.innerHTML = `${num}${badge}<span>${choice.label}</span>${lockMsg}`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.dialogueSystem.choose(idx)) {
+          eventBus.emit('audio:sfx', { name: 'ui_click' });
+        }
+      });
+      this.choicesEl.appendChild(btn);
+    });
+  }
+
+  private startAnimationLoop(): void {
+    if (this.animFrame !== null) cancelAnimationFrame(this.animFrame);
+    this.lastTs = performance.now();
+
+    const tick = (now: number) => {
+      if (!this.currentNode) return;
+      const dt = Math.min(0.05, (now - this.lastTs) / 1000);
+      this.lastTs = now;
+      this.animPhase += dt;
+
+      const speaking = this.shownChars < this.fullText.length;
+      if (speaking) {
+        this.shownChars = Math.min(this.fullText.length, this.shownChars + dt * 92);
+        this.textEl.textContent = this.fullText.slice(0, Math.floor(this.shownChars));
+      }
+
+      drawCodecPortrait(
+        this.portraitCanvas,
+        this.currentNode.portrait,
+        this.animPhase,
+        speaking,
+      );
+
+      this.animFrame = requestAnimationFrame(tick);
+    };
+
+    this.animFrame = requestAnimationFrame(tick);
+  }
+}

@@ -1,0 +1,100 @@
+import type { PartyMemberId, PartyMemberProfile, PartyMemberState } from '@/core/Types';
+
+export const PARTY_PROFILES: Record<PartyMemberId, PartyMemberProfile> = {
+  pliskin: {
+    id: 'pliskin',
+    name: 'Iroquois Pliskin',
+    callsign: 'SOLDIER',
+    role: 'Ex-Covert Ops / Point Man',
+    faction: 'Renegades',
+    accentColor: '#00f0ff',
+    accentHex: 0x00f0ff,
+    textureKey: 'char_pliskin',
+    portrait: 'pliskin',
+    bio: 'Jaded retired soldier who served alongside Detective Mitch in England, Morocco, and a DC black-ops unit. Unaugmented "fossil" relying on tactical grit, steady iron, and old habits.',
+    combatCapable: true,
+  },
+  marcus: {
+    id: 'marcus',
+    name: 'Marcus',
+    callsign: 'HOODIE',
+    role: 'Street Tech & Scout',
+    faction: 'Renegades',
+    accentColor: '#38bdf8',
+    accentHex: 0x38bdf8,
+    textureKey: 'char_marcus',
+    portrait: 'marcus',
+    bio: 'Sharp-eyed street operator hired by Mitch at the Grizzly Grotto. Keeps his cool under neon rain, spots electronic bypasses fast, and backs Pliskin up with covering fire.',
+    combatCapable: true,
+  },
+  houston: {
+    id: 'houston',
+    name: 'Houston',
+    callsign: 'VERGE',
+    role: 'Corporate Investigator',
+    faction: 'Verge Corp',
+    accentColor: '#e2e8f0',
+    accentHex: 0xe2e8f0,
+    textureKey: 'char_houston',
+    portrait: 'houston',
+    bio: 'A crisp, calculating Verge operative investigating the ENS independently. Claims to be here merely to observe—yet knows far more about corporate black-ops than he lets on.',
+    combatCapable: true,
+  },
+  skye: {
+    id: 'skye',
+    name: 'Skye',
+    callsign: 'DJ',
+    role: 'Ambient DJ // Virus Host',
+    faction: 'Renegades',
+    accentColor: '#c084fc',
+    accentHex: 0xc084fc,
+    textureKey: 'char_skye',
+    portrait: 'skye',
+    bio: 'Quiet, unflappable club DJ from the Grizzly Grotto. Moments before dying, Damian forcibly uploaded an unfinished, self-evolving anti-Athena bio-tech virus directly into Skye’s neuralware.',
+    combatCapable: false,
+  },
+  kostika: {
+    id: 'kostika',
+    name: 'Kostika',
+    callsign: 'SCON',
+    role: 'Heavy Bruiser',
+    faction: 'Renegades',
+    accentColor: '#fb923c',
+    accentHex: 0xfb923c,
+    textureKey: 'char_kostika',
+    koTextureKey: 'char_kostika_ko',
+    portrait: 'kostika',
+    bio: 'Massive, hot-headed muscle fueled by SCON combat inhalers. Always itching to kick down reinforced glass first and ask questions never.',
+    combatCapable: true,
+  },
+};
+
+export const PARTY_ORDER: PartyMemberId[] = ['pliskin', 'marcus', 'houston', 'skye', 'kostika'];
+
+export const DEFAULT_PARTY_STATES: Record<PartyMemberId, PartyMemberState> = {
+  pliskin: {
+    id: 'pliskin',
+    status: 'active',
+    note: 'On point at Suites La Rosière. Mitch on Codec 140.85.',
+  },
+  marcus: {
+    id: 'marcus',
+    status: 'active',
+    note: 'Covering street approaches and electronic entry points.',
+  },
+  houston: {
+    id: 'houston',
+    status: 'active',
+    note: 'Observing the operation on Verge’s behalf.',
+  },
+  skye: {
+    id: 'skye',
+    status: 'active',
+    note: 'Carrying Damian’s unstable virus in neural storage. Periodic headaches.',
+  },
+  kostika: {
+    id: 'kostika',
+    status: 'active',
+    note: 'Restless. Clutching a fresh SCON inhaler.',
+  },
+};

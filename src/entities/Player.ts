@@ -1,0 +1,251 @@
+import Phaser from 'phaser';
+import type { CampaignState } from '@/core/CampaignState';
+import type { WeaponId } from '@/core/Types';
+import { WEAPONS } from '@/data/weapons';
+import { eventBus } from '@/core/EventBus';
+
+export class Player {
+  readonly sprite: Phaser.Physics.Arcade.Sprite;
+  private scene: Phaser.Scene;
+  private state: CampaignState;
+  private label: Phaser.GameObjects.Text;
+  private slashGfx: Phaser.GameObjects.Graphics;
+
+  readonly radius = 13;
+  readonly moveSpeed = 235;
+  readonly dashSpeed = 590;
+  readonly dashDuration = 0.17;
+  readonly dashCooldownMax = 0.65;
+
+  aimAngle = -Math.PI / 2;
+  fireCd = 0;
+  reloadCd = 0;
+  dashCd = 0;
+  dashTimer = 0;
+  dashVx = 0;
+  dashVy = 0;
+  invulnTimer = 0;
+  knifeAnimTimer = 0;
+  private afterimageTimer = 0;
+
+  constructor(scene: Phaser.Scene, state: CampaignState, x: number, y: number) {
+    this.scene = scene;
+    this.state = state;
+
+    this.sprite = scene.physics.add
+      .sprite(x, y, this.getTextureForWeapon(state.getPlayer().weapon))
+      .setDepth(32);
+
+    const body = this.sprite.body as Phaser.Physics.Arcade.Body;
+    body.setCircle(this.radius, 20 - this.radius, 20 - this.radius);
+    body.setCollideWorldBounds(true);
+    body.setDrag(0, 0);
+
+    this.label = scene.add
+      .text(x, y - 26, 'PLISKIN', {
+        fontFamily: 'Courier New, monospace',
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: '#00f0ff',
+        backgroundColor: 'rgba(4, 8, 14, 0.72)',
+        padding: { x: 4, y: 1 },
+      })
+      .setOrigin(0.5)
+      .setDepth(42);
+
+    this.slashGfx = scene.add.graphics().setDepth(35);
+  }
+
+  get x(): number {
+    return this.sprite.x;
+  }
+
+  get y(): number {
+    return this.sprite.y;
+  }
+
+  setPosition(x: number, y: number): void {
+    this.sprite.setPosition(x, y);
+    const body = this.sprite.body as Phaser.Physics.Arcade.Body;
+    body.setVelocity(0, 0);
+    this.label.setPosition(x, y - 26);
+  }
+
+  private getTextureForWeapon(weapon: WeaponId): string {
+    if (weapon === 'combat_knife') return 'char_pliskin_knife';
+    if (weapon === 'ens_shotgun') return 'char_pliskin_shotgun';
+    return 'char_pliskin';
+  }
+
+  syncWeaponTexture(): void {
+    const w = this.state.getPlayer().weapon;
+    const key = this.getTextureForWeapon(w);
+    if (this.sprite.texture.key !== key) {
+      this.sprite.setTexture(key);
+    }
+  }
+
+  switchWeapon(weaponId: WeaponId): { ok: boolean; message: string } {
+    const p = this.state.getPlayer();
+    if (!p.unlockedWeapons.includes(weaponId)) {
+      return { ok: false, message: 'WEAPON NOT LOOTED YET' };
+    }
+    if (weaponId === 'ens_shotgun' && (p.ammo.ens_shotgun ?? 0) <= 0) {
+      return { ok: false, message: 'OUT OF SHOTGUN SHELLS' };
+    }
+    p.weapon = weaponId;
+    this.reloadCd = 0;
+    this.syncWeaponTexture();
+    eventBus.emit('audio:sfx', { name: 'ui_click' });
+    return { ok: true, message: `EQUIPPED: ${WEAPONS[weaponId].name}` };
+  }
+
+  tryReload(): boolean {
+    const p = this.state.getPlayer();
+    const spec = WEAPONS[p.weapon];
+    if (spec.kind !== 'ranged' || spec.reloadSec <= 0) return false;
+    if (this.reloadCd > 0) return false;
+    if ((p.ammo[p.weapon] ?? 0) >= spec.magSize) return false;
+    this.reloadCd = spec.reloadSec;
+    eventBus.emit('audio:sfx', { name: 'reload' });
+    return true;
+  }
+
+  tryStim(): { ok: boolean; healed: number } {
+    const p = this.state.getPlayer();
+    if (p.stims <= 0 || p.hp >= p.maxHp) return { ok: false, healed: 0 };
+    const before = p.hp;
+    p.stims--;
+    p.hp = Math.min(p.maxHp, p.hp + 45);
+    eventBus.emit('audio:sfx', { name: 'stim' });
+
+    // Brief green nano-heal ring VFX
+    const ring = this.scene.add.circle(this.x, this.y, 10, 0x33ff88, 0.22).setDepth(36);
+    ring.setStrokeStyle(2, 0x33ff88, 0.9);
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 2.8,
+      alpha: 0,
+      duration: 320,
+      onComplete: () => ring.destroy(),
+    });
+
+    return { ok: true, healed: Math.round(p.hp - before) };
+  }
+
+  tryDash(moveX: number, moveY: number): boolean {
+    if (this.dashCd > 0) return false;
+    let dx = moveX;
+    let dy = moveY;
+    if (dx === 0 && dy === 0) {
+      dx = Math.cos(this.aimAngle);
+      dy = Math.sin(this.aimAngle);
+    } else {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+    }
+    this.dashVx = dx * this.dashSpeed;
+    this.dashVy = dy * this.dashSpeed;
+    this.dashTimer = this.dashDuration;
+    this.dashCd = this.dashCooldownMax;
+    this.invulnTimer = Math.max(this.invulnTimer, this.dashDuration + 0.08);
+    this.afterimageTimer = 0;
+    eventBus.emit('audio:sfx', { name: 'dash' });
+    return true;
+  }
+
+  getDashReadyRatio(): number {
+    if (this.dashCd <= 0) return 1;
+    return Math.max(0, 1 - this.dashCd / this.dashCooldownMax);
+  }
+
+  takeDamage(amount: number): boolean {
+    if (this.invulnTimer > 0) return false;
+    const p = this.state.getPlayer();
+    p.hp = Math.max(0, p.hp - amount);
+    this.invulnTimer = 0.26;
+    this.sprite.setTint(0xff5577);
+    this.scene.time.delayedCall(90, () => {
+      if (this.sprite.active) this.sprite.clearTint();
+    });
+    return true;
+  }
+
+  triggerKnifeSlash(): void {
+    this.knifeAnimTimer = 0.16;
+  }
+
+  stop(): void {
+    const body = this.sprite.body as Phaser.Physics.Arcade.Body;
+    body.setVelocity(0, 0);
+  }
+
+  update(dt: number, moveX: number, moveY: number, aimWorldX: number, aimWorldY: number): void {
+    if (this.fireCd > 0) this.fireCd = Math.max(0, this.fireCd - dt);
+    if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt);
+    if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+
+    if (this.reloadCd > 0) {
+      this.reloadCd -= dt;
+      if (this.reloadCd <= 0) {
+        this.reloadCd = 0;
+        const p = this.state.getPlayer();
+        const spec = WEAPONS[p.weapon];
+        if (spec.magSize > 0) {
+          p.ammo[p.weapon] = spec.magSize;
+        }
+      }
+    }
+
+    const body = this.sprite.body as Phaser.Physics.Arcade.Body;
+
+    if (this.dashTimer > 0) {
+      this.dashTimer -= dt;
+      body.setVelocity(this.dashVx, this.dashVy);
+      this.afterimageTimer -= dt;
+      if (this.afterimageTimer <= 0) {
+        this.afterimageTimer = 0.032;
+        const ghost = this.scene.add
+          .image(this.x, this.y, this.sprite.texture.key)
+          .setRotation(this.aimAngle)
+          .setTint(0x00f0ff)
+          .setAlpha(0.45)
+          .setDepth(30);
+        this.scene.tweens.add({
+          targets: ghost,
+          alpha: 0,
+          scale: 0.85,
+          duration: 180,
+          onComplete: () => ghost.destroy(),
+        });
+      }
+    } else if (moveX !== 0 || moveY !== 0) {
+      const len = Math.hypot(moveX, moveY);
+      body.setVelocity((moveX / len) * this.moveSpeed, (moveY / len) * this.moveSpeed);
+    } else {
+      body.setVelocity(0, 0);
+    }
+
+    this.aimAngle = Math.atan2(aimWorldY - this.y, aimWorldX - this.x);
+    this.sprite.setRotation(this.aimAngle);
+    this.label.setPosition(this.x, this.y - 26);
+
+    // Draw knife slash cleave arc
+    this.slashGfx.clear();
+    if (this.knifeAnimTimer > 0) {
+      this.knifeAnimTimer = Math.max(0, this.knifeAnimTimer - dt);
+      const alpha = this.knifeAnimTimer / 0.16;
+      this.slashGfx.lineStyle(4, 0x00f0ff, alpha);
+      this.slashGfx.beginPath();
+      this.slashGfx.arc(this.x, this.y, 36, this.aimAngle - 0.85, this.aimAngle + 0.85);
+      this.slashGfx.strokePath();
+    }
+  }
+
+  destroy(): void {
+    this.sprite.destroy();
+    this.label.destroy();
+    this.slashGfx.destroy();
+  }
+}

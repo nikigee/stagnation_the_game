@@ -1,0 +1,76 @@
+import type {
+  DialogueNode,
+  HUDSnapshot,
+  LevelId,
+  ModalId,
+  MusicMode,
+  SfxName,
+  UserSettings,
+  VictorySummaryData,
+} from './Types';
+
+export interface GameEvents {
+  'app:boot-ready': void;
+  'scene:launch-level': { levelId: LevelId; fromSave?: boolean };
+  'scene:return-menu': void;
+  'scene:restart-encounter': void;
+  'scene:keep-exploring': void;
+  'scene:call-codec': void;
+  'hud:update': HUDSnapshot;
+  'hud:visible': { visible: boolean };
+  'dialogue:show': { node: DialogueNode };
+  'dialogue:hide': void;
+  'dialogue:advance': void;
+  'dialogue:choose': { index: number };
+  'modal:open': { id: ModalId; data?: VictorySummaryData };
+  'modal:close': { id?: ModalId };
+  'modal:toggle': { id: ModalId };
+  'cutscene:active': { active: boolean };
+  'audio:mode': { mode: MusicMode };
+  'audio:rain': { level: number };
+  'audio:sfx': { name: SfxName };
+  'settings:changed': UserSettings;
+  'toast:show': { text: string; color?: string };
+  'state:changed': void;
+}
+
+type EventHandler<T> = (payload: T) => void;
+
+export class TypedEventBus<Events extends object> {
+  private listeners = new Map<keyof Events, Set<EventHandler<unknown>>>();
+
+  on<K extends keyof Events>(event: K, handler: EventHandler<Events[K]>): () => void {
+    let set = this.listeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(event, set);
+    }
+    set.add(handler as EventHandler<unknown>);
+    return () => this.off(event, handler);
+  }
+
+  off<K extends keyof Events>(event: K, handler: EventHandler<Events[K]>): void {
+    const set = this.listeners.get(event);
+    if (set) {
+      set.delete(handler as EventHandler<unknown>);
+    }
+  }
+
+  emit<K extends keyof Events>(
+    event: K,
+    ...args: Events[K] extends void ? [] : [Events[K]]
+  ): void {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    const payload = args[0];
+    for (const handler of Array.from(set)) {
+      handler(payload);
+    }
+  }
+
+  clear(): void {
+    this.listeners.clear();
+  }
+}
+
+export const eventBus = new TypedEventBus<GameEvents>();

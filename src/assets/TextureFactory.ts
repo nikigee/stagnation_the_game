@@ -1,0 +1,686 @@
+import Phaser from 'phaser';
+
+function createCanvasTex(
+  scene: Phaser.Scene,
+  key: string,
+  w: number,
+  h: number,
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+): void {
+  if (scene.textures.exists(key)) return;
+  const tex = scene.textures.createCanvas(key, w, h);
+  if (!tex) return;
+  const ctx = tex.getContext();
+  ctx.clearRect(0, 0, w, h);
+  draw(ctx, w, h);
+  tex.refresh();
+}
+
+function drawTopDownHumanoid(
+  ctx: CanvasRenderingContext2D,
+  opts: {
+    coat: string;
+    accent: string;
+    skin: string;
+    hair: string;
+    weapon?: 'pistol' | 'knife' | 'shotgun' | 'rifle' | 'magnum' | 'shroud' | 'none';
+    visor?: boolean;
+    bandana?: boolean;
+    headphones?: boolean;
+    bulky?: boolean;
+  },
+): void {
+  const cx = 20;
+  const cy = 20;
+  const rx = opts.bulky ? 11 : 9;
+  const ry = opts.bulky ? 15 : 13;
+
+  // Ground drop shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(cx - 1, cy + 2, rx + 2, ry + 1, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Psy-Mage Shroud aura ring
+  if (opts.weapon === 'shroud') {
+    ctx.strokeStyle = 'rgba(200, 75, 255, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Shoulders / Coat
+  ctx.fillStyle = opts.coat;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = opts.accent;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Weapon / Hands extending right (+X)
+  if (opts.weapon === 'pistol') {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(cx + 6, cy + 2, 11, 4);
+    ctx.fillStyle = opts.accent;
+    ctx.fillRect(cx + 14, cy + 3, 5, 2);
+  } else if (opts.weapon === 'magnum') {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(cx + 6, cy + 2, 12, 4);
+  } else if (opts.weapon === 'shotgun') {
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(cx + 4, cy + 1, 15, 5);
+    ctx.fillStyle = '#ffb000';
+    ctx.fillRect(cx + 12, cy + 2, 4, 3);
+  } else if (opts.weapon === 'rifle') {
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(cx + 4, cy + 2, 16, 4);
+    ctx.fillStyle = '#ff2a4b';
+    ctx.fillRect(cx + 15, cy + 3, 4, 2);
+  } else if (opts.weapon === 'knife') {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(cx + 8, cy + 3);
+    ctx.lineTo(cx + 19, cy + 1);
+    ctx.lineTo(cx + 14, cy + 7);
+    ctx.closePath();
+    ctx.fill();
+  } else if (opts.weapon === 'shroud') {
+    ctx.fillStyle = '#c84bff';
+    ctx.beginPath();
+    ctx.arc(cx + 12, cy - 5, 3.2, 0, Math.PI * 2);
+    ctx.arc(cx + 12, cy + 5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Head
+  ctx.fillStyle = opts.skin;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hair on back/top side
+  ctx.fillStyle = opts.hair;
+  ctx.beginPath();
+  ctx.arc(cx - 1.2, cy, 7.2, Math.PI * 0.45, Math.PI * 1.55);
+  ctx.fill();
+
+  if (opts.bandana) {
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, -Math.PI * 0.6, Math.PI * 0.6);
+    ctx.stroke();
+    // Bandana tails trailing behind
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, cy - 2);
+    ctx.lineTo(cx - 13, cy - 5);
+    ctx.moveTo(cx - 7, cy + 2);
+    ctx.lineTo(cx - 12, cy + 6);
+    ctx.stroke();
+  }
+
+  if (opts.headphones) {
+    ctx.fillStyle = '#c084fc';
+    ctx.fillRect(cx - 2, cy - 9, 4, 3);
+    ctx.fillRect(cx - 2, cy + 6, 4, 3);
+  }
+
+  if (opts.visor) {
+    ctx.fillStyle = opts.accent;
+    ctx.fillRect(cx + 3, cy - 4.5, 4, 9);
+  }
+}
+
+function drawFallenBody(
+  ctx: CanvasRenderingContext2D,
+  coat: string,
+  accent: string,
+  skin: string,
+): void {
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(22, 16, 18, 9, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = coat;
+  ctx.beginPath();
+  ctx.ellipse(22, 14, 16, 8, 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.arc(9, 13, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export class TextureFactory {
+  static generateAll(scene: Phaser.Scene): void {
+    this.generateTiles(scene);
+    this.generateCharacters(scene);
+    this.generateProps(scene);
+    this.generateVfx(scene);
+  }
+
+  private static generateTiles(scene: Phaser.Scene): void {
+    // Wet Parisian street asphalt
+    createCanvasTex(scene, 'tile_asphalt', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#111520';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 48; i++) {
+        const x = (i * 29) % w;
+        const y = (i * 47) % h;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(90,120,160,0.08)' : 'rgba(0,0,0,0.22)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.03)';
+      ctx.fillRect(0, 30, w, 2);
+    });
+
+    // Sidewalk concrete slabs
+    createCanvasTex(scene, 'tile_sidewalk', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#1b202d';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+      ctx.beginPath();
+      ctx.moveTo(32, 0);
+      ctx.lineTo(32, h);
+      ctx.stroke();
+    });
+
+    // Dark side alley
+    createCanvasTex(scene, 'tile_alley', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#0d1018';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.strokeRect(0.5, 0.5, 31, 31);
+      ctx.strokeRect(32.5, 32.5, 31, 31);
+    });
+
+    // Lobby hardwood planks
+    createCanvasTex(scene, 'tile_hardwood', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#251c16';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) {
+        ctx.fillStyle = y % 32 === 0 ? 'rgba(255,210,160,0.04)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0, y, w, 15);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(0, y + 15, w, 1);
+        const seamX = (y * 3 + 22) % w;
+        ctx.fillRect(seamX, y, 1, 15);
+      }
+    });
+
+    // Security room slate tiles
+    createCanvasTex(scene, 'tile_security', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#151c28';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+      ctx.strokeRect(1, 1, 30, 30);
+      ctx.strokeRect(33, 1, 30, 30);
+      ctx.strokeRect(1, 33, 30, 30);
+      ctx.strokeRect(33, 33, 30, 30);
+    });
+
+    // Damian's apartment floor
+    createCanvasTex(scene, 'tile_apartment', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#1c151c';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) {
+        ctx.fillStyle = y % 32 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0, y, w, 15);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.fillRect(0, y + 15, w, 1);
+      }
+    });
+
+    // Bathroom ceramic tile
+    createCanvasTex(scene, 'tile_bathroom', 32, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#17242b';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(140, 220, 255, 0.09)';
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    });
+
+    // Industrial steel overpass grating
+    createCanvasTex(scene, 'tile_overpass', 32, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#181e2a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(w, h);
+      ctx.moveTo(w, 0);
+      ctx.lineTo(0, h);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    });
+
+    // Arasake Noodle Soup interior floor
+    createCanvasTex(scene, 'tile_ramen', 32, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#231318';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255, 42, 75, 0.12)';
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    });
+  }
+
+  private static generateCharacters(scene: Phaser.Scene): void {
+    createCanvasTex(scene, 'char_pliskin', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#00f0ff',
+        skin: '#d8b494',
+        hair: '#4a3525',
+        weapon: 'pistol',
+        bandana: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_pliskin_knife', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#00f0ff',
+        skin: '#d8b494',
+        hair: '#4a3525',
+        weapon: 'knife',
+        bandana: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_pliskin_shotgun', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#ffb000',
+        skin: '#d8b494',
+        hair: '#4a3525',
+        weapon: 'shotgun',
+        bandana: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_marcus', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#0369a1',
+        accent: '#38bdf8',
+        skin: '#b97a56',
+        hair: '#18181b',
+        weapon: 'pistol',
+      });
+    });
+
+    createCanvasTex(scene, 'char_houston', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#0f172a',
+        accent: '#cbd5e1',
+        skin: '#e2c2a8',
+        hair: '#334155',
+        weapon: 'pistol',
+      });
+    });
+
+    createCanvasTex(scene, 'char_skye', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#3b0764',
+        accent: '#c084fc',
+        skin: '#e8d0c4',
+        hair: '#9333ea',
+        weapon: 'none',
+        headphones: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_kostika', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#9a3412',
+        accent: '#fb923c',
+        skin: '#d99b78',
+        hair: '#7c2d12',
+        weapon: 'none',
+        bulky: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_kostika_ko', 44, 28, (ctx) => {
+      drawFallenBody(ctx, '#9a3412', '#fb923c', '#d99b78');
+    });
+
+    createCanvasTex(scene, 'char_sav', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#334155',
+        accent: '#ff2a4b',
+        skin: '#c48b6b',
+        hair: '#1e1e24',
+        weapon: 'pistol',
+        visor: true,
+        bulky: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_sav_kia', 44, 28, (ctx) => {
+      drawFallenBody(ctx, '#334155', '#ff2a4b', '#c48b6b');
+    });
+
+    createCanvasTex(scene, 'char_elise', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#27272a',
+        accent: '#d946ef',
+        skin: '#f0d2c0',
+        hair: '#a855f7',
+        weapon: 'magnum',
+      });
+    });
+
+    createCanvasTex(scene, 'char_ens_rifle', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#241129',
+        accent: '#f43f5e',
+        skin: '#94a3b8',
+        hair: '#09090b',
+        weapon: 'rifle',
+        visor: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_ens_breacher', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#2b1024',
+        accent: '#ffb000',
+        skin: '#94a3b8',
+        hair: '#09090b',
+        weapon: 'shotgun',
+        visor: true,
+        bulky: true,
+      });
+    });
+
+    createCanvasTex(scene, 'char_ens_psymage', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#3b0764',
+        accent: '#c84bff',
+        skin: '#cbd5e1',
+        hair: '#1e1b4b',
+        weapon: 'shroud',
+        visor: true,
+      });
+    });
+  }
+
+  private static generateProps(scene: Phaser.Scene): void {
+    // Laser turret base & rotating head
+    createCanvasTex(scene, 'prop_turret_base', 32, 32, (ctx) => {
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(16, 16, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(16, 16, 7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_turret_head', 36, 36, (ctx) => {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(14, 13, 18, 10);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.beginPath();
+      ctx.arc(18, 18, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(28, 16, 6, 4);
+    });
+
+    // Server rack
+    createCanvasTex(scene, 'prop_server_rack', 58, 78, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      for (let y = 10; y < h - 10; y += 12) {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(7, y, w - 14, 8);
+        ctx.fillStyle = y % 24 === 10 ? '#33ff88' : '#00f0ff';
+        ctx.fillRect(10, y + 2, 12, 4);
+        ctx.fillStyle = '#ffb000';
+        ctx.fillRect(w - 18, y + 2, 5, 4);
+      }
+    });
+
+    // Zetatech vending machine
+    createCanvasTex(scene, 'prop_vending', 38, 54, (ctx, w, h) => {
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(6, 8, w - 12, 26);
+      // Glowing rows
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(9, 12, 8, 4);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(20, 12, 8, 4);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(9, 20, 19, 4);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(9, 28, 12, 3);
+      // Dispenser slot
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8, 39, w - 16, 9);
+    });
+
+    // Lobby check-in kiosk
+    createCanvasTex(scene, 'prop_kiosk', 72, 30, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.fillRect(8, 7, 24, 14);
+      ctx.fillRect(40, 7, 24, 14);
+    });
+
+    // Balcony desk (Hades's code & surveillance photos)
+    createCanvasTex(scene, 'prop_desk_balcony', 56, 84, (ctx, w, h) => {
+      ctx.fillStyle = '#3b2b20';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#6b4f3a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Monitor
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8, 10, 22, 34);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(11, 14, 14, 24);
+      // Surveillance photos scattered
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(10, 52, 16, 12);
+      ctx.fillRect(28, 48, 18, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(12, 54, 12, 8);
+      ctx.fillRect(30, 50, 14, 10);
+    });
+
+    // Conspiracy wall & burner table
+    createCanvasTex(scene, 'prop_conspiracy', 64, 54, (ctx, w, h) => {
+      ctx.fillStyle = '#293242';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Clippings & red conspiracy strings
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(8, 8, 14, 12);
+      ctx.fillRect(40, 10, 14, 14);
+      ctx.fillRect(22, 30, 16, 14);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(15, 14);
+      ctx.lineTo(47, 17);
+      ctx.lineTo(30, 37);
+      ctx.lineTo(15, 14);
+      ctx.stroke();
+    });
+
+    // Kitchen island / No-Poz, Mother cans, pizza boxes
+    createCanvasTex(scene, 'prop_nopoz', 84, 38, (ctx, w, h) => {
+      ctx.fillStyle = '#33292a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Pizza box
+      ctx.fillStyle = '#d6b485';
+      ctx.fillRect(8, 7, 22, 22);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(13, 12, 12, 12);
+      // Glowing cyan No-Poz vials
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(40, 10, 5, 12);
+      ctx.fillRect(48, 12, 5, 12);
+      // Green stim & red/black Mother cans
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(58, 11, 6, 13);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.beginPath();
+      ctx.arc(72, 14, 4, 0, Math.PI * 2);
+      ctx.arc(71, 25, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Self-destruct notes desk
+    createCanvasTex(scene, 'prop_notes_desk', 58, 44, (ctx, w, h) => {
+      ctx.fillStyle = '#3f2e21';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#7c5d43';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(8, 8, 18, 24);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(32, 10, 18, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(11, 13, 12, 2);
+      ctx.fillRect(11, 18, 10, 2);
+      ctx.fillRect(11, 23, 13, 2);
+    });
+
+    // Messy bedroom bed
+    createCanvasTex(scene, 'prop_bed', 78, 48, (ctx, w, h) => {
+      ctx.fillStyle = '#312e81';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(6, 7, 16, 34);
+    });
+
+    // Arasake Ramen Shop counter
+    createCanvasTex(scene, 'prop_ramen_counter', 160, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#451a1a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Ramen bowls
+      for (let x = 24; x < w - 20; x += 36) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(x, 16, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(x, 16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Burner phone pickup
+    createCanvasTex(scene, 'prop_burner_phone', 22, 22, (ctx) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(5, 2, 12, 18);
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(5, 2, 12, 18);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(7, 5, 8, 7);
+    });
+
+    // Shotgun pickup
+    createCanvasTex(scene, 'prop_shotgun_pickup', 32, 14, (ctx) => {
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(2, 4, 28, 6);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(4, 3, 9, 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(14, 5, 14, 3);
+    });
+
+    // Stim pickup
+    createCanvasTex(scene, 'prop_stim_pickup', 18, 18, (ctx) => {
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(6, 2, 6, 14);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(7, 4, 4, 8);
+    });
+  }
+
+  private static generateVfx(scene: Phaser.Scene): void {
+    // Smooth radial neon glow blob (white so setTint works for any color)
+    createCanvasTex(scene, 'fx_glow', 128, 128, (ctx, w, h) => {
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    });
+
+    createCanvasTex(scene, 'fx_particle', 8, 8, (ctx) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(4, 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'fx_shell', 6, 3, (ctx) => {
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(0, 0, 6, 3);
+    });
+
+    createCanvasTex(scene, 'fx_scorch', 32, 32, (ctx) => {
+      const grad = ctx.createRadialGradient(16, 16, 2, 16, 16, 15);
+      grad.addColorStop(0, 'rgba(10, 6, 18, 0.85)');
+      grad.addColorStop(0.6, 'rgba(30, 15, 45, 0.4)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 32);
+    });
+
+    createCanvasTex(scene, 'fx_blood', 26, 26, (ctx) => {
+      ctx.fillStyle = 'rgba(153, 27, 27, 0.65)';
+      ctx.beginPath();
+      ctx.arc(13, 13, 7, 0, Math.PI * 2);
+      ctx.arc(19, 10, 3.5, 0, Math.PI * 2);
+      ctx.arc(8, 18, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}

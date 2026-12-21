@@ -1,0 +1,330 @@
+import type { MusicMode, SfxName, UserSettings } from '@/core/Types';
+
+export class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
+  private rainGain: GainNode | null = null;
+
+  private mode: MusicMode = 'menu';
+  private rainLevel = 0.06;
+  private step = 0;
+  private timer: number | null = null;
+
+  private masterVol = 0.7;
+  private musicVol = 0.65;
+  private sfxVol = 0.85;
+  private muted = false;
+
+  applySettings(settings: UserSettings): void {
+    this.masterVol = settings.masterVolume;
+    this.musicVol = settings.musicVolume;
+    this.sfxVol = settings.sfxVolume;
+    this.muted = settings.muted;
+    this.syncGains();
+  }
+
+  init(): void {
+    try {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          void this.ctx.resume().catch(() => {});
+        }
+        return;
+      }
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+
+      this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.musicGain = this.ctx.createGain();
+      this.sfxGain = this.ctx.createGain();
+
+      this.musicGain.connect(this.masterGain);
+      this.sfxGain.connect(this.masterGain);
+      this.masterGain.connect(this.ctx.destination);
+
+      this.syncGains();
+      this.startRain();
+      this.startSequencer();
+    } catch {
+      // Never block gameplay if audio is unavailable
+    }
+  }
+
+  private syncGains(): void {
+    if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    const master = this.muted ? 0 : this.masterVol * 0.55;
+    this.masterGain.gain.setTargetAtTime(master, now, 0.04);
+    this.musicGain.gain.setTargetAtTime(this.musicVol, now, 0.04);
+    this.sfxGain.gain.setTargetAtTime(this.sfxVol, now, 0.04);
+  }
+
+  setMode(nextMode: MusicMode): void {
+    if (this.mode !== nextMode) {
+      this.mode = nextMode;
+      this.step = 0;
+    }
+  }
+
+  setRainLevel(level: number): void {
+    this.rainLevel = Math.max(0, Math.min(0.25, level));
+    try {
+      if (this.rainGain && this.ctx) {
+        this.rainGain.gain.setTargetAtTime(this.rainLevel, this.ctx.currentTime, 0.25);
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  private startRain(): void {
+    if (!this.ctx || !this.musicGain) return;
+    try {
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 950;
+      filter.Q.value = 0.65;
+
+      this.rainGain = this.ctx.createGain();
+      this.rainGain.gain.value = this.rainLevel;
+
+      src.connect(filter);
+      filter.connect(this.rainGain);
+      this.rainGain.connect(this.musicGain);
+      src.start();
+    } catch {
+      // Ignore
+    }
+  }
+
+  private startSequencer(): void {
+    if (this.timer !== null) window.clearInterval(this.timer);
+    this.timer = window.setInterval(() => {
+      try {
+        if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+
+        if (this.mode === 'menu') {
+          if (this.step % 16 === 0) {
+            const roots = [55, 49, 65.41, 61.74];
+            const f = roots[Math.floor(this.step / 16) % roots.length];
+            this.tone(f, 'sawtooth', 2.2, 0.045, 260, 'music');
+            this.tone(f * 2, 'triangle', 1.9, 0.025, 520, 'music');
+          }
+          if (this.step % 8 === 4) {
+            const shimmer = [220, 261.63, 329.63, 293.66];
+            this.tone(shimmer[Math.floor(this.step / 8) % shimmer.length], 'sine', 0.45, 0.02, 1100, 'music');
+          }
+        } else if (this.mode === 'explore') {
+          if (this.step % 8 === 0) {
+            const notes = [55, 65.41, 49, 61.74];
+            const f = notes[Math.floor(this.step / 8) % notes.length];
+            this.tone(f, 'sawtooth', 1.25, 0.05, 310, 'music');
+            this.tone(f * 1.5, 'triangle', 1.25, 0.026, 480, 'music');
+          }
+        } else if (this.mode === 'apartment') {
+          if (this.step % 12 === 0) {
+            const drone = [49, 51.91, 46.25, 55];
+            const f = drone[Math.floor(this.step / 12) % drone.length];
+            this.tone(f, 'triangle', 1.6, 0.055, 240, 'music');
+          }
+          if (this.step % 6 === 3) {
+            this.tone(440, 'sine', 0.07, 0.015, 900, 'music');
+          }
+        } else if (this.mode === 'combat') {
+          const bass = [55, 55, 55, 55, 65.41, 65.41, 61.74, 49];
+          const bf = bass[Math.floor(this.step / 2) % bass.length];
+          this.tone(bf, 'sawtooth', 0.12, 0.13, 760, 'music');
+          if (this.step % 2 === 0) {
+            const arp = [220, 261.63, 329.63, 293.66, 220, 392, 329.63, 261.63];
+            this.tone(arp[(this.step / 2) % arp.length], 'square', 0.085, 0.048, 1550, 'music');
+          }
+          if (this.step % 4 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.06, 1850, 0.075, 'music');
+          if (this.step % 2 === 1) this.noise(0.025, 4800, 0.025, 'music');
+        } else if (this.mode === 'victory') {
+          if (this.step % 16 === 0) {
+            const chord = [110, 130.81, 164.81, 196];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 2.0, 0.028, 700, 'music');
+            }
+          }
+        }
+
+        this.step++;
+      } catch {
+        // Ignore
+      }
+    }, 135);
+  }
+
+  private tone(
+    freq: number,
+    type: OscillatorType,
+    dur: number,
+    vol: number,
+    cutoff = 2000,
+    bus: 'music' | 'sfx' = 'sfx',
+  ): void {
+    if (!this.ctx || this.muted) return;
+    const dest = bus === 'music' ? this.musicGain : this.sfxGain;
+    if (!dest) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = cutoff;
+      g.gain.setValueAtTime(Math.max(0.0001, vol), now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(dest);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch {
+      // Ignore
+    }
+  }
+
+  private kick(now: number): void {
+    if (!this.ctx || !this.musicGain) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.11);
+      g.gain.setValueAtTime(0.25, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(g);
+      g.connect(this.musicGain);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } catch {
+      // Ignore
+    }
+  }
+
+  private noise(
+    dur: number,
+    highpassFreq: number,
+    vol: number,
+    bus: 'music' | 'sfx' = 'sfx',
+  ): void {
+    if (!this.ctx || this.muted) return;
+    const dest = bus === 'music' ? this.musicGain : this.sfxGain;
+    if (!dest) return;
+    try {
+      const now = this.ctx.currentTime;
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = highpassFreq;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(Math.max(0.0001, vol), now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(dest);
+      src.start(now);
+    } catch {
+      // Ignore
+    }
+  }
+
+  playSfx(name: SfxName): void {
+    this.init();
+    switch (name) {
+      case 'codec':
+        this.tone(1320, 'sine', 0.06, 0.12);
+        window.setTimeout(() => this.tone(1760, 'sine', 0.08, 0.12), 65);
+        break;
+      case 'pistol':
+        this.noise(0.055, 1350, 0.15);
+        this.tone(220, 'triangle', 0.05, 0.14, 900);
+        break;
+      case 'shotgun':
+        this.noise(0.24, 300, 0.36);
+        this.tone(86, 'sawtooth', 0.18, 0.26, 360);
+        break;
+      case 'knife':
+        this.noise(0.075, 2500, 0.16);
+        this.tone(680, 'triangle', 0.06, 0.09, 1800);
+        break;
+      case 'laser':
+        this.tone(980, 'sawtooth', 0.12, 0.14, 1900);
+        break;
+      case 'laser_lock':
+        this.tone(1520, 'square', 0.05, 0.1, 2200);
+        window.setTimeout(() => this.tone(1980, 'square', 0.06, 0.1, 2400), 60);
+        break;
+      case 'psy_charge':
+        this.tone(190, 'sine', 0.34, 0.14, 900);
+        window.setTimeout(() => this.tone(330, 'triangle', 0.25, 0.12, 1400), 110);
+        break;
+      case 'psy_blast':
+        this.tone(220, 'sine', 0.32, 0.22, 1200);
+        this.tone(440, 'triangle', 0.26, 0.15, 1650);
+        this.noise(0.14, 600, 0.16);
+        break;
+      case 'impact':
+        this.noise(0.15, 180, 0.26);
+        this.tone(72, 'sine', 0.18, 0.26, 260);
+        break;
+      case 'pickup':
+        this.tone(587.33, 'triangle', 0.07, 0.12);
+        window.setTimeout(() => this.tone(880, 'triangle', 0.13, 0.12), 75);
+        break;
+      case 'hack':
+        this.tone(920, 'square', 0.045, 0.09);
+        window.setTimeout(() => this.tone(1240, 'square', 0.045, 0.09), 55);
+        window.setTimeout(() => this.tone(1560, 'triangle', 0.09, 0.11), 110);
+        break;
+      case 'door':
+        this.tone(280, 'triangle', 0.12, 0.11, 800);
+        this.noise(0.12, 700, 0.08);
+        break;
+      case 'stim':
+        this.noise(0.14, 2400, 0.12);
+        this.tone(520, 'sine', 0.14, 0.11);
+        window.setTimeout(() => this.tone(780, 'sine', 0.18, 0.11), 90);
+        break;
+      case 'dash':
+        this.noise(0.1, 1600, 0.13);
+        this.tone(320, 'triangle', 0.09, 0.08, 1200);
+        break;
+      case 'reload':
+        this.tone(410, 'square', 0.04, 0.08);
+        window.setTimeout(() => this.tone(620, 'square', 0.05, 0.09), 110);
+        break;
+      case 'ricochet':
+        this.tone(1400, 'sine', 0.06, 0.06, 2400);
+        break;
+      case 'ui_click':
+        this.tone(840, 'triangle', 0.035, 0.07);
+        break;
+    }
+  }
+}

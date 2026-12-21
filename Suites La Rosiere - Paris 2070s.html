@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUITES LA ROSIÈRE — PARIS, 2070s</title>
+<style>
+  :root {
+    --neon-red: #ff2a4b;
+    --neon-cyan: #00f0ff;
+    --neon-amber: #ffb000;
+    --codec-green: #33ff88;
+    --shroud-purple: #c84bff;
+    --bg-dark: #06070b;
+    --panel-bg: rgba(8, 11, 18, 0.92);
+    --border-dim: rgba(0, 240, 255, 0.35);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg-dark);
+    color: #e6eef8;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+  }
+  canvas#gameCanvas {
+    display: block; width: 100%; height: 100%; cursor: none;
+    outline: none;
+  }
+
+  /* Decorative CRT & Vignette Overlay — strictly non-blocking */
+  #crt-overlay {
+    pointer-events: none;
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.2) 50%),
+      radial-gradient(circle at center, transparent 56%, rgba(0,0,0,0.58) 100%);
+    background-size: 100% 3px, 100% 100%;
+    z-index: 10;
+    transition: opacity 0.2s;
+  }
+  #crt-overlay.off { opacity: 0; }
+
+  /* Cutscene Letterbox — strictly non-blocking */
+  .letterbox {
+    position: absolute; left: 0; right: 0; height: 0; background: #000;
+    z-index: 25; transition: height 0.35s ease; pointer-events: none;
+  }
+  #lb-top { top: 0; }
+  #lb-bot { bottom: 0; }
+  body.cutscene #lb-top, body.cutscene #lb-bot { height: 50px; }
+  #cutscene-skip {
+    position: absolute; top: 14px; right: 18px; z-index: 28;
+    font-size: 11px; color: #bbb; display: none; letter-spacing: 1px;
+    pointer-events: none;
+  }
+  body.cutscene #cutscene-skip { display: block; }
+
+  /* Top HUD — wrapper is non-blocking, only buttons accept clicks */
+  #hud-top {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 20; gap: 10px;
+  }
+  .hud-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 8px 12px;
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.75), inset 0 0 10px rgba(0, 240, 255, 0.08);
+    pointer-events: auto;
+  }
+  .hp-bar-wrap {
+    width: 175px; height: 10px; background: #1a1f2b;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; margin-top: 4px;
+  }
+  #hp-bar-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #ff2a4b, #ff6b4a);
+    transition: width 0.12s;
+  }
+  .hud-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px; flex-wrap: wrap; }
+  .hud-label { color: #8da2b8; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .hud-val { color: var(--neon-cyan); font-weight: bold; }
+  .hud-val.amber { color: var(--neon-amber); }
+  .hud-val.red { color: var(--neon-red); }
+  .hud-val.green { color: var(--codec-green); }
+
+  .hud-btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .hud-btn {
+    background: rgba(12, 18, 28, 0.92);
+    color: #d7e7f5;
+    border: 1px solid var(--border-dim);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-family: inherit; font-size: 11px; font-weight: bold;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .hud-btn:hover { background: rgba(0, 240, 255, 0.2); border-color: var(--neon-cyan); color: #fff; }
+
+  #objective-banner {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(9, 12, 18, 0.88);
+    border: 1px solid rgba(255, 176, 0, 0.45);
+    border-radius: 5px;
+    padding: 6px 14px;
+    font-size: 11px; color: var(--neon-amber);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    z-index: 19; pointer-events: none; text-align: center;
+    max-width: 40vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  #controls-hint {
+    position: absolute; bottom: 10px; right: 12px;
+    background: rgba(8, 10, 16, 0.78);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 5px; padding: 5px 9px;
+    font-size: 10px; color: #8da2b8; z-index: 18; pointer-events: none;
+  }
+
+  /* MGS-Style Tactical Codec & Dialogue Box */
+  #dialogue-box {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    width: min(820px, 94vw);
+    background: rgba(6, 10, 14, 0.97);
+    border: 2px solid var(--codec-green);
+    border-radius: 8px;
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.9), 0 0 18px rgba(51, 255, 136, 0.22);
+    display: none; z-index: 60; pointer-events: auto; overflow: hidden;
+  }
+  #dialogue-box.mode-npc { border-color: var(--neon-cyan); box-shadow: 0 0 32px rgba(0,0,0,0.9), 0 0 18px rgba(0,240,255,0.22); }
+  #dialogue-box.mode-alert { border-color: var(--neon-red); box-shadow: 0 0 32px rgba(0,0,0,0.9), 0 0 22px rgba(255,42,75,0.35); }
+  .dlg-inner { display: flex; gap: 14px; padding: 14px; align-items: stretch; }
+  .dlg-portrait-col {
+    width: 104px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  canvas#portraitCanvas {
+    width: 96px; height: 96px; border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 4px; background: #040a08;
+  }
+  #dlg-freq { font-size: 10px; color: var(--codec-green); letter-spacing: 1px; text-align: center; }
+  .dlg-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  #dlg-speaker {
+    font-size: 13px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--codec-green); margin-bottom: 6px;
+  }
+  #dlg-text { font-size: 14px; line-height: 1.48; color: #e8f3ff; min-height: 50px; }
+  #dlg-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .dlg-choice-btn {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    color: #fff; padding: 8px 12px; border-radius: 4px;
+    font-family: inherit; font-size: 12px; text-align: left; cursor: pointer;
+    transition: all 0.12s;
+  }
+  .dlg-choice-btn:hover { background: rgba(0, 240, 255, 0.28); transform: translateX(3px); }
+  #dlg-continue {
+    align-self: flex-end; margin-top: 8px; font-size: 11px; color: var(--neon-amber);
+    cursor: pointer; letter-spacing: 1px; animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  /* Interactive Modals */
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(4, 6, 10, 0.88);
+    display: none; justify-content: center; align-items: center;
+    z-index: 80; pointer-events: auto; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel {
+    width: min(780px, 95vw); max-height: 88vh; overflow-y: auto;
+    background: #0a0e16; border: 1px solid var(--neon-cyan); border-radius: 8px;
+    padding: 22px 26px; box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
+  }
+  .modal-panel.red-border { border-color: var(--neon-red); box-shadow: 0 0 40px rgba(255, 42, 75, 0.3); }
+  .modal-title {
+    font-size: 19px; font-weight: bold; letter-spacing: 2px; color: var(--neon-cyan);
+    border-bottom: 1px solid rgba(0,240,255,0.25); padding-bottom: 10px; margin: 0 0 14px 0;
+  }
+  .modal-title.red { color: var(--neon-red); border-color: rgba(255,42,75,0.35); }
+  .evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .ev-card {
+    background: rgba(16, 22, 34, 0.92); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px; padding: 12px;
+  }
+  .ev-card.found { border-color: var(--codec-green); }
+  .ev-card h4 { margin: 0 0 6px 0; font-size: 13px; color: var(--neon-amber); }
+  .ev-card.found h4 { color: var(--codec-green); }
+  .ev-card p { margin: 0; font-size: 12px; line-height: 1.45; color: #c4d4e4; }
+  .primary-btn {
+    background: linear-gradient(90deg, #ff2a4b, #d4145a);
+    color: #fff; border: none; border-radius: 5px;
+    padding: 12px 26px; font-family: inherit; font-size: 14px; font-weight: bold;
+    letter-spacing: 1.8px; cursor: pointer; text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(255, 42, 75, 0.5); transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .primary-btn:hover { transform: scale(1.04); box-shadow: 0 0 28px rgba(255, 42, 75, 0.75); }
+  .secondary-btn {
+    background: transparent; color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan); border-radius: 5px;
+    padding: 10px 18px; font-family: inherit; font-size: 12px; font-weight: bold;
+    letter-spacing: 1px; cursor: pointer; text-transform: uppercase;
+  }
+  .secondary-btn:hover { background: rgba(0, 240, 255, 0.16); }
+
+  /* Title Screen — highest z-index, fully interactive */
+  #title-screen {
+    position: absolute; inset: 0; z-index: 100; pointer-events: auto;
+    background: radial-gradient(circle at 50% 35%, rgba(255,42,75,0.2), rgba(5,7,12,0.97) 70%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 24px;
+  }
+  .title-sub { color: var(--neon-cyan); font-size: 12px; letter-spacing: 4px; margin-bottom: 10px; }
+  .title-main {
+    font-size: clamp(28px, 5vw, 52px); font-weight: bold; letter-spacing: 4px;
+    color: #fff; text-shadow: 0 0 24px var(--neon-red), 0 0 6px #fff; margin: 0;
+  }
+  .title-desc {
+    max-width: 640px; color: #b8c8da; font-size: 13px; line-height: 1.65; margin: 18px 0 24px 0;
+  }
+  .title-controls {
+    display: grid; grid-template-columns: repeat(2, minmax(175px, 1fr)); gap: 8px 22px;
+    background: rgba(10,14,22,0.88); border: 1px solid rgba(0,240,255,0.28);
+    border-radius: 6px; padding: 12px 18px; font-size: 11px; color: #9db2c8;
+    text-align: left; margin-bottom: 24px;
+  }
+  .title-controls b { color: var(--neon-amber); }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="gameCanvas" tabindex="0"></canvas>
+  <div id="crt-overlay"></div>
+  <div id="lb-top" class="letterbox"></div>
+  <div id="lb-bot" class="letterbox"></div>
+  <div id="cutscene-skip">[SPACE] SKIP CUTSCENE</div>
+
+  <!-- Top HUD -->
+  <div id="hud-top">
+    <div class="hud-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <span class="hud-label">PLISKIN // VITALS</span>
+        <span id="hud-hp-text" class="hud-val red">100/100</span>
+      </div>
+      <div class="hp-bar-wrap"><div id="hp-bar-fill"></div></div>
+      <div class="hud-row">
+        <span id="hud-weapon" class="hud-val amber">[1] 9MM SILENCED</span>
+        <span id="hud-ammo" class="hud-val">12 / 12</span>
+        <span class="hud-label">|</span>
+        <span class="hud-label">STIM [Q]:</span>
+        <span id="hud-stims" class="hud-val green">2</span>
+      </div>
+    </div>
+
+    <div class="hud-card" style="text-align:right;">
+      <div class="hud-row" style="margin-top:0; justify-content:flex-end;">
+        <span id="hud-floor" class="hud-val">FLOOR 1 // STREET &amp; LOBBY</span>
+        <span class="hud-label">|</span>
+        <span class="hud-label">EVIDENCE:</span>
+        <span id="hud-evidence" class="hud-val green">0 / 5</span>
+      </div>
+      <div class="hud-btn-group" style="margin-top:6px;">
+        <button class="hud-btn" id="btn-dossier" type="button">[TAB] DOSSIER</button>
+        <button class="hud-btn" id="btn-comms" type="button">[C] MITCH CODEC</button>
+        <button class="hud-btn" id="btn-crt" type="button">CRT: ON</button>
+        <button class="hud-btn" id="btn-mute" type="button">[M] AUDIO: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="objective-banner">OBJECTIVE: ENTER SUITES LA ROSIÈRE</div>
+
+  <div id="controls-hint">
+    WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1/2/3: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim
+  </div>
+
+  <!-- MGS-Style Codec / Dialogue Box -->
+  <div id="dialogue-box">
+    <div class="dlg-inner">
+      <div class="dlg-portrait-col">
+        <canvas id="portraitCanvas" width="96" height="96"></canvas>
+        <div id="dlg-freq">FREQ 140.85</div>
+      </div>
+      <div class="dlg-content">
+        <div>
+          <div id="dlg-speaker">MITCH [CODEC]</div>
+          <div id="dlg-text"></div>
+        </div>
+        <div id="dlg-choices"></div>
+        <div id="dlg-continue">[E / SPACE / CLICK] CONTINUE ▶</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence Dossier Modal -->
+  <div id="dossier-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <h2 class="modal-title" style="border:none; margin:0; padding:0;">CASE DOSSIER // DAMIAN'S APARTMENT</h2>
+        <button class="secondary-btn" id="btn-close-dossier" type="button">CLOSE [TAB]</button>
+      </div>
+      <p id="dossier-obj" style="font-size:12px; color:#ffb000; margin:10px 0 14px 0;"></p>
+      <div id="dossier-grid" class="evidence-grid"></div>
+    </div>
+  </div>
+
+  <!-- Death / Quick Restart Modal -->
+  <div id="death-modal" class="modal-backdrop">
+    <div class="modal-panel red-border" style="text-align:center; max-width:460px;">
+      <h2 class="modal-title red">FLATLINED</h2>
+      <p style="font-size:13px; color:#d0dce8; margin-bottom:20px; line-height:1.6;">
+        "Pliskin? Pliskin! Come in, dammit—!"<br>
+        <span style="color:#8da2b8; font-size:11px;">Press [R] or click below for instant tactical restart.</span>
+      </p>
+      <button class="primary-btn" id="btn-restart-fight" type="button">RESTART ENCOUNTER [R]</button>
+    </div>
+  </div>
+
+  <!-- Victory / Chapter Complete Modal -->
+  <div id="victory-modal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:640px;">
+      <h2 class="modal-title">CHAPTER COMPLETE — NEXT LEAD: OXXO CONVENIENCE STORE</h2>
+      <p style="font-size:13px; line-height:1.65; color:#d6e4f2;">
+        The ENS Hit Squad is neutralized. Sav didn't make it, Kostika is groaning on the hardwood floor after taking a psychic blast mid-SCON, and the squad leader's burner phone points straight to <b>Bituitus</b> and an <b>OXXO Convenience Store</b> safe house.
+      </p>
+      <div id="victory-summary" style="background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.25); border-radius:6px; padding:12px; margin:14px 0; font-size:12px; color:#b8d0e6; line-height:1.7;"></div>
+      <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:16px;">
+        <button class="secondary-btn" id="btn-keep-exploring" type="button">KEEP EXPLORING</button>
+        <button class="primary-btn" id="btn-replay-demo" type="button">REPLAY DEMO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div class="title-sub">PARIS, 2070s // TUESDAY, 7:30 PM</div>
+    <h1 class="title-main">SUITES LA ROSIÈRE</h1>
+    <div class="title-desc">
+      Rain hammers the neon-soaked asphalt opposite <b>Arasake Noodle Soup</b>. You are <b>Iroquois Pliskin</b>—jaded ex-soldier on the trail of a dead programmer named Damian. Your crew waits in the lobby. <b>Mitch</b> is on Codec 140.85. Sweep the apartment before the ENS cleans house.
+    </div>
+    <div class="title-controls">
+      <div><b>WASD / ARROWS</b> — Move</div>
+      <div><b>MOUSE + LMB</b> — Aim &amp; Attack</div>
+      <div><b>SPACE / RMB</b> — Tactical Dash</div>
+      <div><b>1 / 2 / 3</b> — Pistol / Knife / Shotgun</div>
+      <div><b>E</b> — Interact / Talk / Doors</div>
+      <div><b>C</b> — Mitch Codec (140.85)</div>
+      <div><b>TAB</b> — Evidence Dossier</div>
+      <div><b>Q / R / M</b> — Stim / Reload / Mute</div>
+    </div>
+    <button class="primary-btn" id="btn-start-game" type="button">DEPLOY TO PARIS</button>
+    <div style="margin-top:12px; font-size:11px; color:#7c90a6; letter-spacing:1px;">
+      PRESS [ENTER] OR [SPACE] TO DEPLOY
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. PROCEDURAL WEB AUDIO ENGINE (Fault-tolerant, never blocks start)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.rainGain = null;
+      this.muted = false;
+      this.mode = 'explore';
+      this.timer = null;
+      this.step = 0;
+    }
+    init() {
+      try {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return;
+        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.4;
+        this.master.connect(this.ctx.destination);
+        this.startRain();
+        this.startMusic();
+      } catch (e) {
+        // Silently ignore audio restrictions so gameplay is never blocked
+      }
+    }
+    toggleMute() {
+      this.muted = !this.muted;
+      try {
+        if (this.master) this.master.gain.value = this.muted ? 0 : 0.4;
+      } catch (e) {}
+      return this.muted;
+    }
+    setMode(m) {
+      if (this.mode !== m) {
+        this.mode = m;
+        this.step = 0;
+      }
+    }
+    setRainLevel(lvl) {
+      try {
+        if (this.rainGain && this.ctx) {
+          this.rainGain.gain.setTargetAtTime(lvl, this.ctx.currentTime, 0.25);
+        }
+      } catch (e) {}
+    }
+    startRain() {
+      try {
+        const len = this.ctx.sampleRate * 2;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.7;
+        this.rainGain = this.ctx.createGain();
+        this.rainGain.gain.value = 0.07;
+        src.connect(f); f.connect(this.rainGain); this.rainGain.connect(this.master);
+        src.start();
+      } catch (e) {}
+    }
+    startMusic() {
+      if (this.timer) clearInterval(this.timer);
+      this.timer = setInterval(() => {
+        try {
+          if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          if (this.mode === 'explore') {
+            if (this.step % 8 === 0) {
+              const notes = [55, 65.41, 49, 61.74];
+              const freq = notes[Math.floor(this.step / 8) % notes.length];
+              this.tone(freq, 'sawtooth', 1.3, 0.045, 300);
+              this.tone(freq * 1.5, 'triangle', 1.3, 0.025, 480);
+            }
+          } else if (this.mode === 'combat') {
+            const bass = [55, 55, 55, 55, 65.41, 65.41, 61.74, 49];
+            const bf = bass[Math.floor(this.step / 2) % bass.length];
+            this.tone(bf, 'sawtooth', 0.12, 0.12, 700);
+            if (this.step % 2 === 0) {
+              const arp = [220, 261.63, 329.63, 293.66, 220, 392, 329.63, 261.63];
+              this.tone(arp[(this.step / 2) % arp.length], 'square', 0.08, 0.045, 1450);
+            }
+            if (this.step % 4 === 0) this.kick(now);
+            if (this.step % 4 === 2) this.noise(0.06, 1800, 0.07);
+          }
+          this.step++;
+        } catch (e) {}
+      }, 140);
+    }
+    tone(freq, type, dur, vol, cutoff = 2000) {
+      try {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const flt = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        flt.type = 'lowpass'; flt.frequency.value = cutoff;
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(flt); flt.connect(g); g.connect(this.master);
+        osc.start(now); osc.stop(now + dur);
+      } catch (e) {}
+    }
+    kick(now) {
+      try {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.11);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(g); g.connect(this.master);
+        osc.start(now); osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+    noise(dur, freq, vol) {
+      try {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = freq;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.master);
+        src.start(now);
+      } catch (e) {}
+    }
+    sfxCodec() {
+      this.tone(1320, 'sine', 0.06, 0.11);
+      setTimeout(() => this.tone(1760, 'sine', 0.08, 0.11), 65);
+    }
+    sfxPistol() { this.noise(0.06, 1300, 0.15); this.tone(210, 'triangle', 0.05, 0.13, 900); }
+    sfxShotgun() { this.noise(0.22, 320, 0.34); this.tone(90, 'sawtooth', 0.17, 0.24, 380); }
+    sfxKnife() { this.noise(0.07, 2500, 0.16); this.tone(640, 'triangle', 0.06, 0.08, 1800); }
+    sfxLaser() { this.tone(960, 'sawtooth', 0.12, 0.14, 1800); }
+    sfxPsy() { this.tone(220, 'sine', 0.28, 0.2, 1200); this.tone(440, 'triangle', 0.24, 0.14, 1600); }
+    sfxImpact() { this.noise(0.16, 180, 0.26); this.tone(72, 'sine', 0.18, 0.26, 260); }
+    sfxPickup() {
+      this.tone(587.33, 'triangle', 0.07, 0.11);
+      setTimeout(() => this.tone(880, 'triangle', 0.13, 0.11), 75);
+    }
+  }
+  const sfx = new SoundEngine();
+
+  // =========================================================================
+  // 2. EVIDENCE & LORE DATA (Strictly using "Hades")
+  // =========================================================================
+  const EVIDENCE_DATA = {
+    server: {
+      id: 'server',
+      title: '1. Server Rack Terminal — Athena Virus & "Hades"',
+      detail: 'Unfinished, self-evolving ML virus built to neutralize PROJECT: Athena. Contains an encrypted chat window with "Hades" [OFFLINE] whose history auto-deletes. Memory spikes indicate rapid evolution.'
+    },
+    balcony: {
+      id: 'balcony',
+      title: '2. Balcony Desk — "Hades\'s Code" & Surveillance Photos',
+      detail: 'Screenshots of complex code labelled "Hades\'s code" stacked beside paranoid balcony photos of black sedans, vans, and hover cars passing Arasake Noodle Soup.'
+    },
+    conspiracy: {
+      id: 'conspiracy',
+      title: '3. Conspiracy Wall & Off-Grid Burner Stash',
+      detail: 'Cash-only euros, stacks of burner phones, an air-gapped router, and frantic clippings about decommissioned Area 51 and the NASA Mars colony nuke cover-up.'
+    },
+    nopoz: {
+      id: 'nopoz',
+      title: '4. No-Poz Vials, Stims & Mother Cans',
+      detail: 'Expensive NanoDigital Neuropozyne (No-Poz) vials for Neuroprosthesis Rejection Syndrome, stim-injectors, and piles of empty Mother energy drink cans.'
+    },
+    selfdestruct: {
+      id: 'selfdestruct',
+      title: '5. Self-Destruct Protocol Notes',
+      detail: 'Scribbled notes: the virus cannot be manually removed. It will only trigger its self-destruct protocol once it finds a path to PROJECT: Athena and destroys it.'
+    }
+  };
+
+  // =========================================================================
+  // 3. MAPS (Floor 1: Street + Lobby, Floor 2: Damian's Apartment)
+  // =========================================================================
+  // World coordinate space: 1000 x 720
+  const FLOOR1_WALLS = [
+    // Street boundary
+    { x: 0, y: 0, w: 1000, h: 24 },
+    { x: 0, y: 696, w: 1000, h: 24 },
+    { x: 0, y: 0, w: 24, h: 720 },
+    { x: 976, y: 0, w: 24, h: 720 },
+    // Building front wall (y = 460) with main sliding door gap (x 390..510)
+    { x: 140, y: 460, w: 250, h: 20 },
+    { x: 510, y: 460, w: 340, h: 20 },
+    // Building left wall (x = 140) with side alley door gap (y 310..380)
+    { x: 140, y: 80, w: 20, h: 230 },
+    { x: 140, y: 380, w: 20, h: 80 },
+    // Building right & back walls
+    { x: 830, y: 80, w: 20, h: 380 },
+    { x: 140, y: 80, w: 710, h: 20 },
+    // Security Room (right of entrance)
+    { x: 640, y: 310, w: 20, h: 150 },
+    { x: 640, y: 310, w: 190, h: 20 },
+    // Lobby tactical cover pillars
+    { x: 310, y: 240, w: 46, h: 46 },
+    { x: 530, y: 240, w: 46, h: 46 },
+    // Check-in terminals counter (left)
+    { x: 185, y: 330, w: 68, h: 28 },
+    // Arasake Noodle Soup storefront across street (bottom)
+    { x: 180, y: 640, w: 540, h: 56 }
+  ];
+
+  const FLOOR2_WALLS = [
+    // Outer apartment shell
+    { x: 140, y: 80, w: 720, h: 20 },
+    { x: 140, y: 580, w: 720, h: 20 },
+    { x: 140, y: 80, w: 20, h: 520 },
+    { x: 840, y: 80, w: 20, h: 520 },
+    // Hallway / Kitchen divider (x = 340) with doorway (y 290..370)
+    { x: 340, y: 100, w: 18, h: 190 },
+    { x: 340, y: 370, w: 18, h: 210 },
+    // Bathroom walls (top-center: x 358..560, y 100..250) with door gap (x 435..495)
+    { x: 358, y: 240, w: 77, h: 16 },
+    { x: 495, y: 240, w: 65, h: 16 },
+    { x: 550, y: 100, w: 16, h: 156 },
+    // Bedroom divider (x = 566) with doorway (y 340..420)
+    { x: 566, y: 256, w: 16, h: 84 },
+    { x: 566, y: 420, w: 16, h: 160 },
+    // Kitchen island cover
+    { x: 420, y: 420, w: 80, h: 36 }
+  ];
+
+  // =========================================================================
+  // 4. GAME STATE
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const pCanvas = document.getElementById('portraitCanvas');
+  const pCtx = pCanvas.getContext('2d');
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let rafId = null;
+  let lastTime = 0;
+
+  const state = {
+    started: false,
+    floor: 1, // 1 or 2
+    phase: 'explore', // 'explore' | 'cutscene' | 'combat' | 'postcombat' | 'dead' | 'victory'
+    doorUnlocked: false,
+    sideDoorHacked: false,
+    savTalked: false,
+    turretTriggered: false,
+    turretAlive: true,
+    turretHp: 55,
+    turretCooldown: 0,
+    eliseMet: false,
+    eliseResolved: false,
+    eliseLeft: false,
+    eliseHostile: false,
+    evidence: {},
+    breachAlerted: false,
+    breachDone: false,
+    kostikaKO: false,
+    leaderPhoneLooted: false,
+    dialogueOpen: false,
+    dossierOpen: false,
+    crtOn: true,
+    shake: 0,
+    hitstop: 0,
+    time: 0,
+    kills: 0,
+    shotsFired: 0,
+    restarts: 0
+  };
+
+  const player = {
+    x: 450, y: 565, r: 14,
+    angle: -Math.PI / 2,
+    hp: 100, maxHp: 100,
+    speed: 225,
+    weapon: 'pistol', // 'pistol' | 'knife' | 'shotgun'
+    ammo: 12, maxAmmo: 12,
+    shotgunUnlocked: false,
+    shotgunAmmo: 0,
+    stims: 2,
+    fireCd: 0,
+    reloadCd: 0,
+    dashCd: 0,
+    dashTime: 0,
+    dashVx: 0, dashVy: 0,
+    invuln: 0,
+    knifeAnim: 0
+  };
+
+  // Party NPCs on Floor 1
+  const party = {
+    marcus: { x: 255, y: 380, color: '#38bdf8', name: 'Marcus', label: 'HOODIE' },
+    houston: { x: 585, y: 205, color: '#e2e8f0', name: 'Houston', label: 'VERGE' },
+    skye: { x: 225, y: 175, color: '#c084fc', name: 'Skye', label: 'DJ' },
+    kostika: { x: 495, y: 375, color: '#fb923c', name: 'Kostika', label: 'SCON', ko: false }
+  };
+
+  // Dynamic entities
+  let bullets = [];
+  let particles = [];
+  let floats = [];
+  let enemies = [];
+  let pickups = [];
+  let rain = [];
+
+  // Input state
+  const keys = {};
+  const mouse = { sx: viewW / 2, sy: viewH / 2, wx: 450, wy: 450, down: false };
+
+  // Cutscene state
+  const cutscene = {
+    active: false,
+    timer: 0,
+    stage: 0,
+    psyWaveR: 0
+  };
+
+  // Dialogue queue
+  let dlgQueue = [];
+  let dlgCurrent = null;
+
+  // =========================================================================
+  // 5. CAMERA & COORDINATE HELPERS
+  // =========================================================================
+  const cam = { x: 450, y: 450 };
+
+  function resize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = viewW;
+    canvas.height = viewH;
+    initRain();
+  }
+  window.addEventListener('resize', resize);
+
+  function initRain() {
+    rain = [];
+    for (let i = 0; i < 110; i++) {
+      rain.push({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
+        len: 12 + Math.random() * 14,
+        spd: 520 + Math.random() * 240
+      });
+    }
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: sx - viewW / 2 + cam.x,
+      y: sy - viewH / 2 + cam.y
+    };
+  }
+
+  function getWalls() {
+    const base = state.floor === 1 ? FLOOR1_WALLS.slice() : FLOOR2_WALLS.slice();
+    if (state.floor === 1) {
+      if (!state.doorUnlocked) base.push({ x: 390, y: 460, w: 120, h: 20, isDoor: true });
+      if (!state.sideDoorHacked) base.push({ x: 140, y: 310, w: 20, h: 70, isDoor: true });
+    }
+    return base;
+  }
+
+  function circleRectCollide(cx, cy, cr, r) {
+    const nx = Math.max(r.x, Math.min(cx, r.x + r.w));
+    const ny = Math.max(r.y, Math.min(cy, r.y + r.h));
+    const dx = cx - nx, dy = cy - ny;
+    return dx * dx + dy * dy < cr * cr;
+  }
+
+  function moveWithWalls(ent, dx, dy) {
+    const walls = getWalls();
+    ent.x += dx;
+    for (const w of walls) {
+      if (circleRectCollide(ent.x, ent.y, ent.r, w)) {
+        ent.x -= dx;
+        break;
+      }
+    }
+    ent.y += dy;
+    for (const w of walls) {
+      if (circleRectCollide(ent.x, ent.y, ent.r, w)) {
+        ent.y -= dy;
+        break;
+      }
+    }
+  }
+
+  function lineHitsWalls(x1, y1, x2, y2) {
+    const walls = getWalls();
+    const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 10);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      for (const w of walls) {
+        if (px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h) return true;
+      }
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // 6. HUD, CODEC PORTRAITS & DIALOGUE SYSTEM
+  // =========================================================================
+  const elHpText = document.getElementById('hud-hp-text');
+  const elHpFill = document.getElementById('hp-bar-fill');
+  const elWeapon = document.getElementById('hud-weapon');
+  const elAmmo = document.getElementById('hud-ammo');
+  const elStims = document.getElementById('hud-stims');
+  const elFloor = document.getElementById('hud-floor');
+  const elEvidence = document.getElementById('hud-evidence');
+  const elObj = document.getElementById('objective-banner');
+  const elDlgBox = document.getElementById('dialogue-box');
+  const elDlgSpeaker = document.getElementById('dlg-speaker');
+  const elDlgText = document.getElementById('dlg-text');
+  const elDlgFreq = document.getElementById('dlg-freq');
+  const elDlgChoices = document.getElementById('dlg-choices');
+  const elDlgContinue = document.getElementById('dlg-continue');
+
+  function getObjectiveText() {
+    if (state.phase === 'victory') return 'CHAPTER COMPLETE — NEXT LEAD: OXXO CONVENIENCE STORE';
+    if (state.phase === 'postcombat') {
+      return state.leaderPhoneLooted
+        ? 'DEBRIEF COMPLETE — EXPLORE OR REPLAY'
+        : 'LOOT THE ENS LEADER\'S BURNER PHONE IN THE LOBBY';
+    }
+    if (state.phase === 'combat') return 'ELIMINATE THE ENS HIT SQUAD IN THE LOBBY!';
+    if (state.breachAlerted && state.floor === 2) return 'GUNFIRE DOWNSTAIRS! RETURN TO FLOOR 1 IMMEDIATELY!';
+    if (state.floor === 1 && !state.doorUnlocked && !state.sideDoorHacked) {
+      return 'ENTER SUITES LA ROSIÈRE (TALK TO SAV OR HACK SIDE ALLEY DOOR)';
+    }
+    if (state.floor === 1) return 'TALK TO THE CREW & TAKE ELEVATOR OR STAIRS TO FLOOR 2';
+    const count = Object.keys(state.evidence).length;
+    if (count < 4 || !state.evidence.server) {
+      return `INVESTIGATE DAMIAN'S APARTMENT (${count}/5 CLUES — CHECK SERVER RACK)`;
+    }
+    return 'RETURN TO FLOOR 1!';
+  }
+
+  function updateHUD() {
+    elHpText.textContent = `${Math.max(0, Math.ceil(player.hp))}/${player.maxHp}`;
+    elHpFill.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+    if (player.weapon === 'pistol') {
+      elWeapon.textContent = '[1] 9MM SILENCED';
+      elAmmo.textContent = player.reloadCd > 0 ? 'RELOADING...' : `${player.ammo} / ${player.maxAmmo}`;
+    } else if (player.weapon === 'knife') {
+      elWeapon.textContent = '[2] COMBAT KNIFE';
+      elAmmo.textContent = 'MELEE';
+    } else {
+      elWeapon.textContent = '[3] ENS SHOTGUN';
+      elAmmo.textContent = `${player.shotgunAmmo} SHELLS`;
+    }
+    elStims.textContent = String(player.stims);
+    elFloor.textContent = state.floor === 1 ? 'FLOOR 1 // STREET & LOBBY' : 'FLOOR 2 // DAMIAN\'S APT';
+    elEvidence.textContent = `${Object.keys(state.evidence).length} / 5`;
+    elObj.textContent = `OBJECTIVE: ${getObjectiveText()}`;
+  }
+
+  function drawPortrait(who) {
+    pCtx.clearRect(0, 0, 96, 96);
+    // Background scanline grid
+    pCtx.fillStyle = who === 'mitch' ? '#041a10' : '#09101a';
+    pCtx.fillRect(0, 0, 96, 96);
+    pCtx.strokeStyle = who === 'mitch' ? 'rgba(51,255,136,0.18)' : 'rgba(0,240,255,0.14)';
+    for (let y = 0; y < 96; y += 6) {
+      pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(96, y); pCtx.stroke();
+    }
+    // Stylized retro silhouette portrait
+    const palettes = {
+      mitch: { skin: '#7ce8a8', hair: '#1d4d32', coat: '#183828', accent: '#33ff88' },
+      pliskin: { skin: '#d8b494', hair: '#4a3525', coat: '#1e293b', accent: '#00f0ff' },
+      sav: { skin: '#c48b6b', hair: '#1e1e24', coat: '#334155', accent: '#ff2a4b' },
+      marcus: { skin: '#b97a56', hair: '#18181b', coat: '#0284c7', accent: '#38bdf8' },
+      houston: { skin: '#e2c2a8', hair: '#334155', coat: '#0f172a', accent: '#94a3b8' },
+      skye: { skin: '#e8d0c4', hair: '#9333ea', coat: '#1e1b4b', accent: '#c084fc' },
+      kostika: { skin: '#d99b78', hair: '#7c2d12', coat: '#7f1d1d', accent: '#fb923c' },
+      elise: { skin: '#f0d2c0', hair: '#a855f7', coat: '#27272a', accent: '#d946ef' },
+      ens: { skin: '#94a3b8', hair: '#09090b', coat: '#3b0764', accent: '#ff2a4b' }
+    };
+    const pal = palettes[who] || palettes.mitch;
+    // Shoulders
+    pCtx.fillStyle = pal.coat;
+    pCtx.beginPath(); pCtx.ellipse(48, 88, 34, 24, 0, Math.PI, 0); pCtx.fill();
+    // Head
+    pCtx.fillStyle = pal.skin;
+    pCtx.beginPath(); pCtx.ellipse(48, 44, 18, 22, 0, 0, Math.PI * 2); pCtx.fill();
+    // Hair / Helmet
+    pCtx.fillStyle = pal.hair;
+    pCtx.beginPath(); pCtx.arc(48, 36, 19, Math.PI, 0); pCtx.fill();
+    // Eyes / Visor
+    pCtx.fillStyle = pal.accent;
+    if (who === 'sav' || who === 'ens') {
+      pCtx.fillRect(35, 39, 26, 5);
+    } else {
+      pCtx.fillRect(39, 40, 5, 3);
+      pCtx.fillRect(52, 40, 5, 3);
+    }
+    // Bandana for Pliskin
+    if (who === 'pliskin') {
+      pCtx.fillStyle = '#334155';
+      pCtx.fillRect(30, 29, 36, 6);
+    }
+  }
+
+  function queueDialogue(entries) {
+    dlgQueue.push(...entries);
+    if (!state.dialogueOpen) showNextDialogue();
+  }
+
+  function showNextDialogue() {
+    if (dlgQueue.length === 0) {
+      state.dialogueOpen = false;
+      dlgCurrent = null;
+      elDlgBox.style.display = 'none';
+      return;
+    }
+    state.dialogueOpen = true;
+    dlgCurrent = dlgQueue.shift();
+    elDlgBox.style.display = 'block';
+    elDlgBox.className = '';
+    if (dlgCurrent.mode === 'npc') elDlgBox.classList.add('mode-npc');
+    if (dlgCurrent.mode === 'alert') elDlgBox.classList.add('mode-alert');
+
+    elDlgSpeaker.textContent = dlgCurrent.speaker || 'MITCH [CODEC]';
+    elDlgSpeaker.style.color = dlgCurrent.mode === 'alert' ? '#ff2a4b' : (dlgCurrent.mode === 'npc' ? '#00f0ff' : '#33ff88');
+    elDlgFreq.textContent = dlgCurrent.freq || (dlgCurrent.mode === 'npc' ? 'LOCAL AUDIO' : 'FREQ 140.85');
+    elDlgText.textContent = dlgCurrent.text || '';
+    drawPortrait(dlgCurrent.portrait || 'mitch');
+    if (dlgCurrent.mode !== 'npc') sfx.sfxCodec();
+
+    elDlgChoices.innerHTML = '';
+    if (dlgCurrent.choices && dlgCurrent.choices.length > 0) {
+      elDlgContinue.style.display = 'none';
+      dlgCurrent.choices.forEach((ch) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dlg-choice-btn';
+        b.textContent = ch.label;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (ch.onSelect) ch.onSelect();
+          showNextDialogue();
+        });
+        elDlgChoices.appendChild(b);
+      });
+    } else {
+      elDlgContinue.style.display = 'block';
+    }
+  }
+
+  function advanceDialogue() {
+    if (!state.dialogueOpen || !dlgCurrent) return;
+    if (dlgCurrent.choices && dlgCurrent.choices.length > 0) return;
+    const cb = dlgCurrent.onDone;
+    showNextDialogue();
+    if (cb) cb();
+  }
+
+  elDlgContinue.addEventListener('click', (e) => { e.stopPropagation(); advanceDialogue(); });
+  elDlgBox.addEventListener('click', (e) => {
+    if (e.target.classList.contains('dlg-choice-btn')) return;
+    advanceDialogue();
+  });
+
+  // =========================================================================
+  // 7. EVIDENCE & DOSSIER SYSTEM
+  // =========================================================================
+  function collectEvidence(id, mitchLine) {
+    const item = EVIDENCE_DATA[id];
+    if (!item) return;
+    const isNew = !state.evidence[id];
+    state.evidence[id] = true;
+    sfx.sfxPickup();
+    spawnFloat(player.x, player.y - 24, isNew ? `CLUE LOGGED: ${item.title.split('—')[0]}` : 'RE-EXAMINED CLUE', '#33ff88');
+    updateHUD();
+
+    const entries = [
+      { speaker: 'EVIDENCE EXAMINED', portrait: 'pliskin', mode: 'npc', freq: 'CASE FILE', text: `${item.title}\n\n${item.detail}` }
+    ];
+    if (isNew && mitchLine) {
+      entries.push({ speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec', text: mitchLine });
+    }
+
+    // Check if breach should trigger (>= 4 clues including server rack)
+    const count = Object.keys(state.evidence).length;
+    if (!state.breachAlerted && count >= 4 && state.evidence.server) {
+      state.breachAlerted = true;
+      entries.push({
+        speaker: 'SYSTEM // DISTANT GUNFIRE',
+        portrait: 'ens',
+        mode: 'alert',
+        freq: 'FLOOR 1',
+        text: '*BANG! BANG! BANG!* Heavy muffled gunshots echo up the stairwell from Floor 1! That sounded like Sav\'s security room!',
+        onDone: () => {
+          sfx.sfxShotgun();
+          state.shake = 14;
+        }
+      });
+      entries.push({
+        speaker: 'MITCH [CODEC]',
+        portrait: 'mitch',
+        mode: 'alert',
+        text: 'Pliskin! Did you hear that?! Heavy gunfire downstairs—looks like an ENS cleanup crew just hit the lobby! Get down to Floor 1 right now, your crew is pinned!'
+      });
+    }
+    queueDialogue(entries);
+    updateHUD();
+  }
+
+  function renderDossier() {
+    const grid = document.getElementById('dossier-grid');
+    document.getElementById('dossier-obj').textContent = `CURRENT OBJECTIVE: ${getObjectiveText()}`;
+    grid.innerHTML = '';
+    Object.values(EVIDENCE_DATA).forEach((ev) => {
+      const found = !!state.evidence[ev.id];
+      const card = document.createElement('div');
+      card.className = `ev-card${found ? ' found' : ''}`;
+      card.innerHTML = `
+        <h4>${found ? '✓ ' : '✗ [LOCKED] '}${ev.title}</h4>
+        <p>${found ? ev.detail : 'Unexamined. Search Damian\'s apartment on Floor 2 to log this evidence.'}</p>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleDossier(force) {
+    state.dossierOpen = typeof force === 'boolean' ? force : !state.dossierOpen;
+    const modal = document.getElementById('dossier-modal');
+    if (state.dossierOpen) {
+      renderDossier();
+      modal.classList.add('open');
+    } else {
+      modal.classList.remove('open');
+    }
+  }
+
+  function callMitchCodec() {
+    if (!state.started || state.dialogueOpen || state.phase === 'cutscene') return;
+    let text = 'Stay sharp, Pliskin. We need whatever Damian left behind.';
+    if (state.phase === 'combat') {
+      text = 'Watch the Psy-Mage! His Shroud bolts hit like a truck—use the lobby pillars for cover and dash through the crossfire!';
+    } else if (state.phase === 'postcombat') {
+      text = state.leaderPhoneLooted
+        ? 'OXXO Convenience Store... Bituitus is recruiting out of there. Patch up Kostika and get ready to move.'
+        : 'Check the ENS squad leader\'s body for comms or a burner phone. We need to know who sent them.';
+    } else if (state.breachAlerted && state.floor === 2) {
+      text = 'Quit chatting and get downstairs! The ENS just hit the lobby!';
+    } else if (state.floor === 1 && !state.doorUnlocked && !state.sideDoorHacked) {
+      text = 'Suites La Rosière. Cheap rooms, no questions. Either talk your way past Sav at the security window, or check the side alley door on the left.';
+    } else if (state.floor === 1) {
+      text = 'Your crew\'s holding the lobby. Talk to Marcus, Houston, Skye, or Kostika if you want, then take the elevator or stairs up to Damian\'s place.';
+    } else {
+      const c = Object.keys(state.evidence).length;
+      text = `You've logged ${c}/5 clues. Make sure you pull the data off Damian's server rack—and watch out for paranoid security traps.`;
+    }
+    queueDialogue([{ speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec', text }]);
+  }
+
+  // =========================================================================
+  // 8. FLOOR TRANSITIONS & INTERACTABLES
+  // =========================================================================
+  function goToFloor(f, px, py) {
+    state.floor = f;
+    player.x = px;
+    player.y = py;
+    bullets = [];
+    particles = [];
+    sfx.setRainLevel(f === 1 ? 0.07 : 0.035);
+    updateHUD();
+
+    if (f === 2 && !state.turretTriggered && Object.keys(state.evidence).length === 0) {
+      queueDialogue([
+        { speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec', text: 'You\'re in Damian\'s apartment. Place is bathed in red neon from that ramen shop across the street. Keep your eyes peeled—hackers love booby traps.' }
+      ]);
+    }
+    if (f === 1 && state.breachAlerted && !state.breachDone) {
+      startBreachCutscene();
+    }
+  }
+
+  function getInteractables() {
+    const list = [];
+    if (state.floor === 1) {
+      // Sav at security window (until breach)
+      if (!state.breachDone && state.phase === 'explore') {
+        list.push({
+          x: 625, y: 415, r: 58, label: 'TALK TO SAV',
+          action: () => {
+            if (state.doorUnlocked) {
+              queueDialogue([{ speaker: 'SAV (SECURITY)', portrait: 'sav', mode: 'npc', text: 'You\'re already cleared. Don\'t make me regret letting you in.' }]);
+              return;
+            }
+            queueDialogue([{
+              speaker: 'SAV (SECURITY)', portrait: 'sav', mode: 'npc',
+              text: 'Hold it. You don\'t live here. Suites La Rosière is residents only—state your business or take a walk.',
+              choices: [
+                {
+                  label: '[BLUFF] "We\'re here to check on Damian. His sister sent us."',
+                  onSelect: () => {
+                    state.doorUnlocked = true;
+                    sfx.sfxPickup();
+                    spawnFloat(450, 460, 'MAIN DOORS UNLOCKED', '#00f0ff');
+                    updateHUD();
+                    queueDialogue([{ speaker: 'SAV (SECURITY)', portrait: 'sav', mode: 'npc', text: '*Grunts* ...Fine. Weird kid hasn\'t left his room in days anyway. Keep it quiet.' }]);
+                  }
+                },
+                {
+                  label: '[BRIBE] Slip 50 Eurocredits under the chain-link.',
+                  onSelect: () => {
+                    state.doorUnlocked = true;
+                    sfx.sfxPickup();
+                    spawnFloat(450, 460, 'MAIN DOORS UNLOCKED', '#00f0ff');
+                    updateHUD();
+                    queueDialogue([{ speaker: 'SAV (SECURITY)', portrait: 'sav', mode: 'npc', text: 'Heh. Pleasure doing business. Sliding doors are open.' }]);
+                  }
+                },
+                { label: '[LEAVE] "Forget it."', onSelect: () => {} }
+              ]
+            }]);
+          }
+        });
+      }
+
+      // Side Alley Door Hack
+      if (!state.sideDoorHacked) {
+        list.push({
+          x: 120, y: 345, r: 52, label: 'HACK SIDE ALLEY DOOR',
+          action: () => {
+            state.sideDoorHacked = true;
+            sfx.sfxPickup();
+            spawnFloat(140, 345, 'SIDE DOOR BYPASSED', '#33ff88');
+            updateHUD();
+            queueDialogue([{ speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec', text: 'Clean bypass, Pliskin. Just like old times. You\'re inside the lobby.' }]);
+          }
+        });
+      }
+
+      // Elevator with Glitchy Inappropriate Ads
+      if (state.phase === 'explore' || state.phase === 'postcombat') {
+        list.push({
+          x: 750, y: 125, r: 52, label: 'ELEVATOR (FLOOR 2)',
+          action: () => {
+            const ads = [
+              'ELEVATOR AD SCREEN GLITCHES: "TIRED OF CHRONIC IMPOTENCE & CYBER-RASH? TRY NANO-LUBE EXTREME!"',
+              'ELEVATOR AD SCREEN GLITCHES: "LONELY EX-SOLDIER? HOT SYNTH-SINGLES IN YOUR COMBAT ZONE WANT TO MEET!"',
+              'ELEVATOR AD SCREEN GLITCHES: "ARASAKE NOODLES: NOW WITH 12% LESS SYNTHETIC GRISTLE!"'
+            ];
+            const ad = ads[Math.floor(Math.random() * ads.length)];
+            queueDialogue([{
+              speaker: 'ELEVATOR TERMINAL', portrait: 'pliskin', mode: 'npc', freq: 'AD FAULT',
+              text: `${ad}\n\nTake the elevator up to Floor 2 (Damian's Apartment)?`,
+              choices: [
+                { label: 'Go to Floor 2 (Damian\'s Apartment)', onSelect: () => goToFloor(2, 230, 515) },
+                { label: 'Stay in Lobby', onSelect: () => {} }
+              ]
+            }]);
+          }
+        });
+
+        // Stairs to Floor 2
+        list.push({
+          x: 660, y: 125, r: 50, label: 'STAIRS TO FLOOR 2',
+          action: () => goToFloor(2, 230, 515)
+        });
+      }
+
+      // Party Members in Lobby (when not in active combat)
+      if (state.phase !== 'combat') {
+        list.push({
+          x: party.marcus.x, y: party.marcus.y, r: 46, label: 'TALK TO MARCUS',
+          action: () => {
+            const txt = state.phase === 'postcombat'
+              ? 'Jesus, Pliskin! That mage dropped Kostika in one hit! Good thing you came down when you did.'
+              : 'Man, this building gives me the creeps. That big chrome guard Sav keeps eyeballing me. You go check upstairs—I\'ll watch the terminals.';
+            queueDialogue([{ speaker: 'MARCUS', portrait: 'marcus', mode: 'npc', text: txt }]);
+          }
+        });
+        list.push({
+          x: party.houston.x, y: party.houston.y, r: 46, label: 'TALK TO HOUSTON',
+          action: () => {
+            const txt = state.phase === 'postcombat'
+              ? 'An ENS strike team with a licensed Shroud psy-mage? Verge is going to want a full report on this.'
+              : 'Sub-standard concrete, faulty ad algorithms, and cheap security. Still—Verge pays me to observe, not kick down doors. After you, Pliskin.';
+            queueDialogue([{ speaker: 'HOUSTON [VERGE]', portrait: 'houston', mode: 'npc', text: txt }]);
+          }
+        });
+        list.push({
+          x: party.skye.x, y: party.skye.y, r: 46, label: 'CHECK ON SKYE',
+          action: () => {
+            const txt = state.phase === 'postcombat'
+              ? '... (Skye stands quietly beside the scorched wall, headphones around their neck, calmly taking in the aftermath without a single word.)'
+              : '... (Skye says nothing—just leans near the Zetatech vending machine, watching the flickering fluorescent bulbs and quietly taking it all in.)';
+            queueDialogue([{ speaker: 'SKYE', portrait: 'skye', mode: 'npc', text: txt }]);
+          }
+        });
+        list.push({
+          x: party.kostika.x, y: party.kostika.y, r: 48, label: state.kostikaKO ? 'CHECK ON KOSTIKA' : 'TALK TO KOSTIKA',
+          action: () => {
+            const txt = state.kostikaKO
+              ? '*Groans softly* ...Kostika is out cold on the hardwood floor, breathing steady. The ENS Psy-Mage\'s blast plus a SCON crash knocked him clean out.'
+              : '*Huffs SCON inhaler* "Waiting is BORING, Pliskin! Give me one reason to smash that security glass—just ONE!"';
+            queueDialogue([{ speaker: 'KOSTIKA', portrait: 'kostika', mode: 'npc', text: txt }]);
+          }
+        });
+      }
+
+      // Post-combat ENS Leader Burner Phone
+      if (state.phase === 'postcombat' && !state.leaderPhoneLooted) {
+        list.push({
+          x: 450, y: 315, r: 54, label: 'LOOT ENS LEADER\'S BURNER PHONE',
+          action: () => {
+            state.leaderPhoneLooted = true;
+            sfx.sfxPickup();
+            updateHUD();
+            queueDialogue([
+              {
+                speaker: 'ENS BURNER PHONE', portrait: 'ens', mode: 'npc', freq: 'DECRYPTED',
+                text: 'SMS FROM [BITUITUS]: "Clean Damian\'s suite. Leave no trace of Athena or Hades. Regroup at the OXXO Convenience Store safe house."\n\nTucked into the phone case: an OXXO Loyalty Card for free coffee.'
+              },
+              {
+                speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec',
+                text: 'Bituitus... and an OXXO Convenience Store. That\'s our next lead, Pliskin. Good work tonight—grab your gear and let\'s move.',
+                onDone: () => showVictoryModal()
+              }
+            ]);
+          }
+        });
+      }
+    } else {
+      // FLOOR 2: Damian's Apartment
+      list.push({
+        x: 230, y: 535, r: 52, label: 'STAIRS TO FLOOR 1 (LOBBY)',
+        action: () => goToFloor(1, 660, 165)
+      });
+
+      // Evidence 1: Server Rack Terminal
+      list.push({
+        x: 785, y: 175, r: 54, label: 'ACCESS SERVER RACK TERMINAL',
+        action: () => collectEvidence('server', 'Hold on—an evolving ML virus targeting PROJECT: Athena? And who the hell is "Hades"? Pull everything you can.')
+      });
+      // Evidence 2: Balcony Desk (Hades's code & photos)
+      list.push({
+        x: 785, y: 495, r: 54, label: 'EXAMINE BALCONY DESK & PHOTOS',
+        action: () => collectEvidence('balcony', 'Photos of black sedans and code labelled "Hades\'s code"... Damian knew they were watching him.')
+      });
+      // Evidence 3: Conspiracy Wall & Burners
+      list.push({
+        x: 205, y: 165, r: 54, label: 'INSPECT CONSPIRACY WALL & BURNERS',
+        action: () => collectEvidence('conspiracy', 'Cash-only euros, air-gapped router, Mars colony nuke theories... guy was deeply paranoid, and apparently for good reason.')
+      });
+      // Evidence 4: No-Poz & Mother Cans (Kitchen)
+      list.push({
+        x: 460, y: 440, r: 54, label: 'EXAMINE NO-POZ & STIM STASH',
+        action: () => collectEvidence('nopoz', 'NanoDigital Neuropozyne. Rejection Syndrome isn\'t cheap to treat. Grabbed a spare stim while you\'re at it.')
+      });
+      // Evidence 5: Self-Destruct Protocol Notes
+      list.push({
+        x: 645, y: 165, r: 54, label: 'READ SELF-DESTRUCT PROTOCOL NOTES',
+        action: () => collectEvidence('selfdestruct', 'It won\'t delete itself until it destroys PROJECT: Athena. That means wherever Athena is hosted, that\'s where this ends.')
+      });
+
+      // Elise in Bedroom (if she hasn't left and isn't hostile)
+      if (!state.eliseLeft && !state.eliseHostile) {
+        list.push({
+          x: 690, y: 345, r: 56, label: 'TALK TO ELISE',
+          action: () => triggerEliseStandoff()
+        });
+      }
+    }
+    return list;
+  }
+
+  function triggerEliseStandoff() {
+    state.eliseMet = true;
+    queueDialogue([{
+      speaker: 'ELISE (MAGNUM AIMED)', portrait: 'elise', mode: 'alert', freq: 'BEDROOM',
+      text: '"Who the fuck are you?!" A woman with bright purple hair and a thick German accent aims an old magnum revolver straight at your chest.',
+      choices: [
+        {
+          label: '[CALM] Lower weapon. "Easy. We\'re looking into Damian—he\'s dead."',
+          onSelect: () => {
+            state.eliseResolved = true;
+            state.eliseLeft = true;
+            queueDialogue([
+              { speaker: 'ELISE', portrait: 'elise', mode: 'npc', text: '"Dead...? Scheiße... Damian was the only one who shared his No-Poz with me. My Techhair gave me Rejection Syndrome too..."' },
+              { speaker: 'ELISE', portrait: 'elise', mode: 'npc', text: 'She lowers the revolver, grabs a handful of No-Poz vials from the nightstand, and slips out toward her apartment next door.' }
+            ]);
+          }
+        },
+        {
+          label: '[THREATEN] "Drop the iron before I drop you."',
+          onSelect: () => {
+            state.eliseResolved = true;
+            state.eliseLeft = true;
+            queueDialogue([{ speaker: 'ELISE', portrait: 'elise', mode: 'npc', text: '"Crazy bastard—fine! Keep his junk!" She backs out the door clutching a single No-Poz vial.' }]);
+          }
+        },
+        {
+          label: '[FIGHT] Draw weapon!',
+          onSelect: () => {
+            state.eliseHostile = true;
+            enemies.push({
+              id: 'elise', type: 'gunner', x: 690, y: 345, r: 14,
+              hp: 45, maxHp: 45, speed: 120, angle: Math.PI, fireCd: 0.6, color: '#d946ef', name: 'Elise'
+            });
+          }
+        }
+      ]
+    }]);
+  }
+
+  // =========================================================================
+  // 9. ENS BREACH CUTSCENE & HOTLINE MIAMI COMBAT
+  // =========================================================================
+  function startBreachCutscene() {
+    state.breachDone = true;
+    state.phase = 'cutscene';
+    document.body.classList.add('cutscene');
+    cutscene.active = true;
+    cutscene.timer = 0;
+    cutscene.stage = 0;
+    cutscene.psyWaveR = 0;
+    sfx.setMode('combat');
+
+    // Position crew & ENS Hit Squad
+    party.marcus.x = 220; party.marcus.y = 355;
+    party.houston.x = 560; party.houston.y = 195;
+    party.skye.x = 210; party.skye.y = 170;
+    party.kostika.x = 465; party.kostika.y = 350;
+    party.kostika.ko = false;
+
+    enemies = [
+      { id: 'psy', type: 'psy', x: 450, y: 455, r: 15, hp: 90, maxHp: 90, speed: 115, angle: -Math.PI / 2, fireCd: 1.2, color: '#c84bff', name: 'ENS Psy-Mage' },
+      { id: 'sg', type: 'shotgun', x: 395, y: 475, r: 14, hp: 65, maxHp: 65, speed: 135, angle: -Math.PI / 2, fireCd: 1.0, color: '#ff2a4b', name: 'ENS Breacher' },
+      { id: 'r1', type: 'rifle', x: 505, y: 475, r: 14, hp: 55, maxHp: 55, speed: 145, angle: -Math.PI / 2, fireCd: 0.9, color: '#f43f5e', name: 'ENS Rifleman' },
+      { id: 'r2', type: 'rifle', x: 185, y: 345, r: 14, hp: 55, maxHp: 55, speed: 140, angle: 0, fireCd: 1.1, color: '#f43f5e', name: 'ENS Flanker' }
+    ];
+    spawnFloat(450, 440, 'ENS HIT SQUAD BREACH!', '#ff2a4b');
+    state.shake = 12;
+  }
+
+  function finishBreachCutscene() {
+    cutscene.active = false;
+    document.body.classList.remove('cutscene');
+    state.kostikaKO = true;
+    party.kostika.ko = true;
+    party.kostika.x = 465;
+    party.kostika.y = 265;
+    state.phase = 'combat';
+    updateHUD();
+    spawnFloat(player.x, player.y - 26, 'WEAPONS HOT!', '#ff2a4b');
+  }
+
+  function updateCutscene(dt) {
+    cutscene.timer += dt;
+    if (cutscene.stage === 0) {
+      // Kostika huffs SCON and charges ENS
+      party.kostika.y += 110 * dt;
+      if (cutscene.timer > 0.75) {
+        cutscene.stage = 1;
+        sfx.sfxPsy();
+        state.shake = 18;
+        spawnFloat(465, 395, 'KOSTIKA: "SCON RAAAAGE!!"', '#fb923c');
+      }
+    } else if (cutscene.stage === 1) {
+      // Psy-Mage unleashes purple Shroud blast knocking Kostika unconscious
+      cutscene.psyWaveR += 380 * dt;
+      party.kostika.y -= 260 * dt;
+      if (cutscene.timer > 1.55) {
+        cutscene.stage = 2;
+        party.kostika.ko = true;
+        state.kostikaKO = true;
+        sfx.sfxImpact();
+        spawnFloat(party.kostika.x, party.kostika.y - 18, 'KOSTIKA KNOCKED UNCONSCIOUS!', '#c84bff');
+      }
+    } else if (cutscene.timer > 2.5) {
+      finishBreachCutscene();
+    }
+  }
+
+  function restartLobbyFight() {
+    document.getElementById('death-modal').classList.remove('open');
+    state.restarts++;
+    player.hp = player.maxHp;
+    player.ammo = player.maxAmmo;
+    player.reloadCd = 0;
+    player.invuln = 0.6;
+    bullets = [];
+    particles = [];
+    if (state.floor === 1) {
+      player.x = 660; player.y = 165;
+      state.phase = 'combat';
+      state.kostikaKO = true;
+      party.kostika.ko = true;
+      party.kostika.x = 465; party.kostika.y = 265;
+      enemies = [
+        { id: 'psy', type: 'psy', x: 450, y: 420, r: 15, hp: 90, maxHp: 90, speed: 115, angle: -Math.PI / 2, fireCd: 1.0, color: '#c84bff', name: 'ENS Psy-Mage' },
+        { id: 'sg', type: 'shotgun', x: 390, y: 435, r: 14, hp: 65, maxHp: 65, speed: 135, angle: -Math.PI / 2, fireCd: 0.9, color: '#ff2a4b', name: 'ENS Breacher' },
+        { id: 'r1', type: 'rifle', x: 510, y: 435, r: 14, hp: 55, maxHp: 55, speed: 145, angle: -Math.PI / 2, fireCd: 0.8, color: '#f43f5e', name: 'ENS Rifleman' },
+        { id: 'r2', type: 'rifle', x: 225, y: 345, r: 14, hp: 55, maxHp: 55, speed: 140, angle: 0, fireCd: 1.0, color: '#f43f5e', name: 'ENS Flanker' }
+      ];
+      sfx.setMode('combat');
+    } else {
+      // Died on Floor 2 (turret or Elise)
+      player.x = 230; player.y = 515;
+      state.phase = 'explore';
+    }
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 10. COMBAT ACTIONS (Shoot, Knife, Dash, Reload, Stim)
+  // =========================================================================
+  function spawnParticles(x, y, color, count = 8, spd = 160) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (0.3 + Math.random() * 0.7) * spd;
+      particles.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 0.25 + Math.random() * 0.25, maxLife: 0.5, color, sz: 2 + Math.random() * 3
+      });
+    }
+  }
+
+  function spawnFloat(x, y, text, color = '#00f0ff') {
+    floats.push({ x, y, text, color, life: 1.5 });
+  }
+
+  function tryAttack() {
+    if (!state.started || state.dialogueOpen || state.dossierOpen || state.phase === 'cutscene' || state.phase === 'dead') return;
+    if (player.fireCd > 0 || player.reloadCd > 0) return;
+
+    if (player.weapon === 'knife') {
+      player.fireCd = 0.26;
+      player.knifeAnim = 0.16;
+      sfx.sfxKnife();
+      // Check melee arc
+      const reach = 46;
+      const hx = player.x + Math.cos(player.angle) * 26;
+      const hy = player.y + Math.sin(player.angle) * 26;
+      spawnParticles(hx, hy, '#00f0ff', 6, 120);
+      enemies.forEach((e) => {
+        if (Math.hypot(e.x - hx, e.y - hy) < reach) {
+          damageEnemy(e, 42);
+        }
+      });
+      if (state.floor === 2 && state.turretAlive && Math.hypot(465 - hx, 185 - hy) < reach + 10) {
+        damageTurret(40);
+      }
+      return;
+    }
+
+    if (player.weapon === 'pistol') {
+      if (player.ammo <= 0) { tryReload(); return; }
+      player.ammo--;
+      player.fireCd = 0.18;
+      state.shotsFired++;
+      sfx.sfxPistol();
+      state.shake = Math.max(state.shake, 4);
+      const bx = player.x + Math.cos(player.angle) * 18;
+      const by = player.y + Math.sin(player.angle) * 18;
+      bullets.push({
+        x: bx, y: by, vx: Math.cos(player.angle) * 760, vy: Math.sin(player.angle) * 760,
+        fromPlayer: true, dmg: 28, color: '#00f0ff', r: 3.5, life: 1.2
+      });
+      spawnParticles(bx, by, '#ffb000', 4, 90);
+      updateHUD();
+      return;
+    }
+
+    if (player.weapon === 'shotgun') {
+      if (player.shotgunAmmo <= 0) {
+        player.weapon = 'pistol';
+        spawnFloat(player.x, player.y - 20, 'OUT OF SHELLS — SWITCHED TO 9MM', '#ffb000');
+        updateHUD();
+        return;
+      }
+      player.shotgunAmmo--;
+      player.fireCd = 0.55;
+      state.shotsFired++;
+      sfx.sfxShotgun();
+      state.shake = Math.max(state.shake, 11);
+      const bx = player.x + Math.cos(player.angle) * 18;
+      const by = player.y + Math.sin(player.angle) * 18;
+      for (let i = -2; i <= 2; i++) {
+        const a = player.angle + i * 0.11 + (Math.random() - 0.5) * 0.04;
+        bullets.push({
+          x: bx, y: by, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680,
+          fromPlayer: true, dmg: 22, color: '#ffb000', r: 3.5, life: 0.55
+        });
+      }
+      spawnParticles(bx, by, '#ffb000', 10, 180);
+      updateHUD();
+    }
+  }
+
+  function tryDash() {
+    if (!state.started || state.dialogueOpen || state.dossierOpen || state.phase === 'cutscene' || state.phase === 'dead') return;
+    if (player.dashCd > 0) return;
+    let dx = 0, dy = 0;
+    if (keys['w'] || keys['arrowup']) dy -= 1;
+    if (keys['s'] || keys['arrowdown']) dy += 1;
+    if (keys['a'] || keys['arrowleft']) dx -= 1;
+    if (keys['d'] || keys['arrowright']) dx += 1;
+    if (dx === 0 && dy === 0) {
+      dx = Math.cos(player.angle); dy = Math.sin(player.angle);
+    } else {
+      const l = Math.hypot(dx, dy); dx /= l; dy /= l;
+    }
+    player.dashVx = dx * 560;
+    player.dashVy = dy * 560;
+    player.dashTime = 0.18;
+    player.dashCd = 0.65;
+    player.invuln = 0.24;
+    spawnParticles(player.x, player.y, '#00f0ff', 8, 120);
+  }
+
+  function tryReload() {
+    if (player.weapon !== 'pistol' || player.reloadCd > 0 || player.ammo === player.maxAmmo) return;
+    player.reloadCd = 0.85;
+    spawnFloat(player.x, player.y - 22, 'RELOADING...', '#ffb000');
+    updateHUD();
+  }
+
+  function tryStim() {
+    if (player.stims <= 0 || player.hp >= player.maxHp) return;
+    player.stims--;
+    player.hp = Math.min(player.maxHp, player.hp + 45);
+    sfx.sfxPickup();
+    spawnFloat(player.x, player.y - 22, '+45 HP STIM', '#33ff88');
+    updateHUD();
+  }
+
+  function damageTurret(dmg) {
+    state.turretHp -= dmg;
+    spawnParticles(465, 185, '#ff2a4b', 8, 150);
+    if (state.turretHp <= 0) {
+      state.turretAlive = false;
+      sfx.sfxImpact();
+      state.shake = 10;
+      spawnFloat(465, 175, 'LASER TURRET DESTROYED', '#33ff88');
+    }
+  }
+
+  function damageEnemy(e, dmg) {
+    e.hp -= dmg;
+    state.hitstop = 0.03;
+    state.shake = Math.max(state.shake, 6);
+    spawnParticles(e.x, e.y, e.color, 10, 180);
+    if (e.hp <= 0) {
+      state.kills++;
+      sfx.sfxImpact();
+      spawnParticles(e.x, e.y, '#ff2a4b', 18, 220);
+      if (e.type === 'shotgun') {
+        pickups.push({ x: e.x, y: e.y, type: 'shotgun', label: 'ENS SHOTGUN' });
+      }
+      enemies = enemies.filter((x) => x !== e);
+      if (state.phase === 'combat' && enemies.length === 0) {
+        state.phase = 'postcombat';
+        sfx.setMode('explore');
+        updateHUD();
+        queueDialogue([{
+          speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec',
+          text: 'Area clear! Nice shooting, Pliskin. Check on Kostika and grab the ENS squad leader\'s burner phone—let\'s see who ordered this hit.'
+        }]);
+      }
+    }
+  }
+
+  function damagePlayer(dmg) {
+    if (player.invuln > 0 || state.phase === 'dead') return;
+    player.hp -= dmg;
+    player.invuln = 0.25;
+    state.shake = Math.max(state.shake, 10);
+    sfx.sfxImpact();
+    spawnParticles(player.x, player.y, '#ff2a4b', 10, 160);
+    updateHUD();
+    if (player.hp <= 0) {
+      player.hp = 0;
+      state.phase = 'dead';
+      updateHUD();
+      document.getElementById('death-modal').classList.add('open');
+    }
+  }
+
+  function showVictoryModal() {
+    state.phase = 'victory';
+    updateHUD();
+    document.getElementById('victory-summary').innerHTML = `
+      <b>EVIDENCE COLLECTED:</b> ${Object.keys(state.evidence).length} / 5 Clues Logged<br>
+      <b>ENS HOSTILES NEUTRALIZED:</b> ${state.kills}<br>
+      <b>SHOTS FIRED:</b> ${state.shotsFired} | <b>TACTICAL RESTARTS:</b> ${state.restarts}<br>
+      <b>NEXT DESTINATION:</b> OXXO Convenience Store (Ask for the "No-week Special")
+    `;
+    document.getElementById('victory-modal').classList.add('open');
+  }
+
+  // =========================================================================
+  // 11. UPDATE LOOP (60 FPS)
+  // =========================================================================
+  function update(dt) {
+    state.time += dt;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 36);
+    if (state.hitstop > 0) { state.hitstop -= dt; return; }
+
+    // Update rain
+    for (const r of rain) {
+      r.y += r.spd * dt;
+      r.x -= r.spd * 0.16 * dt;
+      if (r.y > viewH) { r.y = -20; r.x = Math.random() * (viewW + 120); }
+    }
+
+    if (!state.started || state.dialogueOpen || state.dossierOpen || state.phase === 'dead') return;
+
+    if (state.phase === 'cutscene') {
+      updateCutscene(dt);
+      cam.x += (455 - cam.x) * Math.min(1, dt * 6);
+      cam.y += (340 - cam.y) * Math.min(1, dt * 6);
+      return;
+    }
+
+    // Player cooldowns
+    if (player.fireCd > 0) player.fireCd -= dt;
+    if (player.dashCd > 0) player.dashCd -= dt;
+    if (player.invuln > 0) player.invuln -= dt;
+    if (player.knifeAnim > 0) player.knifeAnim -= dt;
+    if (player.reloadCd > 0) {
+      player.reloadCd -= dt;
+      if (player.reloadCd <= 0) {
+        player.ammo = player.maxAmmo;
+        updateHUD();
+      }
+    }
+
+    // Player movement
+    if (player.dashTime > 0) {
+      player.dashTime -= dt;
+      moveWithWalls(player, player.dashVx * dt, player.dashVy * dt);
+    } else {
+      let mx = 0, my = 0;
+      if (keys['w'] || keys['arrowup']) my -= 1;
+      if (keys['s'] || keys['arrowdown']) my += 1;
+      if (keys['a'] || keys['arrowleft']) mx -= 1;
+      if (keys['d'] || keys['arrowright']) mx += 1;
+      if (mx !== 0 || my !== 0) {
+        const l = Math.hypot(mx, my);
+        moveWithWalls(player, (mx / l) * player.speed * dt, (my / l) * player.speed * dt);
+      }
+    }
+
+    // Aim toward mouse world position
+    const mw = screenToWorld(mouse.sx, mouse.sy);
+    mouse.wx = mw.x; mouse.wy = mw.y;
+    player.angle = Math.atan2(mw.y - player.y, mw.x - player.x);
+
+    if (mouse.down) tryAttack();
+
+    // Pickups (ENS Shotgun)
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      if (Math.hypot(player.x - p.x, player.y - p.y) < 30) {
+        if (p.type === 'shotgun') {
+          player.shotgunUnlocked = true;
+          player.shotgunAmmo += 6;
+          player.weapon = 'shotgun';
+          sfx.sfxPickup();
+          spawnFloat(player.x, player.y - 24, 'LOOTED: ENS SHOTGUN [3] (+6)', '#ffb000');
+          updateHUD();
+        }
+        pickups.splice(i, 1);
+      }
+    }
+
+    // Floor 2 Bathroom Laser Defence Turret
+    if (state.floor === 2 && state.turretAlive) {
+      const tx = 465, ty = 185;
+      const dist = Math.hypot(player.x - tx, player.y - ty);
+      if (!state.turretTriggered && dist < 190 && !lineHitsWalls(tx, ty, player.x, player.y)) {
+        state.turretTriggered = true;
+        spawnFloat(tx, ty - 20, '*CLICK* LASER TURRET ACTIVE!', '#ff2a4b');
+        sfx.sfxLaser();
+      }
+      if (state.turretTriggered) {
+        state.turretCooldown -= dt;
+        if (state.turretCooldown <= 0 && dist < 320 && !lineHitsWalls(tx, ty, player.x, player.y)) {
+          state.turretCooldown = 0.72;
+          const a = Math.atan2(player.y - ty, player.x - tx);
+          bullets.push({
+            x: tx, y: ty, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+            fromPlayer: false, dmg: 18, color: '#ff2a4b', r: 4, life: 1.0
+          });
+          sfx.sfxLaser();
+        }
+      }
+    }
+
+    // Enemies AI
+    for (const e of enemies) {
+      const dx = player.x - e.x;
+      const dy = player.y - e.y;
+      const dist = Math.hypot(dx, dy);
+      e.angle = Math.atan2(dy, dx);
+      const canSee = !lineHitsWalls(e.x, e.y, player.x, player.y);
+
+      if (dist > (e.type === 'psy' ? 190 : 120)) {
+        moveWithWalls(e, (dx / dist) * e.speed * dt, (dy / dist) * e.speed * dt);
+      }
+      e.fireCd -= dt;
+      if (canSee && e.fireCd <= 0 && dist < 440) {
+        if (e.type === 'psy') {
+          e.fireCd = 1.45;
+          sfx.sfxPsy();
+          for (let i = -1; i <= 1; i++) {
+            const a = e.angle + i * 0.22;
+            bullets.push({
+              x: e.x, y: e.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
+              fromPlayer: false, dmg: 22, color: '#c84bff', r: 6.5, life: 1.6
+            });
+          }
+        } else if (e.type === 'shotgun') {
+          e.fireCd = 1.25;
+          sfx.sfxShotgun();
+          for (let i = -1; i <= 1; i++) {
+            const a = e.angle + i * 0.14;
+            bullets.push({
+              x: e.x, y: e.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
+              fromPlayer: false, dmg: 16, color: '#ffb000', r: 4, life: 0.9
+            });
+          }
+        } else {
+          e.fireCd = 0.85;
+          sfx.sfxPistol();
+          bullets.push({
+            x: e.x, y: e.y, vx: Math.cos(e.angle) * 510, vy: Math.sin(e.angle) * 510,
+            fromPlayer: false, dmg: 14, color: '#ff2a4b', r: 3.8, life: 1.2
+          });
+        }
+      }
+    }
+
+    // Bullets
+    const walls = getWalls();
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+      let hit = b.life <= 0;
+
+      if (!hit) {
+        for (const w of walls) {
+          if (b.x >= w.x && b.x <= w.x + w.w && b.y >= w.y && b.y <= w.y + w.h) {
+            hit = true;
+            spawnParticles(b.x, b.y, b.color, 5, 110);
+            break;
+          }
+        }
+      }
+      if (!hit && b.fromPlayer) {
+        for (const e of enemies) {
+          if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + b.r) {
+            damageEnemy(e, b.dmg);
+            hit = true;
+            break;
+          }
+        }
+        if (!hit && state.floor === 2 && state.turretAlive && Math.hypot(b.x - 465, b.y - 185) < 18) {
+          damageTurret(b.dmg);
+          hit = true;
+        }
+      } else if (!hit && !b.fromPlayer) {
+        if (Math.hypot(b.x - player.x, b.y - player.y) < player.r + b.r) {
+          damagePlayer(b.dmg);
+          hit = true;
+        }
+      }
+      if (hit) bullets.splice(i, 1);
+    }
+
+    // Particles & Floating Text
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      f.y -= 28 * dt; f.life -= dt;
+      if (f.life <= 0) floats.splice(i, 1);
+    }
+
+    // Smooth camera follow
+    const tx = player.x + (mouse.wx - player.x) * 0.14;
+    const ty = player.y + (mouse.wy - player.y) * 0.14;
+    cam.x += (tx - cam.x) * Math.min(1, dt * 8);
+    cam.y += (ty - cam.y) * Math.min(1, dt * 8);
+  }
+
+  // =========================================================================
+  // 12. RENDER LOOP (Crisp Atmospheric Top-Down Visuals)
+  // =========================================================================
+  function drawCharacter(x, y, r, angle, bodyColor, accentColor, label, isKO = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (isKO) {
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.4, r * 0.7, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2c2a8';
+      ctx.beginPath(); ctx.arc(-r * 0.9, -2, 6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.rotate(angle);
+      // Shoulders
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.85, r * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+      // Weapon barrel
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(r * 0.4, 3, r * 0.9, 4);
+      // Head
+      ctx.fillStyle = '#d8b494';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (label) {
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.font = 'bold 10px Courier New';
+      const w = ctx.measureText(label).width + 8;
+      ctx.fillRect(x - w / 2, y - r - 18, w, 14);
+      ctx.fillStyle = accentColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - r - 8);
+    }
+  }
+
+  function render() {
+    ctx.fillStyle = '#05060a';
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    ctx.save();
+    const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+    const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+    ctx.translate(Math.round(viewW / 2 - cam.x + sx), Math.round(viewH / 2 - cam.y + sy));
+
+    if (state.floor === 1) {
+      // Rain-slicked street asphalt
+      ctx.fillStyle = '#11151f';
+      ctx.fillRect(24, 460, 952, 236);
+      // Side alley
+      ctx.fillStyle = '#0d1018';
+      ctx.fillRect(24, 80, 116, 380);
+      // Lobby hardwood floor
+      ctx.fillStyle = '#241c17';
+      ctx.fillRect(160, 100, 670, 360);
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      for (let y = 100; y < 460; y += 16) {
+        ctx.beginPath(); ctx.moveTo(160, y); ctx.lineTo(830, y); ctx.stroke();
+      }
+      // Security room floor
+      ctx.fillStyle = '#151b26';
+      ctx.fillRect(660, 330, 170, 130);
+
+      // Flickering fluorescent lobby light pool
+      const flick = Math.sin(state.time * 19) > -0.82 ? 0.08 : 0.02;
+      ctx.fillStyle = `rgba(180, 235, 255, ${flick})`;
+      ctx.fillRect(220, 130, 520, 280);
+
+      // Arasake Noodle Soup pulsing red neon glow on street
+      const pulse = 0.22 + 0.08 * Math.sin(state.time * 3.5);
+      const grad = ctx.createRadialGradient(450, 640, 20, 450, 560, 280);
+      grad.addColorStop(0, `rgba(255, 42, 75, ${pulse + 0.15})`);
+      grad.addColorStop(1, 'rgba(255, 42, 75, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(140, 440, 620, 240);
+
+      // Signs & Props
+      ctx.fillStyle = '#ff2a4b';
+      ctx.font = 'bold 16px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('ARASAKE NOODLE SOUP // ラーメン', 450, 674);
+
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 11px Courier New';
+      ctx.fillText('ELEVATOR', 750, 118);
+      ctx.fillText('STAIRS ▲', 660, 118);
+      ctx.fillText('CHECK-IN', 219, 324);
+
+      // Zetatech Vending Machine
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(170, 115, 28, 42);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(175, 122, 18, 22);
+
+      // Bullet-proof blue sliding doors
+      if (!state.doorUnlocked) {
+        ctx.fillStyle = 'rgba(0, 200, 255, 0.35)';
+        ctx.fillRect(390, 463, 120, 14);
+      }
+
+      // Sav in security room (alive before breach, dead after)
+      if (!state.breachDone) {
+        drawCharacter(720, 395, 16, Math.PI, '#334155', '#ff2a4b', 'SAV');
+      } else {
+        drawCharacter(720, 395, 16, 0, '#334155', '#ff2a4b', 'SAV [KIA]', true);
+      }
+
+      // Party Members
+      drawCharacter(party.marcus.x, party.marcus.y, 13, 0.2, '#0284c7', '#38bdf8', 'MARCUS');
+      drawCharacter(party.houston.x, party.houston.y, 13, 2.2, '#1e293b', '#e2e8f0', 'HOUSTON');
+      drawCharacter(party.skye.x, party.skye.y, 13, 0.6, '#3b0764', '#c084fc', 'SKYE');
+      drawCharacter(party.kostika.x, party.kostika.y, 15, Math.PI / 2, '#9a3412', '#fb923c', party.kostika.ko ? 'KOSTIKA [KO]' : 'KOSTIKA', party.kostika.ko);
+
+      // Post-combat ENS Leader burner phone marker
+      if (state.phase === 'postcombat' && !state.leaderPhoneLooted) {
+        ctx.fillStyle = '#ffb000';
+        ctx.beginPath(); ctx.arc(450, 315, 7 + Math.sin(state.time * 6) * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // FLOOR 2: Damian's Apartment
+      ctx.fillStyle = '#1b161b';
+      ctx.fillRect(160, 100, 680, 480);
+      // Bathroom tile
+      ctx.fillStyle = '#162026';
+      ctx.fillRect(358, 100, 192, 140);
+      // Bedroom floor
+      ctx.fillStyle = '#20151c';
+      ctx.fillRect(582, 100, 258, 480);
+
+      // Intense red neon light pouring from Arasake Noodle Soup across the street
+      const rGrad = ctx.createLinearGradient(840, 340, 240, 340);
+      rGrad.addColorStop(0, 'rgba(255, 42, 75, 0.34)');
+      rGrad.addColorStop(1, 'rgba(255, 42, 75, 0.04)');
+      ctx.fillStyle = rGrad;
+      ctx.fillRect(160, 100, 680, 480);
+
+      // Props & Evidence stations
+      // Server Rack
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(765, 135, 55, 75);
+      ctx.fillStyle = '#33ff88'; ctx.fillRect(773, 145, 38, 6);
+      ctx.fillStyle = '#00f0ff'; ctx.fillRect(773, 160, 28, 6);
+
+      // Balcony Desk
+      ctx.fillStyle = '#3f2e21'; ctx.fillRect(765, 455, 55, 80);
+
+      // Conspiracy Wall
+      ctx.fillStyle = '#334155'; ctx.fillRect(175, 130, 58, 60);
+
+      // Self-destruct notes desk
+      ctx.fillStyle = '#3f2e21'; ctx.fillRect(620, 135, 55, 40);
+
+      // Bathroom Laser Defence Turret
+      if (state.turretAlive) {
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.arc(465, 185, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff2a4b';
+        ctx.beginPath(); ctx.arc(465, 185, 5, 0, Math.PI * 2); ctx.fill();
+        if (state.turretTriggered) {
+          ctx.strokeStyle = 'rgba(255,42,75,0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(465, 185); ctx.lineTo(player.x, player.y); ctx.stroke();
+        }
+      }
+
+      // Elise in Bedroom
+      if (!state.eliseLeft && !state.eliseHostile) {
+        drawCharacter(690, 345, 13, Math.PI, '#27272a', '#d946ef', 'ELISE');
+      }
+
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 11px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('STAIRS ▼ FLOOR 1', 230, 560);
+    }
+
+    // Walls
+    const walls = getWalls();
+    for (const w of walls) {
+      ctx.fillStyle = w.isDoor ? 'rgba(0, 240, 255, 0.35)' : '#252c3b';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = w.isDoor ? '#00f0ff' : '#3a465e';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+    }
+
+    // Pickups
+    for (const p of pickups) {
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(p.x - 10, p.y - 4, 20, 8);
+      ctx.font = 'bold 10px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.label, p.x, p.y - 10);
+    }
+
+    // Enemies
+    for (const e of enemies) {
+      drawCharacter(e.x, e.y, e.r, e.angle, '#1f1224', e.color, e.name);
+      // Health bar
+      ctx.fillStyle = '#111';
+      ctx.fillRect(e.x - 16, e.y - 26, 32, 4);
+      ctx.fillStyle = e.color;
+      ctx.fillRect(e.x - 16, e.y - 26, 32 * Math.max(0, e.hp / e.maxHp), 4);
+    }
+
+    // Cutscene Psy-Wave ring
+    if (cutscene.active && cutscene.stage === 1) {
+      ctx.strokeStyle = 'rgba(200, 75, 255, 0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(450, 440, cutscene.psyWaveR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Player (Pliskin)
+    drawCharacter(player.x, player.y, player.r, player.angle, '#1e293b', player.weapon === 'shotgun' ? '#ffb000' : '#00f0ff', 'PLISKIN');
+
+    // Knife slash arc
+    if (player.knifeAnim > 0) {
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 34, player.angle - 0.7, player.angle + 0.7);
+      ctx.stroke();
+    }
+
+    // Bullets
+    for (const b of bullets) {
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
+    }
+    ctx.globalAlpha = 1;
+
+    // Nearest Interactable Prompt [E]
+    if (state.started && !state.dialogueOpen && !state.dossierOpen && state.phase !== 'cutscene' && state.phase !== 'dead') {
+      const nearest = findNearestInteractable();
+      if (nearest) {
+        const pulse = 0.8 + 0.2 * Math.sin(state.time * 7);
+        ctx.fillStyle = `rgba(6, 12, 20, ${0.88 * pulse})`;
+        ctx.font = 'bold 11px Courier New';
+        const txt = `[E] ${nearest.label}`;
+        const tw = ctx.measureText(txt).width + 14;
+        ctx.fillRect(nearest.x - tw / 2, nearest.y - 42, tw, 20);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(nearest.x - tw / 2, nearest.y - 42, tw, 20);
+        ctx.fillStyle = '#00f0ff';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, nearest.x, nearest.y - 28);
+      }
+    }
+
+    // Floating status text
+    for (const f of floats) {
+      ctx.globalAlpha = Math.min(1, f.life);
+      ctx.fillStyle = f.color;
+      ctx.font = 'bold 12px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    // Screen-space rain (stronger on Floor 1)
+    if (state.floor === 1) {
+      ctx.strokeStyle = 'rgba(160, 210, 255, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const r of rain) {
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - 2.5, r.y + r.len);
+      }
+      ctx.stroke();
+    }
+
+    // Custom Tactical Reticle
+    if (state.started && !state.dialogueOpen && !state.dossierOpen) {
+      const rx = mouse.sx, ry = mouse.sy;
+      ctx.strokeStyle = state.phase === 'combat' ? '#ff2a4b' : '#00f0ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 9, 0, Math.PI * 2);
+      ctx.moveTo(rx - 14, ry); ctx.lineTo(rx - 6, ry);
+      ctx.moveTo(rx + 6, ry); ctx.lineTo(rx + 14, ry);
+      ctx.moveTo(rx, ry - 14); ctx.lineTo(rx, ry - 6);
+      ctx.moveTo(rx, ry + 6); ctx.lineTo(rx, ry + 14);
+      ctx.stroke();
+    }
+  }
+
+  function findNearestInteractable() {
+    const list = getInteractables();
+    let best = null, bestD = Infinity;
+    for (const it of list) {
+      const d = Math.hypot(player.x - it.x, player.y - it.y);
+      if (d <= it.r && d < bestD) { best = it; bestD = d; }
+    }
+    return best;
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+    update(dt);
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 13. START GAME & EVENT LISTENERS
+  // =========================================================================
+  function startGame() {
+    if (state.started) return;
+    try { sfx.init(); } catch (e) {}
+
+    const titleEl = document.getElementById('title-screen');
+    if (titleEl) titleEl.style.display = 'none';
+
+    state.started = true;
+    resize();
+    updateHUD();
+    canvas.focus();
+
+    if (!rafId) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    queueDialogue([
+      {
+        speaker: 'MITCH [CODEC]', portrait: 'mitch', mode: 'codec',
+        text: 'Pliskin, you read me? You\'re outside Suites La Rosière. Your crew is waiting inside the lobby. Get past Sav at the security window—or slip through the side alley door—and sweep Damian\'s apartment on Floor 2.'
+      }
+    ]);
+  }
+
+  // Direct DOM event listeners
+  document.getElementById('btn-start-game').addEventListener('click', startGame);
+  document.getElementById('btn-dossier').addEventListener('click', () => toggleDossier());
+  document.getElementById('btn-close-dossier').addEventListener('click', () => toggleDossier(false));
+  document.getElementById('btn-comms').addEventListener('click', callMitchCodec);
+  document.getElementById('btn-crt').addEventListener('click', (e) => {
+    state.crtOn = !state.crtOn;
+    document.getElementById('crt-overlay').classList.toggle('off', !state.crtOn);
+    e.target.textContent = `CRT: ${state.crtOn ? 'ON' : 'OFF'}`;
+  });
+  document.getElementById('btn-mute').addEventListener('click', (e) => {
+    const muted = sfx.toggleMute();
+    e.target.textContent = `[M] AUDIO: ${muted ? 'OFF' : 'ON'}`;
+  });
+  document.getElementById('btn-restart-fight').addEventListener('click', restartLobbyFight);
+  document.getElementById('btn-keep-exploring').addEventListener('click', () => {
+    document.getElementById('victory-modal').classList.remove('open');
+  });
+  document.getElementById('btn-replay-demo').addEventListener('click', () => window.location.reload());
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.sx = e.clientX;
+    mouse.sy = e.clientY;
+  });
+  window.addEventListener('mousedown', (e) => {
+    if (!state.started || state.dialogueOpen || state.dossierOpen) return;
+    if (e.target !== canvas) return;
+    if (e.button === 0) { mouse.down = true; tryAttack(); }
+    if (e.button === 2) tryDash();
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (e.button === 0) mouse.down = false;
+  });
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+
+    // Allow Enter or Space on title screen to deploy immediately
+    if (!state.started) {
+      if (k === 'enter' || k === ' ') {
+        e.preventDefault();
+        startGame();
+      }
+      return;
+    }
+
+    if (k === 'tab') {
+      e.preventDefault();
+      if (!state.dialogueOpen && state.phase !== 'cutscene') toggleDossier();
+      return;
+    }
+    if (state.dialogueOpen) {
+      if (k === 'e' || k === ' ' || k === 'enter') {
+        e.preventDefault();
+        advanceDialogue();
+      }
+      return;
+    }
+    if (state.phase === 'cutscene') {
+      if (k === ' ') { e.preventDefault(); finishBreachCutscene(); }
+      return;
+    }
+    if (state.dossierOpen) {
+      if (k === 'escape') toggleDossier(false);
+      return;
+    }
+
+    if (k === 'e') {
+      const near = findNearestInteractable();
+      if (near && near.action) near.action();
+    } else if (k === ' ') {
+      e.preventDefault();
+      tryDash();
+    } else if (k === 'c') {
+      callMitchCodec();
+    } else if (k === 'r') {
+      if (state.phase === 'dead') restartLobbyFight();
+      else tryReload();
+    } else if (k === 'q') {
+      tryStim();
+    } else if (k === 'm') {
+      const muted = sfx.toggleMute();
+      document.getElementById('btn-mute').textContent = `[M] AUDIO: ${muted ? 'OFF' : 'ON'}`;
+    } else if (k === '1') {
+      player.weapon = 'pistol';
+      spawnFloat(player.x, player.y - 22, 'EQUIPPED: 9MM SILENCED', '#00f0ff');
+      updateHUD();
+    } else if (k === '2') {
+      player.weapon = 'knife';
+      spawnFloat(player.x, player.y - 22, 'EQUIPPED: COMBAT KNIFE', '#00f0ff');
+      updateHUD();
+    } else if (k === '3') {
+      if (player.shotgunUnlocked && player.shotgunAmmo > 0) {
+        player.weapon = 'shotgun';
+        spawnFloat(player.x, player.y - 22, 'EQUIPPED: ENS SHOTGUN', '#ffb000');
+        updateHUD();
+      } else {
+        spawnFloat(player.x, player.y - 22, 'NO SHOTGUN LOOTED YET', '#ff2a4b');
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  // Initial canvas size & background frame before deploy
+  resize();
+  render();
+})();
+</script>
+</body>
+</html>

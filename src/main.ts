@@ -1,0 +1,117 @@
+import Phaser from 'phaser';
+import './styles/main.css';
+import { CampaignState } from '@/core/CampaignState';
+import { SaveManager } from '@/core/SaveManager';
+import { SettingsManager } from '@/core/SettingsManager';
+import { SoundEngine } from '@/audio/SoundEngine';
+import { DialogueSystem } from '@/systems/DialogueSystem';
+import { setAppServices, type AppServices } from '@/core/AppContext';
+import { eventBus } from '@/core/EventBus';
+import { UIManager } from '@/ui/UIManager';
+import { BootScene } from '@/scenes/BootScene';
+import { MenuBackdropScene } from '@/scenes/MenuBackdropScene';
+import { LevelScene } from '@/scenes/LevelScene';
+
+function bootstrap(): void {
+  const saveManager = new SaveManager();
+  const settingsManager = new SettingsManager();
+  const state = new CampaignState(saveManager.load());
+  const sound = new SoundEngine();
+  const dialogue = new DialogueSystem(state);
+
+  const services: AppServices = {
+    state,
+    saveManager,
+    settingsManager,
+    sound,
+    dialogue,
+  };
+  setAppServices(services);
+
+  // Audio bindings
+  eventBus.on('audio:mode', ({ mode }) => sound.setMode(mode));
+  eventBus.on('audio:rain', ({ level }) => sound.setRainLevel(level));
+  eventBus.on('audio:sfx', ({ name }) => sound.playSfx(name));
+
+  // Unlock Web Audio cleanly on first pointer or keyboard gesture
+  const unlockAudio = () => {
+    sound.init();
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+  };
+  window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('keydown', unlockAudio);
+
+  // Mount DOM UI Layer
+  const uiRoot = document.getElementById('ui-root');
+  if (!uiRoot) throw new Error('Missing #ui-root mount container.');
+  const ui = new UIManager(uiRoot, services);
+
+  // Boot Phaser 3 Game
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game-root',
+    width: window.innerWidth,
+    height: window.innerHeight,
+    backgroundColor: '#05060a',
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
+    physics: {
+      default: 'arcade',
+      arcade: {
+        gravity: { x: 0, y: 0 },
+        debug: false,
+      },
+    },
+    scene: [BootScene, MenuBackdropScene, LevelScene],
+  });
+
+  // Scene routing via EventBus
+  eventBus.on('scene:launch-level', ({ levelId, fromSave }) => {
+    sound.init();
+    dialogue.clear();
+    ui.mainMenu.hide();
+    ui.dossier.close();
+    ui.modals.closeAll();
+
+    if (fromSave) {
+      const loaded = saveManager.load();
+      if (loaded) {
+        state.loadFromSave(loaded);
+      } else {
+        state.reset(levelId);
+      }
+    } else {
+      state.reset(levelId);
+    }
+
+    if (game.scene.isActive('MenuBackdropScene')) {
+      game.scene.stop('MenuBackdropScene');
+    }
+    if (game.scene.isActive('LevelScene')) {
+      game.scene.stop('LevelScene');
+    }
+    game.scene.start('LevelScene', { levelId, fromSave: Boolean(fromSave) });
+  });
+
+  eventBus.on('scene:return-menu', () => {
+    dialogue.clear();
+    ui.dossier.close();
+    ui.modals.closeAll();
+    ui.hud.setVisible(false);
+
+    if (game.scene.isActive('LevelScene')) {
+      game.scene.stop('LevelScene');
+    }
+    if (!game.scene.isActive('MenuBackdropScene')) {
+      game.scene.start('MenuBackdropScene');
+    }
+    sound.setMode('menu');
+    sound.setRainLevel(0.06);
+    ui.mainMenu.show('home');
+  });
+}
+
+bootstrap();

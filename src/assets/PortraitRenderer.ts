@@ -1,0 +1,224 @@
+import type { PortraitId } from '@/core/Types';
+
+interface PortraitPalette {
+  bg: string;
+  grid: string;
+  skin: string;
+  hair: string;
+  coat: string;
+  accent: string;
+}
+
+const PALETTES: Record<PortraitId, PortraitPalette> = {
+  mitch: {
+    bg: '#041a10',
+    grid: 'rgba(51,255,136,0.18)',
+    skin: '#7ce8a8',
+    hair: '#1d4d32',
+    coat: '#143828',
+    accent: '#33ff88',
+  },
+  pliskin: {
+    bg: '#09121e',
+    grid: 'rgba(0,240,255,0.15)',
+    skin: '#d8b494',
+    hair: '#4a3525',
+    coat: '#1e293b',
+    accent: '#00f0ff',
+  },
+  sav: {
+    bg: '#160b10',
+    grid: 'rgba(255,42,75,0.16)',
+    skin: '#c48b6b',
+    hair: '#1e1e24',
+    coat: '#334155',
+    accent: '#ff2a4b',
+  },
+  marcus: {
+    bg: '#071422',
+    grid: 'rgba(56,189,248,0.16)',
+    skin: '#b97a56',
+    hair: '#18181b',
+    coat: '#0369a1',
+    accent: '#38bdf8',
+  },
+  houston: {
+    bg: '#0c1119',
+    grid: 'rgba(226,232,240,0.14)',
+    skin: '#e2c2a8',
+    hair: '#334155',
+    coat: '#0f172a',
+    accent: '#cbd5e1',
+  },
+  skye: {
+    bg: '#130b1f',
+    grid: 'rgba(192,132,252,0.18)',
+    skin: '#e8d0c4',
+    hair: '#9333ea',
+    coat: '#1e1b4b',
+    accent: '#c084fc',
+  },
+  kostika: {
+    bg: '#1c0f0a',
+    grid: 'rgba(251,146,60,0.16)',
+    skin: '#d99b78',
+    hair: '#7c2d12',
+    coat: '#9a3412',
+    accent: '#fb923c',
+  },
+  elise: {
+    bg: '#180a1c',
+    grid: 'rgba(217,70,239,0.18)',
+    skin: '#f0d2c0',
+    hair: '#a855f7',
+    coat: '#27272a',
+    accent: '#d946ef',
+  },
+  ens: {
+    bg: '#1b0716',
+    grid: 'rgba(255,42,75,0.2)',
+    skin: '#94a3b8',
+    hair: '#09090b',
+    coat: '#3b0764',
+    accent: '#ff2a4b',
+  },
+  system: {
+    bg: '#091119',
+    grid: 'rgba(255,176,0,0.16)',
+    skin: '#ffb000',
+    hair: '#ffb000',
+    coat: '#1e293b',
+    accent: '#ffb000',
+  },
+};
+
+export function drawCodecPortrait(
+  canvas: HTMLCanvasElement,
+  who: PortraitId,
+  phase = 0,
+  speaking = false,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const pal = PALETTES[who] ?? PALETTES.mitch;
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Horizontal Codec scanlines
+  ctx.strokeStyle = pal.grid;
+  ctx.lineWidth = 1;
+  for (let y = 0; y < h; y += 5) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  if (who === 'system') {
+    // Stylized terminal / radar reticle icon
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(18, 18, 60, 44);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(24, 26, 36, 4);
+    ctx.fillRect(24, 36, 48, 3);
+    ctx.fillRect(24, 44, 28, 3);
+    ctx.fillRect(24, 52, 42, 3);
+  } else {
+    // Shoulders / Coat
+    ctx.fillStyle = pal.coat;
+    ctx.beginPath();
+    ctx.ellipse(48, 86, 34, 24, 0, Math.PI, 0);
+    ctx.fill();
+
+    // Collar highlight
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(32, 66);
+    ctx.lineTo(48, 78);
+    ctx.lineTo(64, 66);
+    ctx.stroke();
+
+    // Neck & Head
+    ctx.fillStyle = pal.skin;
+    ctx.fillRect(42, 58, 12, 10);
+    ctx.beginPath();
+    ctx.ellipse(48, 42, 17, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair / Hood / Helmet
+    ctx.fillStyle = pal.hair;
+    ctx.beginPath();
+    ctx.arc(48, 35, 18, Math.PI, 0);
+    ctx.fill();
+
+    if (who === 'elise' || who === 'skye') {
+      // Side hair framing
+      ctx.fillRect(30, 34, 5, 22);
+      ctx.fillRect(61, 34, 5, 22);
+    }
+
+    // Character-specific details
+    if (who === 'pliskin') {
+      // Tactical bandana + beard
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(30, 27, 36, 6);
+      ctx.fillStyle = '#4a3525';
+      ctx.fillRect(36, 51, 24, 8);
+    } else if (who === 'skye') {
+      // DJ Headphones
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(48, 36, 20, Math.PI * 1.05, -0.05);
+      ctx.stroke();
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(26, 37, 5, 12);
+      ctx.fillRect(65, 37, 5, 12);
+    } else if (who === 'mitch') {
+      // Codec headset mic
+      ctx.strokeStyle = '#33ff88';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(65, 44);
+      ctx.lineTo(54, 54);
+      ctx.stroke();
+    } else if (who === 'houston') {
+      // Corpo tinted shades
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(34, 37, 28, 7);
+    }
+
+    // Eyes / Cyber-visor
+    ctx.fillStyle = pal.accent;
+    if (who === 'sav' || who === 'ens') {
+      ctx.fillRect(34, 38, 28, 5);
+    } else if (who === 'houston') {
+      ctx.fillStyle = 'rgba(226,232,240,0.65)';
+      ctx.fillRect(36, 39, 9, 2);
+      ctx.fillRect(51, 39, 9, 2);
+    } else {
+      ctx.fillRect(39, 39, 5, 3);
+      ctx.fillRect(52, 39, 5, 3);
+    }
+  }
+
+  // Animated Codec audio signal bar at bottom
+  const barCount = 12;
+  const barW = 5;
+  const startX = 12;
+  for (let i = 0; i < barCount; i++) {
+    const amp = speaking
+      ? 3 + Math.abs(Math.sin(phase * 9 + i * 0.85)) * 10
+      : 2 + Math.abs(Math.sin(phase * 2 + i * 0.5)) * 2.5;
+    ctx.fillStyle = pal.accent;
+    ctx.globalAlpha = speaking ? 0.85 : 0.4;
+    ctx.fillRect(startX + i * (barW + 1), h - 4 - amp, barW, amp);
+  }
+  ctx.globalAlpha = 1;
+}
