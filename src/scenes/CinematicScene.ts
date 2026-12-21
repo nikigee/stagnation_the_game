@@ -226,7 +226,7 @@ export class CinematicScene extends Phaser.Scene {
 
     // Stage 6: Kojima-style Title Card
     this.titleKickerText = this.add
-      .text(0, 0, 'ACT I // CHAPTER 01', {
+      .text(0, 0, 'ACT I // EPISODE 01', {
         fontFamily: mono,
         fontSize: '14px',
         fontStyle: 'bold',

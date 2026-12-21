@@ -474,7 +474,7 @@ export function buildOpeningCinematicBeats(
       id: 'title_card_grotto',
       stage: 'title_card',
       hud: {
-        kicker: 'ACT I // CHAPTER 01',
+        kicker: 'ACT I // EPISODE 01',
         title: 'THE GRIZZLY GROTTO',
         subtitle: 'PARIS, 2083 — TUESDAY, 6:21 PM',
         telemetry: 'INSERTION COMPLETE // PROCEED TO THE SEINE BRIDGE',
@@ -484,7 +484,7 @@ export function buildOpeningCinematicBeats(
       rainLevel: 0.065,
       nodes: [
         {
-          speaker: 'ACT I // CHAPTER 01',
+          speaker: 'ACT I // EPISODE 01',
           portrait: 'system',
           mode: 'narration',
           freq: 'PARIS, 2083 — 6:21 PM',

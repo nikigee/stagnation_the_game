@@ -1,8 +1,21 @@
+import type { WallKind } from './Types';
+
 export interface RectBounds {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+/**
+ * Full-height walls and closed doors always block reaching/interacting;
+ * glass blocks unless `throughGlass` is true. Waist-high furniture
+ * (`counter`, `cover`, `railing`) never blocks tabletop or across-table interactions.
+ */
+export function isInteractionBlocker(kind: WallKind, throughGlass = false): boolean {
+  if (kind === 'wall' || kind === 'door') return true;
+  if (kind === 'glass') return !throughGlass;
+  return false;
 }
 
 export function pointInRect(px: number, py: number, r: RectBounds): boolean {

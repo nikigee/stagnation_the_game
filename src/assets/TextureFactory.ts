@@ -366,8 +366,8 @@ export class TextureFactory {
       drawTopDownHumanoid(ctx, {
         coat: '#143828',
         accent: '#33ff88',
-        skin: '#d8b494',
-        hair: '#2a221c',
+        skin: '#5a3825',
+        hair: '#18181b',
         weapon: 'pistol',
       });
     });

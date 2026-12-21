@@ -418,7 +418,7 @@ export class GrottoController implements LevelController {
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
       nextLevelId: 'act1_suites_la_rosiere',
-      nextLevelLabel: 'CONTINUE TO CH. 2: SUITES LA ROSIÈRE ▶',
+      nextLevelLabel: 'CONTINUE TO EP. 2: SUITES LA ROSIÈRE ▶',
     };
   }
 

@@ -13,7 +13,7 @@ export function getGrottoObjectiveText(
   phase: LevelPhase,
 ): string {
   if (phase === 'victory') {
-    return 'CHAPTER COMPLETE — CONTINUE TO SUITES LA ROSIÈRE (19:30)';
+    return 'EPISODE COMPLETE — CONTINUE TO SUITES LA ROSIÈRE (19:30)';
   }
   if (phase === 'postcombat') {
     const damianDone = Boolean(state.getFlag('grotto.damianInspected'));

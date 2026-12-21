@@ -51,7 +51,7 @@ export class MainMenuUI {
           </div>
           <div class="menu-nav-tabs">
             <button type="button" class="menu-tab-btn ${this.activeTab === 'home' ? 'active' : ''}" data-tab="home">DEPLOY</button>
-            <button type="button" class="menu-tab-btn ${this.activeTab === 'chapters' ? 'active' : ''}" data-tab="chapters">CHAPTER SELECT</button>
+            <button type="button" class="menu-tab-btn ${this.activeTab === 'chapters' ? 'active' : ''}" data-tab="chapters">EPISODE SELECT</button>
             <button type="button" class="menu-tab-btn ${this.activeTab === 'briefing' ? 'active' : ''}" data-tab="briefing">CREW &amp; CONTROLS</button>
             <button type="button" class="menu-tab-btn ${this.activeTab === 'settings' ? 'active' : ''}" data-tab="settings">SETTINGS</button>
           </div>
@@ -76,7 +76,7 @@ export class MainMenuUI {
       const saveInfo = save
         ? `<div class="save-badge">
             <b>SAVED OPERATION DETECTED</b><br/>
-            Chapter: ${saveChapterTitle} | Clues: ${saveEvidenceFound}/${saveEvidenceTotal} | Credits: €${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
+            Episode: ${saveChapterTitle} | Clues: ${saveEvidenceFound}/${saveEvidenceTotal} | Credits: €${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
            </div>`
         : `<div class="save-badge" style="border-color: rgba(148,163,184,0.3); color: #94a3b8; background: rgba(15,23,42,0.5);">
             No active operation save detected. Ready for fresh deployment.
@@ -88,24 +88,24 @@ export class MainMenuUI {
             ${
               save
                 ? `<button type="button" class="primary-btn" id="btn-menu-continue">CONTINUE OPERATION</button>
-                   <button type="button" class="secondary-btn" id="btn-menu-new">NEW CAMPAIGN — CH. 1: THE GRIZZLY GROTTO</button>`
-                : `<button type="button" class="primary-btn" id="btn-menu-new">DEPLOY: ACT I, CH. 1 (2083)</button>`
+                   <button type="button" class="secondary-btn" id="btn-menu-new">NEW CAMPAIGN — EP. 1: THE GRIZZLY GROTTO</button>`
+                : `<button type="button" class="primary-btn" id="btn-menu-new">DEPLOY: ACT I, EP. 1 (2083)</button>`
             }
-            <button type="button" class="secondary-btn" id="btn-menu-open-chapters">VIEW 3-ACT CAMPAIGN ROADMAP</button>
+            <button type="button" class="secondary-btn" id="btn-menu-open-chapters">VIEW 3-ACT EPISODE ROADMAP</button>
             <button type="button" class="secondary-btn" id="btn-menu-open-settings">AUDIO &amp; DISPLAY SETTINGS</button>
             ${saveInfo}
           </div>
 
           <div class="brief-card">
-            <h3>ACT I (2083) — CH. 1 &amp; CH. 2 PLAYABLE</h3>
+            <h3>ACT I (2083) — EP. 1 &amp; EP. 2 PLAYABLE</h3>
             <p>
               Twenty years after The Incursion, technological progress has flatlined beneath neon rain and megacorp stagnation. You are <b>Iroquois Pliskin</b>—dropping 20,000ft into restricted <b>Paris 2083</b> airspace to meet war buddy Detective Mitch.
             </p>
             <p>
-              <b>Two interconnected chapters:</b> Explore <b>The Grizzly Grotto</b> beside the Seine before an <b>ENS</b> hit squad guns down hacker Damian, then carry your looted gear and clues into <b>Suites La Rosière</b> to uncover <b>PROJECT: Athena</b> and <b>Hades</b>.
+              <b>Two interconnected episodes:</b> Explore <b>The Grizzly Grotto</b> beside the Seine before an <b>ENS</b> hit squad guns down hacker Damian, then carry your looted gear and clues into <b>Suites La Rosière</b> to uncover <b>PROJECT: Athena</b> and <b>Hades</b>.
             </p>
             <div class="tag-row">
-              <span class="tag-pill playable">CH. 1 &amp; CH. 2 PLAYABLE</span>
+              <span class="tag-pill playable">EP. 1 &amp; EP. 2 PLAYABLE</span>
               <span class="tag-pill">HALO INTRO CUTSCENE</span>
               <span class="tag-pill">MGS CODEC 140.85</span>
               <span class="tag-pill">GEAR CARRYOVER</span>
@@ -154,7 +154,7 @@ export class MainMenuUI {
               return `
                 <div class="chapter-card ${isPlayable ? 'playable' : 'locked'}">
                   <div>
-                    <div class="chapter-meta">CH. ${String(ch.chapterNumber).padStart(2, '0')} // ${ch.timestamp}</div>
+                    <div class="chapter-meta">EP. ${String(ch.chapterNumber).padStart(2, '0')} // ${ch.timestamp}</div>
                     <h4>${ch.title}${completed ? ' ✓' : ''}</h4>
                     <div style="font-size:10px; color:#8ea4bc; margin-bottom:6px;">${ch.location}</div>
                     <p class="chapter-desc">${ch.summary}</p>

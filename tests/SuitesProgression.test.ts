@@ -8,7 +8,7 @@ import {
   shouldTriggerSuitesBreach,
 } from '@/levels/suites/suitesRules';
 import { SUITES_LEVEL_DEFINITION } from '@/levels/suites/suitesMapData';
-import { hasClearLine } from '@/core/Geometry';
+import { hasClearLine, isInteractionBlocker } from '@/core/Geometry';
 
 describe('Suites La Rosière Progression & Canon Integrity', () => {
   it('requires at least 4 clues including the Server Rack before triggering the ENS breach', () => {
@@ -100,5 +100,29 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
 
     // Standing behind concrete wall (250, 480) looking into lobby (250, 350) is blocked
     expect(hasClearLine(250, 480, 250, 350, sightBlockers)).toBe(false);
+  });
+
+  it('allows interacting with the No-Poz clue on the Floor 2 kitchen island from all four sides', () => {
+    const zone2 = SUITES_LEVEL_DEFINITION.zones.floor2_apartment;
+    const interactBlockers = zone2.walls
+      .filter((w) => isInteractionBlocker(w.kind, false))
+      .map((w) => ({ x: w.x, y: w.y, w: w.w, h: w.h }));
+
+    const clueX = 447;
+    const clueY = 444;
+    const approaches = [
+      { x: 447, y: 406 }, // north of counter
+      { x: 447, y: 482 }, // south of counter
+      { x: 388, y: 444 }, // west of counter
+      { x: 506, y: 444 }, // east of counter
+    ];
+
+    for (const pos of approaches) {
+      expect(Math.hypot(pos.x - clueX, pos.y - clueY)).toBeLessThanOrEqual(78);
+      expect(hasClearLine(pos.x, pos.y, clueX, clueY, interactBlockers)).toBe(true);
+    }
+
+    // Solid hallway divider wall still blocks reaching across rooms
+    expect(hasClearLine(260, 444, clueX, clueY, interactBlockers)).toBe(false);
   });
 });

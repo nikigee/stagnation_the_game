@@ -3,7 +3,7 @@ import type { LevelDefinition } from '@/core/Types';
 export const SUITES_LEVEL_DEFINITION: LevelDefinition = {
   id: 'act1_suites_la_rosiere',
   title: 'SUITES LA ROSIÈRE',
-  subtitle: 'PARIS, 2083 — ACT I, CHAPTER 2',
+  subtitle: 'PARIS, 2083 — ACT I, EPISODE 2',
   timestamp: 'TUESDAY, 7:30 PM',
   defaultZoneId: 'floor1_street_lobby',
   zones: {

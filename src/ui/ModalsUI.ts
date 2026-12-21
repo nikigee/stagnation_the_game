@@ -147,14 +147,14 @@ export class ModalsUI {
       .map((h) => `<b>${h.label}:</b> ${h.value}<br/>`)
       .join('');
     const continueBtnHtml = data.nextLevelId
-      ? `<button type="button" class="primary-btn" id="btn-vic-continue">${data.nextLevelLabel ?? 'CONTINUE TO NEXT CHAPTER ▶'}</button>`
+      ? `<button type="button" class="primary-btn" id="btn-vic-continue">${data.nextLevelLabel ?? 'CONTINUE TO NEXT EPISODE ▶'}</button>`
       : '';
 
     this.victoryBackdrop.innerHTML = `
       <div class="modal-panel" style="max-width:660px;">
         <div class="modal-header">
           <div>
-            <div style="font-size:10px; color:#33ff88; letter-spacing:2px;">CHAPTER COMPLETE</div>
+            <div style="font-size:10px; color:#33ff88; letter-spacing:2px;">EPISODE COMPLETE</div>
             <h2 class="modal-title">${data.nextLeadTitle}</h2>
           </div>
         </div>
@@ -169,7 +169,7 @@ export class ModalsUI {
         </div>
         <div class="modal-actions">
           <button type="button" class="secondary-btn" id="btn-vic-explore">KEEP EXPLORING</button>
-          <button type="button" class="secondary-btn" id="btn-vic-replay">REPLAY LEVEL</button>
+          <button type="button" class="secondary-btn" id="btn-vic-replay">REPLAY EPISODE</button>
           <button type="button" class="${data.nextLevelId ? 'secondary-btn' : 'primary-btn'}" id="btn-vic-menu">MAIN MENU</button>
           ${continueBtnHtml}
         </div>

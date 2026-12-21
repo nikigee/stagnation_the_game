@@ -14,7 +14,7 @@ export function getSuitesObjectiveText(
   phase: LevelPhase,
 ): string {
   if (phase === 'victory') {
-    return 'CHAPTER COMPLETE — NEXT LEAD: OXXO CONVENIENCE STORE';
+    return 'EPISODE COMPLETE — NEXT LEAD: OXXO CONVENIENCE STORE';
   }
   if (phase === 'postcombat') {
     return state.getFlag('suites.leaderPhoneLooted')

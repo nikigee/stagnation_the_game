@@ -8,7 +8,7 @@ import type {
   ZoneDefinition,
 } from '@/core/Types';
 import type { RectBounds } from '@/core/Geometry';
-import { hasClearLine } from '@/core/Geometry';
+import { hasClearLine, isInteractionBlocker } from '@/core/Geometry';
 import { getAppServices } from '@/core/AppContext';
 import { eventBus } from '@/core/EventBus';
 import { WEAPONS } from '@/data/weapons';
@@ -74,6 +74,8 @@ export class LevelScene extends Phaser.Scene {
   private enemyWallColliders: Phaser.Physics.Arcade.Collider[] = [];
   private bulletBlockRects: RectBounds[] = [];
   private sightBlockRects: RectBounds[] = [];
+  private interactBlockRects: RectBounds[] = [];
+  private interactThroughGlassBlockRects: RectBounds[] = [];
   private solidWallRects: RectBounds[] = [];
   private glows: GlowEntry[] = [];
 
@@ -483,6 +485,8 @@ export class LevelScene extends Phaser.Scene {
 
     this.bulletBlockRects = [];
     this.sightBlockRects = [];
+    this.interactBlockRects = [];
+    this.interactThroughGlassBlockRects = [];
     this.solidWallRects = [];
 
     const gfx = this.add.graphics().setDepth(16);
@@ -508,6 +512,12 @@ export class LevelScene extends Phaser.Scene {
       }
       if (w.blocksSight !== false) {
         this.sightBlockRects.push(bounds);
+      }
+      if (isInteractionBlocker(w.kind, false)) {
+        this.interactBlockRects.push(bounds);
+      }
+      if (isInteractionBlocker(w.kind, true)) {
+        this.interactThroughGlassBlockRects.push(bounds);
       }
 
       // Stylized rendering per WallKind
@@ -735,7 +745,13 @@ export class LevelScene extends Phaser.Scene {
       this.player.y,
       interactables,
       (x1, y1, x2, y2, throughGlass) =>
-        hasClearLine(x1, y1, x2, y2, throughGlass ? this.sightBlockRects : this.solidWallRects),
+        hasClearLine(
+          x1,
+          y1,
+          x2,
+          y2,
+          throughGlass ? this.interactThroughGlassBlockRects : this.interactBlockRects,
+        ),
       this.phase !== 'combat',
       this.timeSec,
     );

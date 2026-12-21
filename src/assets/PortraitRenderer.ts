@@ -13,8 +13,8 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
   mitch: {
     bg: '#041a10',
     grid: 'rgba(51,255,136,0.18)',
-    skin: '#7ce8a8',
-    hair: '#1d4d32',
+    skin: '#5a3825',
+    hair: '#18181b',
     coat: '#143828',
     accent: '#33ff88',
   },

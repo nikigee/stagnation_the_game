@@ -3,7 +3,7 @@ import type { LevelDefinition } from '@/core/Types';
 export const GROTTO_LEVEL_DEFINITION: LevelDefinition = {
   id: 'act1_halo_grotto',
   title: 'THE GRIZZLY GROTTO',
-  subtitle: 'PARIS, 2083 — ACT I, CHAPTER 1',
+  subtitle: 'PARIS, 2083 — ACT I, EPISODE 1',
   timestamp: 'TUESDAY, 6:21 PM',
   defaultZoneId: 'grotto_bar',
   zones: {

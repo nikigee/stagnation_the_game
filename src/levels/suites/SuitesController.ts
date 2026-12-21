@@ -383,7 +383,7 @@ export class SuitesController implements LevelController {
         id: 'ev_nopoz',
         x: 447,
         y: 444,
-        radius: 64,
+        radius: 78,
         label: 'EXAMINE NO-POZ & STIM STASH',
         badge: state.hasEvidence('nopoz') ? 'LOGGED' : 'CLUE',
         highlightColor: 0x00f0ff,
