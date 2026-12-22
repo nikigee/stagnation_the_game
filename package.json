@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "CYBERPUNK: Stagnation — Top-down cyberpunk tactical action-investigation game built with Phaser 3, Vite, and TypeScript.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
