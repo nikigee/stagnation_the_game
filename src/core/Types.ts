@@ -30,13 +30,19 @@ export interface ChapterMeta {
   tags: string[];
 }
 
-export type WeaponId = 'pistol_9mm' | 'combat_knife' | 'ens_shotgun' | 'smg_tech_assault';
+export type WeaponId =
+  | 'pistol_9mm'
+  | 'combat_knife'
+  | 'ens_shotgun'
+  | 'smg_tech_assault'
+  | 'rifle_fn_ral';
 
 export type SfxName =
   | 'codec'
   | 'pistol'
   | 'shotgun'
   | 'smg'
+  | 'rifle'
   | 'knife'
   | 'laser'
   | 'laser_lock'
@@ -65,7 +71,14 @@ export type SfxName =
   | 'cqc_disarm'
   | 'cyber_upload'
   | 'distant_gunfire'
-  | 'news_alert';
+  | 'news_alert'
+  | 'rpg_launch'
+  | 'explosion_massive'
+  | 'glass_shatter'
+  | 'water_splash'
+  | 'rave_bass'
+  | 'boss_phase'
+  | 'av_landing';
 
 export type MusicMode =
   | 'menu'
@@ -77,11 +90,15 @@ export type MusicMode =
   | 'victory'
   | 'mitch_confession'
   | 'combat_zone_ambient'
-  | 'c208_hologram';
+  | 'c208_hologram'
+  | 'la_pitt_market'
+  | 'la_pitt_metro'
+  | 'rave_club'
+  | 'boss_bituitus';
 
 export interface WeaponSpec {
   id: WeaponId;
-  slot: 1 | 2 | 3 | 4;
+  slot: 1 | 2 | 3 | 4 | 5;
   name: string;
   shortName: string;
   kind: 'ranged' | 'melee';
@@ -111,7 +128,11 @@ export type EnemyType =
   | 'ens_recruit'
   | 'nomad_nvg'
   | 'nomad_scrapper'
-  | 'nomad_tech';
+  | 'nomad_tech'
+  | 'pitt_rave_enforcer'
+  | 'pitt_supply_guard'
+  | 'bituitus_guard'
+  | 'bituitus_boss';
 
 export interface EnemySpec {
   type: EnemyType;
@@ -163,7 +184,13 @@ export type PortraitId =
   | 'trauma_team'
   | 'android_clerk'
   | 'hammerhead'
-  | 'c208_poncho';
+  | 'c208_poncho'
+  | 'louis'
+  | 'madame'
+  | 'bituitus'
+  | 'rayner'
+  | 'black_market_dealer'
+  | 'pitt_guard';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;
@@ -214,6 +241,7 @@ export interface CampaignStateReader {
   getEvidenceCount(levelId?: LevelId): number;
   getCredits(): number;
   getStims(): number;
+  hasWeapon(weaponId: WeaponId): boolean;
   getPartyMember(id: PartyMemberId): PartyMemberState;
 }
 
@@ -231,6 +259,7 @@ export interface DialogueNode {
   portrait: PortraitId;
   mode: DialogueMode;
   freq?: string;
+  sfx?: SfxName;
   text: string;
   choices?: DialogueChoice[];
   onEnter?: () => void;
@@ -403,6 +432,14 @@ export interface UserSettings {
   showMinimap: boolean;
 }
 
+export interface BossBarSnapshot {
+  name: string;
+  subtitle: string;
+  hp: number;
+  maxHp: number;
+  phase: 1 | 2;
+}
+
 export interface HUDSnapshot {
   hp: number;
   maxHp: number;
@@ -419,6 +456,7 @@ export interface HUDSnapshot {
   objective: string;
   phase: LevelPhase;
   codecHint?: boolean;
+  bossBar?: BossBarSnapshot | null;
 }
 
 export interface VictorySummaryData {

@@ -13,6 +13,11 @@ export class HUDUI {
   private zoneEl!: HTMLElement;
   private evidenceEl!: HTMLElement;
   private objectiveEl!: HTMLElement;
+  private bossBarWrap!: HTMLElement;
+  private bossNameEl!: HTMLElement;
+  private bossSubEl!: HTMLElement;
+  private bossFillEl!: HTMLElement;
+  private bossHpEl!: HTMLElement;
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('div');
@@ -55,8 +60,17 @@ export class HUDUI {
 
       <div id="objective-banner">OBJECTIVE: INFILTRATE SUITES LA ROSIÈRE</div>
 
+      <div id="boss-bar-wrap" class="hidden">
+        <div class="boss-bar-header">
+          <span id="boss-bar-name">BITUITUS</span>
+          <span id="boss-bar-sub">PHASE 1</span>
+          <span id="boss-bar-hp">340 / 340</span>
+        </div>
+        <div class="boss-bar-track"><div id="boss-bar-fill"></div></div>
+      </div>
+
       <div id="controls-hint">
-        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1/2/3/4: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
+        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1–5: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
       </div>
     `;
 
@@ -72,6 +86,11 @@ export class HUDUI {
     this.zoneEl = this.root.querySelector('#hud-zone')!;
     this.evidenceEl = this.root.querySelector('#hud-evidence')!;
     this.objectiveEl = this.root.querySelector('#objective-banner')!;
+    this.bossBarWrap = this.root.querySelector('#boss-bar-wrap')!;
+    this.bossNameEl = this.root.querySelector('#boss-bar-name')!;
+    this.bossSubEl = this.root.querySelector('#boss-bar-sub')!;
+    this.bossFillEl = this.root.querySelector('#boss-bar-fill')!;
+    this.bossHpEl = this.root.querySelector('#boss-bar-hp')!;
 
     this.root.querySelector('#btn-hud-dossier')?.addEventListener('click', () => {
       eventBus.emit('modal:toggle', { id: 'dossier' });
@@ -99,5 +118,17 @@ export class HUDUI {
     this.zoneEl.textContent = s.zoneLabel;
     this.evidenceEl.textContent = `${s.evidenceFound} / ${s.evidenceTotal}`;
     this.objectiveEl.textContent = `OBJECTIVE: ${s.objective}`;
+
+    if (s.bossBar && s.bossBar.hp > 0) {
+      this.bossBarWrap.classList.remove('hidden');
+      this.bossBarWrap.classList.toggle('phase-2', s.bossBar.phase === 2);
+      this.bossNameEl.textContent = s.bossBar.name;
+      this.bossSubEl.textContent = s.bossBar.subtitle;
+      this.bossHpEl.textContent = `${Math.max(0, Math.ceil(s.bossBar.hp))} / ${s.bossBar.maxHp}`;
+      const pct = Math.max(0, Math.min(100, (s.bossBar.hp / Math.max(1, s.bossBar.maxHp)) * 100));
+      this.bossFillEl.style.width = `${pct}%`;
+    } else {
+      this.bossBarWrap.classList.add('hidden');
+    }
   }
 }

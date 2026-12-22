@@ -231,6 +231,54 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#334155',
     accent: '#00f0ff',
   },
+  louis: {
+    bg: '#16110a',
+    grid: 'rgba(245,158,11,0.18)',
+    skin: '#c49878',
+    hair: '#64748b',
+    coat: '#44403c',
+    accent: '#f59e0b',
+  },
+  madame: {
+    bg: '#170824',
+    grid: 'rgba(192,132,252,0.2)',
+    skin: '#d9b59c',
+    hair: '#cbd5e1',
+    coat: '#4c1d95',
+    accent: '#c084fc',
+  },
+  bituitus: {
+    bg: '#0c0818',
+    grid: 'rgba(168,85,247,0.2)',
+    skin: '#dfbea2',
+    hair: '#18181b',
+    coat: '#18181b',
+    accent: '#c084fc',
+  },
+  rayner: {
+    bg: '#1a060c',
+    grid: 'rgba(255,42,75,0.22)',
+    skin: '#b88c72',
+    hair: '#09090b',
+    coat: '#0f172a',
+    accent: '#ff2a4b',
+  },
+  black_market_dealer: {
+    bg: '#061914',
+    grid: 'rgba(51,255,136,0.18)',
+    skin: '#c29274',
+    hair: '#27272a',
+    coat: '#1c1917',
+    accent: '#33ff88',
+  },
+  pitt_guard: {
+    bg: '#190a12',
+    grid: 'rgba(244,63,94,0.18)',
+    skin: '#c9a389',
+    hair: '#18181b',
+    coat: '#3f1d2e',
+    accent: '#f43f5e',
+  },
 };
 
 export function drawCodecPortrait(
@@ -589,14 +637,64 @@ export function drawCodecPortrait(
       ctx.moveTo(68, 64);
       ctx.lineTo(58, 82);
       ctx.stroke();
+    } else if (who === 'louis') {
+      // Emperor of the Rats — scrap-metal crown & scruffy gray beard
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(32, 27);
+      ctx.lineTo(36, 15);
+      ctx.lineTo(43, 23);
+      ctx.lineTo(48, 12);
+      ctx.lineTo(53, 23);
+      ctx.lineTo(60, 15);
+      ctx.lineTo(64, 27);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(35, 49, 26, 12);
+    } else if (who === 'madame') {
+      // Violet mystic shawl & subtle psychic halo
+      ctx.strokeStyle = 'rgba(192,132,252,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(48, 40, 22, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.fillStyle = '#581c87';
+      ctx.fillRect(28, 66, 40, 18);
+    } else if (who === 'bituitus') {
+      // Slick corporate blazer, gold tie & faint psychic temple gleam
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(44, 66, 8, 18);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(46, 68, 4, 16);
+      ctx.strokeStyle = 'rgba(217,70,239,0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(48, 40, 21, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (who === 'rayner') {
+      // Massive broad shoulders & twin red shifting camera optics bolted to skull
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(26, 64, 44, 24);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(32, 34, 14, 10);
+      ctx.strokeRect(50, 34, 14, 10);
+    } else if (who === 'black_market_dealer') {
+      // Hooded collar & green tech magnifying optic loupe
+      ctx.strokeStyle = '#33ff88';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(56, 39, 6, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     // Eyes / Cyber-visor
     ctx.fillStyle = pal.accent;
     if (who === 'sav' || who === 'ens') {
       ctx.fillRect(34, 38, 28, 5);
-    } else if (who === 'nomad_guard') {
-      // Twin protruding crimson night-vision cyberoptic lenses
+    } else if (who === 'nomad_guard' || who === 'rayner') {
+      // Twin protruding crimson cyberoptic / shifting camera lenses
       ctx.fillStyle = '#27272a';
       ctx.fillRect(33, 35, 13, 9);
       ctx.fillRect(50, 35, 13, 9);

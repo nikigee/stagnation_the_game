@@ -877,7 +877,8 @@ export class CombatZoneController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'NEXT LEAD: LA PITT (COMING IN EPISODE 5)',
+      nextLevelId: 'act1_la_pitt',
+      nextLevelLabel: 'CONTINUE TO EP. 5: LA PITT ▶',
     };
   }
 

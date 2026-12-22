@@ -9,6 +9,7 @@ import type { Enemy } from '@/entities/Enemy';
 import type { Turret } from '@/entities/Turret';
 import type { PartyAlly, AllyVisualProfile } from '@/entities/PartyAlly';
 import type {
+  BossBarSnapshot,
   EnemyType,
   InteractableRuntime,
   LevelDefinition,
@@ -63,6 +64,8 @@ export interface LevelController {
   onEnemyKilled(enemy: Enemy): void;
   onTurretDestroyed(): void;
   onRestartEncounter(): void;
+  /** Optional hook allowing a controller to display a top-center Boss Health Bar in the HUD. */
+  getBossBarSnapshot?(): BossBarSnapshot | null;
   getVictorySummary(): VictorySummaryData | null;
 }
 

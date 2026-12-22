@@ -79,13 +79,14 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
     expect(combinedText).not.toContain('hercules');
   });
 
-  it('exposes Act I Ep. 1 (Grizzly Grotto), Ep. 2 (Suites La Rosière), Ep. 3 (OXXO) & Ep. 4 (Combat Zone) as playable while scaffolding all 3 Acts', () => {
+  it('exposes Act I Ep. 1–5 (Grizzly Grotto, Suites La Rosière, OXXO, Combat Zone, La Pitt) as playable while scaffolding all 3 Acts', () => {
     const playable = CAMPAIGN_CHAPTERS.filter((c) => c.status === 'playable');
     expect(playable.map((c) => c.id)).toEqual([
       'act1_halo_grotto',
       'act1_suites_la_rosiere',
       'act1_oxxo',
       'act1_combat_zone',
+      'act1_la_pitt',
     ]);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 2)).toBe(true);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 3)).toBe(true);

@@ -42,7 +42,7 @@ MARCUS: …
 
 
 
-MITCH: Neo-Jacobins they're called. Small time, mostly petty crime. Definitely no ENS...
+MITCH: Neo-Jacobins, they're called. Small time, mostly petty crime. Definitely no ENS...
 
 
 
@@ -58,7 +58,11 @@ MARCUS: Telling me to get a job? Give me a break.
 
 
 
-MITCH: Technically, he has one. I'm paying him to guide us through this strange, strange land.
+MITCH: Technically, he has one. I'm paying him to guide us through this strange, strange land. Give him a chance, he's a good kid, I believe that.
+
+
+
+MARCUS: I have a 'real' job, corpo. I work at a 7-11.
 
 
 
@@ -66,7 +70,7 @@ HOUSTON: Forget it. I don't care.
 
 
 
-PLISKIN: And you... your accent, name. You American too?
+PLISKIN: And you... your accent. You American too?
 
 
 

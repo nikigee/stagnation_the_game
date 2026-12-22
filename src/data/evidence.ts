@@ -176,6 +176,58 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'Beneath Mr. Duncan Hammerhead’s towering 3–4 story hologram in Place de l’Est, an unidentified woman in a grey rain poncho effortlessly disarmed Pliskin in a blur of silent CQC, beamed La Pitt’s exact alleyway coordinates directly into his optics, kicked his pistol back, and vanished into the rain without speaking a word.',
     loreUnlocks: ['duncan_hammerhead', 'poncho_assassin_mystery'],
   },
+
+  // ================= EP. 5 — LA PITT =================
+  {
+    id: 'ep5_louis_history',
+    levelId: 'act1_la_pitt',
+    order: 1,
+    shortTitle: 'Louis’s Testimony — Pre-ENS Gangs & Eric Dupond',
+    title: '1. Emperor of the Rats — How the ENS Took Over Paris’s Underworld',
+    detail:
+      'Louis, Hobo King of the Metro beneath La Pitt, explained how Paris’s old gangs stayed weak to avoid EU Military air-strikes—until the ideological ENS swept in from the Badlands, seized control of La Pitt after Pons leader Eric Dupond died in the Eden Club attack, and began preparing a war against "Caesar’s Empire".',
+    loreUnlocks: ['louis_hobo_king', 'eric_dupond_pons'],
+  },
+  {
+    id: 'ep5_madame_reading',
+    levelId: 'act1_la_pitt',
+    order: 2,
+    shortTitle: 'Madame’s Reading — Shroud Resonance & Bituitus’s Line',
+    title: '2. Madame the Psychic — Skye’s Shroud Trace & Bituitus’s Burner',
+    detail:
+      'Well-respected Metro psychic Madame sensed the volatile bio-tech virus burning inside Skye’s mind and provided Bituitus’s private contact frequency—warning that Bituitus trades away the dignity of Paris’s outcast psychics to court wealthy black-market tourists.',
+    loreUnlocks: ['madame_psychic'],
+  },
+  {
+    id: 'ep5_hideout_access',
+    levelId: 'act1_la_pitt',
+    order: 3,
+    shortTitle: 'Bituitus’s Secret Hideout — Keypad Tunnel & Ledgers',
+    title: '3. Secret Riverfront Tunnel — Corporate-Funded Penthouse Access',
+    detail:
+      'Piecing together leads across La Pitt’s Surface and Metro exposed Bituitus’s hidden keypad shutter: a reinforced service tunnel leading into a luxury riverfront penthouse bankrolled by black-market taxes and sell-out corporate money.',
+    loreUnlocks: ['bituitus_fixer'],
+  },
+  {
+    id: 'ep5_nanodigital_athena',
+    levelId: 'act1_la_pitt',
+    order: 4,
+    shortTitle: 'Bituitus’s Confession — NanoDigital & PROJECT: Athena',
+    title: '4. Bituitus’s Confession — NanoDigital Is Bankrolling the ENS',
+    detail:
+      'Defeated inside his luxury penthouse, Bituitus confessed that NanoDigital—the largest megacorporation on Earth—has been funding the ENS and gave Vercingetorix access to PROJECT: Athena, a super AI built around the Shroud.',
+    loreUnlocks: ['nanodigital_ens_conspiracy'],
+  },
+  {
+    id: 'ep5_notre_dame_plot',
+    levelId: 'act1_la_pitt',
+    order: 5,
+    shortTitle: 'Notre Dame Midnight Plot & Seine RPG Ambush',
+    title: '5. Midnight Attack on Notre Dame — Silenced by the Grey-Poncho Assassin',
+    detail:
+      'Seconds after revealing Vercingetorix’s midnight terror attack at Notre Dame, Bituitus was obliterated when the grey-poncho woman—standing impossibly on top of the Seine River—fired an RPG through the penthouse glass, hurling the Renegades into the river right into ForeignLegion’s Rayner.',
+    loreUnlocks: ['notre_dame_threat', 'foreignlegion_rayner'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -381,6 +433,55 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Silent Figure in the Grey Rain Poncho',
     summary:
       'A mysterious individual encountered beneath Mr. Hammerhead’s hologram. Obscured beneath a full-body grey rain poncho, she disarmed Pliskin without firing a shot, pushed La Pitt’s exact coordinates straight into his optics, and disappeared into the downpour without a single spoken word.',
+  },
+  {
+    id: 'louis_hobo_king',
+    category: 'person',
+    title: 'Louis (Emperor of the Rats)',
+    summary:
+      'Self-styled Hobo King ruling the displaced vagrants and outcast psychics pushed down into the Metro tunnels beneath La Pitt. Distrustful of wealthy black-market "tourists", he watches the ENS’s rapid rise with dread.',
+  },
+  {
+    id: 'eric_dupond_pons',
+    category: 'faction',
+    title: 'Eric Dupond & The Pons',
+    summary:
+      'Before the ENS seized La Pitt, Eric Dupond’s Pons syndicate was Paris’s last major underworld counterweight. Dupond’s death during the Eden Club attack cleared the board for Vercingetorix and Bituitus to take total control of the Pitt.',
+  },
+  {
+    id: 'madame_psychic',
+    category: 'person',
+    title: 'Madame (La Pitt Psychic)',
+    summary:
+      'A respected Metro clairvoyant who shelters young psychics shut out of corporate jobs. She holds Bituitus’s private contact number and senses the unstable Shroud-adjacent signature of the virus trapped in Skye’s skull.',
+  },
+  {
+    id: 'bituitus_fixer',
+    category: 'person',
+    title: 'Bituitus (ENS Operations Fixer)',
+    summary:
+      'Vercingetorix’s pragmatic, business-minded right-hand man—formerly a hedge-fund janitor fired after mind-reading his sleazy boss’s illegal financial schemes. He ran La Pitt’s tax-free black market from a corporate-funded riverfront penthouse before being killed by an RPG from the Seine.',
+  },
+  {
+    id: 'nanodigital_ens_conspiracy',
+    category: 'faction',
+    title: 'NanoDigital’s Secret Backing of the ENS',
+    summary:
+      'According to Bituitus’s final confession, NanoDigital—the largest megacorporation in the world—has been secretly bankrolling the ENS and granted Vercingetorix access to PROJECT: Athena, an unprecedented super AI.',
+  },
+  {
+    id: 'notre_dame_threat',
+    category: 'location',
+    title: 'Notre Dame — Midnight Terror Plot',
+    summary:
+      'Vercingetorix is staging a catastrophic midnight attack from the ruins of Cathédrale Notre-Dame de Paris using PROJECT: Athena to ignite open war against the European Union.',
+  },
+  {
+    id: 'foreignlegion_rayner',
+    category: 'person',
+    title: 'Rayner (ForeignLegion District Operations)',
+    summary:
+      'A towering 6’5" ForeignLegion enforcer heavily enhanced with nano-augmentations and twin red optical cameras that shift in and out of his skull. Intercepted the drenched Renegades on the Seine riverbed to haul them before his boss at the Eiffel Tower.',
   },
 ];
 

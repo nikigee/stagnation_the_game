@@ -57,15 +57,15 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act1_la_pitt',
     act: 1,
-    actTitle: 'ACT I — PARIS',
+    actTitle: 'ACT I — PARIS (2083)',
     chapterNumber: 5,
     title: 'La Pitt',
-    location: 'East Side Combat Zone // Underworld Market',
-    timestamp: 'TUESDAY, 9:35 PM',
-    status: 'coming_soon',
+    location: 'East Side Combat Zone // Surface Market → Metro → Riverfront Penthouse',
+    timestamp: '2083 // TUESDAY, 9:35 PM',
+    status: 'playable',
     summary:
-      'Step past the checkpoint guard into the underworld market of La Pitt, negotiate with Louis the Emperor of the Rats, and hunt down ENS lieutenant Bituitus.',
-    tags: ['Underworld Market', 'Open Investigation', 'Bituitus'],
+      'Step past the checkpoint guard into the tax-free black market of La Pitt—where corrugated shacks sit beside sleek luxury AV pads. Negotiate with Louis the Emperor of the Rats and Madame in the Metro underbelly, gear up with heavy hardware, and confront ENS financier Bituitus overlooking the Seine.',
+    tags: ['PLAYABLE NOW', 'Black Market & Metro', 'Bituitus Boss'],
   },
   {
     id: 'act1_eiffel_tower',

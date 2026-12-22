@@ -429,6 +429,69 @@ export class SoundEngine {
             const f = pads[Math.floor(this.step / 16) % pads.length];
             this.tone(f, 'triangle', 2.2, 0.03, 520, 'music');
           }
+        } else if (this.mode === 'la_pitt_market') {
+          // Gritty rain-slick underworld bazaar groove: pulsing low bass + neon synth arpeggio
+          if (this.step % 8 === 0) {
+            const roots = [55, 61.74, 49, 65.41];
+            const f = roots[Math.floor(this.step / 8) % roots.length];
+            this.tone(f, 'sawtooth', 1.0, 0.055, 340, 'music');
+            this.tone(f * 2, 'triangle', 0.7, 0.024, 620, 'music');
+          }
+          if (this.step % 4 === 2) {
+            const bazaarArp = [220, 246.94, 293.66, 261.63, 196, 246.94, 329.63, 293.66];
+            this.tone(
+              bazaarArp[Math.floor(this.step / 4) % bazaarArp.length],
+              'triangle',
+              0.24,
+              0.026,
+              1150,
+              'music',
+            );
+          }
+          if (this.step % 8 === 0) this.kick(now);
+          if (this.step % 8 === 4) this.noise(0.035, 3400, 0.025, 'music');
+        } else if (this.mode === 'la_pitt_metro') {
+          // Hollow damp subterranean Paris Metro drone + echoing metallic drips & psychic shimmer
+          if (this.step % 16 === 0) {
+            const metroDrone = [36.71, 41.2, 32.7, 38.89];
+            const f = metroDrone[Math.floor(this.step / 16) % metroDrone.length];
+            this.tone(f, 'triangle', 2.3, 0.06, 210, 'music');
+            this.tone(f * 1.5, 'sine', 1.8, 0.022, 360, 'music');
+          }
+          if (this.step % 12 === 5) {
+            const drips = [523.25, 493.88, 392, 440];
+            this.tone(drips[Math.floor(this.step / 12) % drips.length], 'sine', 0.35, 0.018, 1200, 'music');
+          }
+          if (this.step % 24 === 14) {
+            this.noise(0.08, 1600, 0.015, 'music');
+          }
+        } else if (this.mode === 'rave_club') {
+          // Heavy underground four-on-the-floor techno pulse for "The Rave" trap
+          const bass = [49, 49, 55, 49, 61.74, 61.74, 55, 49];
+          const bf = bass[this.step % bass.length];
+          this.tone(bf, 'sawtooth', 0.11, 0.14, 920, 'music');
+          if (this.step % 2 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.06, 2100, 0.085, 'music');
+          if (this.step % 2 === 1) {
+            const acid = [196, 293.66, 246.94, 392, 329.63, 293.66, 246.94, 440];
+            this.tone(acid[Math.floor(this.step / 2) % acid.length], 'square', 0.075, 0.055, 1950, 'music');
+          }
+        } else if (this.mode === 'boss_bituitus') {
+          // High-stakes Corpo-Psychic Boss Theme: driving octave bass + urgent violet Shroud lead
+          const bass = [55, 110, 55, 110, 65.41, 130.81, 61.74, 123.47];
+          const bf = bass[this.step % bass.length];
+          this.tone(bf, 'sawtooth', 0.11, 0.135, 980, 'music');
+          if (this.step % 2 === 0) {
+            const lead = [329.63, 392, 440, 392, 493.88, 440, 392, 329.63];
+            this.tone(lead[(this.step / 2) % lead.length], 'square', 0.09, 0.052, 1850, 'music');
+          }
+          if (this.step % 4 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.07, 1750, 0.085, 'music');
+          if (this.step % 8 === 6) {
+            // Psychic Shroud harmonic swell
+            this.tone(220, 'triangle', 0.28, 0.045, 1400, 'music');
+            this.tone(311.13, 'sine', 0.24, 0.03, 1600, 'music');
+          }
         }
 
         this.step++;
@@ -670,6 +733,60 @@ export class SoundEngine {
         this.tone(1046.5, 'triangle', 0.06, 0.11, 2600);
         window.setTimeout(() => this.tone(1318.5, 'triangle', 0.06, 0.11, 2800), 70);
         window.setTimeout(() => this.tone(1567.98, 'sine', 0.12, 0.12, 3200), 145);
+        break;
+      case 'rifle':
+        // Punchy FN-RAL 7.62mm battle rifle crack
+        this.noise(0.095, 780, 0.26);
+        this.tone(145, 'sawtooth', 0.085, 0.22, 680);
+        this.tone(310, 'square', 0.045, 0.12, 1500);
+        break;
+      case 'rpg_launch':
+        // Whooshing rocket booster ignition
+        this.noise(0.38, 460, 0.28);
+        this.tone(180, 'sawtooth', 0.28, 0.2, 720);
+        window.setTimeout(() => this.noise(0.28, 920, 0.2), 110);
+        break;
+      case 'explosion_massive':
+        // Deep concussive blast for RPG striking the penthouse
+        this.noise(0.65, 110, 0.44);
+        this.tone(48, 'sawtooth', 0.55, 0.38, 220);
+        this.tone(92, 'triangle', 0.42, 0.28, 340);
+        window.setTimeout(() => this.noise(0.45, 220, 0.26), 140);
+        break;
+      case 'glass_shatter':
+        // Sparkling high-frequency panoramic window blowout
+        this.noise(0.24, 3400, 0.3);
+        this.tone(2400, 'triangle', 0.08, 0.15, 4200);
+        window.setTimeout(() => {
+          this.noise(0.22, 4200, 0.22);
+          this.tone(1850, 'sine', 0.1, 0.12, 3800);
+        }, 70);
+        window.setTimeout(() => this.noise(0.18, 2900, 0.16), 155);
+        break;
+      case 'water_splash':
+        // Heavy plunge into the Seine River
+        this.noise(0.48, 320, 0.3);
+        this.tone(110, 'sine', 0.3, 0.18, 420);
+        window.setTimeout(() => this.noise(0.35, 650, 0.18), 160);
+        break;
+      case 'rave_bass':
+        // Heavy sub-bass drop entering The Rave
+        this.tone(55, 'sawtooth', 0.42, 0.28, 240);
+        this.tone(110, 'square', 0.22, 0.14, 620);
+        break;
+      case 'boss_phase':
+        // Shroud Phase 2 overload siren + harmonic pulse
+        this.tone(165, 'sawtooth', 0.45, 0.24, 900);
+        this.tone(330, 'triangle', 0.38, 0.18, 1600);
+        window.setTimeout(() => {
+          this.tone(493.88, 'sawtooth', 0.32, 0.2, 2000);
+          this.noise(0.22, 1100, 0.18);
+        }, 140);
+        break;
+      case 'av_landing':
+        // Luxury corporate AV thruster deceleration whine
+        this.tone(82, 'triangle', 0.55, 0.18, 320);
+        this.noise(0.5, 360, 0.16);
         break;
     }
   }

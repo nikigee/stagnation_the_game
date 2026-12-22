@@ -20,9 +20,19 @@ import {
   type StateOfEmergencyBeat,
   type StateOfEmergencyStageId,
 } from '@/data/dialogues/stateOfEmergencyCinematicData';
+import {
+  buildRiverbedEpilogueBeats,
+  flattenRiverbedEpilogueNodes,
+  type RiverbedEpilogueBeat,
+  type RiverbedEpilogueStageId,
+} from '@/data/dialogues/riverbedEpilogueCinematicData';
 
 export interface CinematicSceneInitData {
-  cinematicId?: 'ch1_intro' | 'ep3_mitch_discovery' | 'ep4_state_of_emergency';
+  cinematicId?:
+    | 'ch1_intro'
+    | 'ep3_mitch_discovery'
+    | 'ep4_state_of_emergency'
+    | 'ep5_riverbed_rayner';
   nextLevelId?: LevelId;
   victoryData?: VictorySummaryData;
 }
@@ -48,9 +58,17 @@ interface BokehSpot {
  * and driven by DialogueSystem beats ('ch1_intro', 'ep3_mitch_discovery', & 'ep4_state_of_emergency').
  */
 export class CinematicScene extends Phaser.Scene {
-  private cinematicId: 'ch1_intro' | 'ep3_mitch_discovery' | 'ep4_state_of_emergency' = 'ch1_intro';
+  private cinematicId:
+    | 'ch1_intro'
+    | 'ep3_mitch_discovery'
+    | 'ep4_state_of_emergency'
+    | 'ep5_riverbed_rayner' = 'ch1_intro';
   private nextLevelId: LevelId = 'act1_halo_grotto';
-  private currentStage: CinematicStageId | MitchDiscoveryStageId | StateOfEmergencyStageId = 'era_optimism_decline';
+  private currentStage:
+    | CinematicStageId
+    | MitchDiscoveryStageId
+    | StateOfEmergencyStageId
+    | RiverbedEpilogueStageId = 'era_optimism_decline';
   private currentCue = 'optimism';
   private finished = false;
 
@@ -82,6 +100,13 @@ export class CinematicScene extends Phaser.Scene {
   private ep4MayorCurfewText!: Phaser.GameObjects.Text;
   private ep4MayorHotlineText!: Phaser.GameObjects.Text;
 
+  // Episode 5 Riverbed & ForeignLegion Rayner stage labels
+  private ep5RiverHeaderText!: Phaser.GameObjects.Text;
+  private ep5RiverIntelTags: Phaser.GameObjects.Text[] = [];
+  private ep5RaynerHeaderText!: Phaser.GameObjects.Text;
+  private ep5RaynerConvoyText!: Phaser.GameObjects.Text;
+  private ep5RaynerDestText!: Phaser.GameObjects.Text;
+
   private titleKickerText!: Phaser.GameObjects.Text;
   private titleMainText!: Phaser.GameObjects.Text;
   private titleSubText!: Phaser.GameObjects.Text;
@@ -103,19 +128,25 @@ export class CinematicScene extends Phaser.Scene {
         ? 'act1_oxxo'
         : this.cinematicId === 'ep4_state_of_emergency'
           ? 'act1_combat_zone'
-          : 'act1_halo_grotto');
+          : this.cinematicId === 'ep5_riverbed_rayner'
+            ? 'act1_la_pitt'
+            : 'act1_halo_grotto');
     this.currentStage =
       this.cinematicId === 'ep3_mitch_discovery'
         ? 'mitch_dgsi_mystery'
         : this.cinematicId === 'ep4_state_of_emergency'
           ? 'ep4_media_barrage'
-          : 'era_optimism_decline';
+          : this.cinematicId === 'ep5_riverbed_rayner'
+            ? 'ep5_riverbed_recap'
+            : 'era_optimism_decline';
     this.currentCue =
       this.cinematicId === 'ep3_mitch_discovery'
         ? 'dgsi_mystery'
         : this.cinematicId === 'ep4_state_of_emergency'
           ? 'media_barrage'
-          : 'optimism';
+          : this.cinematicId === 'ep5_riverbed_rayner'
+            ? 'riverbed_recap'
+            : 'optimism';
     this.finished = false;
     this.totalTime = 0;
     this.stageTime = 0;
@@ -165,6 +196,13 @@ export class CinematicScene extends Phaser.Scene {
     } else if (this.cinematicId === 'ep4_state_of_emergency') {
       const beats = buildStateOfEmergencyBeats();
       const nodes = flattenStateOfEmergencyNodes(beats, {
+        onStageChange: (beat) => this.applyBeat(beat),
+        onComplete: () => this.finishCinematic(),
+      });
+      services.dialogue.enqueue(nodes);
+    } else if (this.cinematicId === 'ep5_riverbed_rayner') {
+      const beats = buildRiverbedEpilogueBeats();
+      const nodes = flattenRiverbedEpilogueNodes(beats, {
         onStageChange: (beat) => this.applyBeat(beat),
         onComplete: () => this.finishCinematic(),
       });
@@ -426,6 +464,79 @@ export class CinematicScene extends Phaser.Scene {
       .setDepth(26)
       .setVisible(false);
 
+    // Episode 5: Seine Riverbed & ForeignLegion Rayner stage labels
+    this.ep5RiverHeaderText = this.add
+      .text(0, 0, 'SEINE EMBANKMENT // BITUITUS PENTHOUSE DESTROYED', {
+        fontFamily: mono,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#38bdf8',
+        backgroundColor: 'rgba(4, 10, 18, 0.86)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    const ep5IntelSpecs = [
+      { text: 'BACKER: NANODIGITAL', color: '#00f0ff' },
+      { text: 'WEAPON: PROJECT ATHENA (SUPER AI)', color: '#c084fc' },
+      { text: 'TARGET: NOTRE DAME // 12:00 AM', color: '#ff2a4b' },
+    ];
+    this.ep5RiverIntelTags = ep5IntelSpecs.map((spec) =>
+      this.add
+        .text(0, 0, spec.text, {
+          fontFamily: mono,
+          fontSize: '10px',
+          fontStyle: 'bold',
+          color: spec.color,
+          backgroundColor: 'rgba(6, 9, 16, 0.86)',
+          padding: { x: 6, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(26)
+        .setVisible(false),
+    );
+
+    this.ep5RaynerHeaderText = this.add
+      .text(0, 0, 'FOREIGNLEGION // ARMORED INTERCEPT', {
+        fontFamily: mono,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#ff2a4b',
+        backgroundColor: 'rgba(16, 4, 8, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep5RaynerConvoyText = this.add
+      .text(0, 0, 'RAYNER // TWIN-OPTIC HEAVY OPERATOR', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#e2e8f0',
+        backgroundColor: 'rgba(8, 12, 20, 0.86)',
+        padding: { x: 8, y: 3 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep5RaynerDestText = this.add
+      .text(0, 0, 'SUMMONS: EIFFEL TOWER // 10:30 PM', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#fbbf24',
+        backgroundColor: 'rgba(12, 10, 4, 0.86)',
+        padding: { x: 8, y: 3 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
     // Stage 6 / Ep. 3 Outro: Kojima-style Title Card
     this.titleKickerText = this.add
       .text(0, 0, 'ACT I // EPISODE 01', {
@@ -534,6 +645,17 @@ export class CinematicScene extends Phaser.Scene {
     this.ep4MayorCurfewText.setPosition(cx, cy + 62);
     this.ep4MayorHotlineText.setPosition(cx, cy + 92);
 
+    this.ep5RiverHeaderText.setPosition(cx, cy - 92);
+    if (this.ep5RiverIntelTags.length >= 3) {
+      const spreadX = Math.min(205, w * 0.27);
+      this.ep5RiverIntelTags[0].setPosition(cx - spreadX, cy + 78);
+      this.ep5RiverIntelTags[1].setPosition(cx, cy + 78);
+      this.ep5RiverIntelTags[2].setPosition(cx + spreadX, cy + 78);
+    }
+    this.ep5RaynerHeaderText.setPosition(cx, cy - 94);
+    this.ep5RaynerConvoyText.setPosition(cx, cy + 56);
+    this.ep5RaynerDestText.setPosition(cx, cy + 88);
+
     this.titleKickerText.setPosition(cx, cy - 56);
     this.titleMainText.setFontSize(w < 680 ? '24px' : '38px');
     this.titleMainText.setPosition(cx, cy - 10);
@@ -583,7 +705,11 @@ export class CinematicScene extends Phaser.Scene {
   }
 
   private applyBeat(
-    beat: CinematicBeat | MitchDiscoveryBeat | StateOfEmergencyBeat,
+    beat:
+      | CinematicBeat
+      | MitchDiscoveryBeat
+      | StateOfEmergencyBeat
+      | RiverbedEpilogueBeat,
   ): void {
     this.currentStage = beat.stage;
     this.currentCue = beat.cue ?? '';
@@ -601,7 +727,11 @@ export class CinematicScene extends Phaser.Scene {
       }
     }
 
-    if (beat.stage === 'ep3_title_outro' || beat.stage === 'ep4_title_card') {
+    if (
+      beat.stage === 'ep3_title_outro' ||
+      beat.stage === 'ep4_title_card' ||
+      beat.stage === 'ep5_title_outro'
+    ) {
       this.titleKickerText.setText(beat.hud.kicker);
       this.titleMainText.setText(beat.hud.title);
       this.titleSubText.setText(beat.hud.subtitle);
@@ -629,7 +759,8 @@ export class CinematicScene extends Phaser.Scene {
       telemetry: beat.hud.telemetry,
       canSkip: true,
       skipLabel:
-        this.cinematicId === 'ep3_mitch_discovery'
+        this.cinematicId === 'ep3_mitch_discovery' ||
+        this.cinematicId === 'ep5_riverbed_rayner'
           ? '[TAB] SKIP CUTSCENE ▶▶'
           : '[TAB] SKIP INTRO ▶▶',
     });
@@ -641,6 +772,7 @@ export class CinematicScene extends Phaser.Scene {
     const isCh1 = this.cinematicId === 'ch1_intro';
     const isEp3 = this.cinematicId === 'ep3_mitch_discovery';
     const isEp4 = this.cinematicId === 'ep4_state_of_emergency';
+    const isEp5 = this.cinematicId === 'ep5_riverbed_rayner';
 
     const showMap = isCh1 && this.currentStage === 'era_optimism_decline';
     const isDecline = this.currentCue === 'decline';
@@ -694,10 +826,20 @@ export class CinematicScene extends Phaser.Scene {
     this.ep4MayorCurfewText.setVisible(showEp4Mayor);
     this.ep4MayorHotlineText.setVisible(showEp4Mayor);
 
+    const showEp5River = isEp5 && this.currentStage === 'ep5_riverbed_recap';
+    this.ep5RiverHeaderText.setVisible(showEp5River);
+    this.ep5RiverIntelTags.forEach((lbl) => lbl.setVisible(showEp5River));
+
+    const showEp5Rayner = isEp5 && this.currentStage === 'ep5_foreignlegion_rayner';
+    this.ep5RaynerHeaderText.setVisible(showEp5Rayner);
+    this.ep5RaynerConvoyText.setVisible(showEp5Rayner);
+    this.ep5RaynerDestText.setVisible(showEp5Rayner);
+
     const showTitle =
       (isCh1 && this.currentStage === 'title_card') ||
       (isEp3 && this.currentStage === 'ep3_title_outro') ||
-      (isEp4 && this.currentStage === 'ep4_title_card');
+      (isEp4 && this.currentStage === 'ep4_title_card') ||
+      (isEp5 && this.currentStage === 'ep5_title_outro');
     this.titleKickerText.setVisible(showTitle);
     this.titleMainText.setVisible(showTitle);
     this.titleSubText.setVisible(showTitle);
@@ -739,9 +881,16 @@ export class CinematicScene extends Phaser.Scene {
       case 'ep4_mayor_broadcast':
         this.renderEp4MayorBroadcast(dt);
         break;
+      case 'ep5_riverbed_recap':
+        this.renderEp5RiverbedRecap(dt);
+        break;
+      case 'ep5_foreignlegion_rayner':
+        this.renderEp5ForeignLegionRayner(dt);
+        break;
       case 'title_card':
       case 'ep3_title_outro':
       case 'ep4_title_card':
+      case 'ep5_title_outro':
         this.renderTitleCard();
         break;
     }
@@ -1347,6 +1496,120 @@ export class CinematicScene extends Phaser.Scene {
     }
   }
 
+  private renderEp5RiverbedRecap(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+
+    this.stageGfx.fillStyle(0x040710, 0.96);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Dark Seine River band across upper center with burning penthouse smoke glow on far shore
+    const riverTop = cy - 68;
+    const riverH = 82;
+    this.stageGfx.fillStyle(0x071a2d, 0.92);
+    this.stageGfx.fillRect(0, riverTop, w, riverH);
+    this.stageGfx.lineStyle(1.5, 0x38bdf8, 0.32);
+    for (let i = 0; i < 8; i++) {
+      const y = riverTop + 10 + i * 10;
+      const offset = Math.sin(this.totalTime * 2 + i) * 18;
+      this.stageGfx.lineBetween(cx - 240 + offset, y, cx + 240 + offset, y);
+    }
+
+    // Burning penthouse window silhouette across the Seine
+    const firePulse = 0.45 + 0.25 * Math.sin(this.totalTime * 7.5);
+    this.overlayGfx.fillStyle(0xff5a1f, firePulse * 0.45);
+    this.overlayGfx.fillCircle(cx + 150, riverTop - 8, 36 + firePulse * 12);
+    this.overlayGfx.fillStyle(0xfbbf24, firePulse * 0.7);
+    this.overlayGfx.fillRect(cx + 132, riverTop - 16, 36, 14);
+    // Fiery reflection stretching down into river water
+    this.overlayGfx.fillStyle(0xff5a1f, firePulse * 0.28);
+    this.overlayGfx.fillRect(cx + 130, riverTop + 2, 40, 52);
+
+    // Muddy Combat Zone riverbank embankment & four soaked silhouettes
+    this.stageGfx.fillStyle(0x11151d, 0.98);
+    this.stageGfx.fillRect(0, riverTop + riverH, w, h - (riverTop + riverH));
+    this.stageGfx.lineStyle(2, 0x334155, 0.85);
+    this.stageGfx.lineBetween(0, riverTop + riverH, w, riverTop + riverH);
+
+    const crewCols = [0x00f0ff, 0x33ff88, 0xc084fc, 0xfbbf24];
+    crewCols.forEach((col, i) => {
+      const px = cx - 96 + i * 64;
+      const py = riverTop + riverH + 28;
+      this.overlayGfx.fillStyle(0x1e293b, 0.95);
+      this.overlayGfx.fillCircle(px, py, 10);
+      this.overlayGfx.lineStyle(1.5, col, 0.85);
+      this.overlayGfx.strokeCircle(px, py, 14);
+    });
+
+    // Heavy downpour rain streaks
+    this.overlayGfx.lineStyle(1, 0xa8d8ff, 0.34);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * 1.15 * dt;
+      r.x -= r.speed * 0.2 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 5, r.y + r.len);
+    }
+  }
+
+  private renderEp5ForeignLegionRayner(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+
+    this.stageGfx.fillStyle(0x03050a, 0.98);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Three Matte-Black Armored FOREIGNLEGION SUVs lined up along the muddy embankment
+    const suvXs = [cx - 195, cx, cx + 195];
+    suvXs.forEach((sx, idx) => {
+      const sy = cy - 16 + (idx === 1 ? 8 : 0);
+      // Sweeping floodlight cones projecting downward
+      this.overlayGfx.fillStyle(0xe2e8f0, idx === 1 ? 0.16 : 0.11);
+      this.overlayGfx.fillTriangle(sx - 30, sy + 14, sx - 85, sy + 115, sx + 12, sy + 115);
+      this.overlayGfx.fillTriangle(sx + 30, sy + 14, sx - 12, sy + 115, sx + 85, sy + 115);
+
+      // Matte-black armored hull
+      this.stageGfx.fillStyle(0x0b0f18, 1);
+      this.stageGfx.fillRect(sx - 56, sy - 22, 112, 38);
+      this.stageGfx.lineStyle(1.5, 0x475569, 0.9);
+      this.stageGfx.strokeRect(sx - 56, sy - 22, 112, 38);
+      // Bright twin LED headlights
+      this.overlayGfx.fillStyle(0xf8fafc, 0.95);
+      this.overlayGfx.fillRect(sx - 44, sy + 8, 16, 5);
+      this.overlayGfx.fillRect(sx + 28, sy + 8, 16, 5);
+    });
+
+    // Center towering 6'5" silhouette of Rayner stepping out of the lead SUV
+    const rx = cx;
+    const ry = cy + 6;
+    this.stageGfx.fillStyle(0x0f172a, 0.98);
+    this.stageGfx.fillRect(rx - 22, ry - 10, 44, 54); // Broad armored shoulders
+    this.stageGfx.fillCircle(rx, ry - 22, 15);
+    this.stageGfx.lineStyle(1.5, 0x64748b, 0.9);
+    this.stageGfx.strokeRect(rx - 22, ry - 10, 44, 54);
+
+    // Shifting twin red cybernetic skull-cameras!
+    const lensShift = Math.sin(this.totalTime * 5.2) * 2.2;
+    const lensGlow = 0.72 + 0.28 * Math.sin(this.totalTime * 9.5);
+    this.overlayGfx.fillStyle(0xff1e3c, lensGlow);
+    this.overlayGfx.fillCircle(rx - 6 + lensShift, ry - 24, 3.6);
+    this.overlayGfx.fillCircle(rx + 6 + lensShift * 0.7, ry - 24, 2.8);
+    this.overlayGfx.lineStyle(1.2, 0xff2a4b, 0.55);
+    this.overlayGfx.strokeCircle(rx - 6 + lensShift, ry - 24, 7 + Math.abs(lensShift));
+
+    // Rain streaks caught in the SUV floodlights
+    this.overlayGfx.lineStyle(1, 0xcbd5e1, 0.28);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.16 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+  }
+
   private renderTitleCard(): void {
     const { cx, cy, w } = this.getStageCenter();
     const fade = Math.min(1, this.stageTime * 1.4);
@@ -1410,6 +1673,22 @@ export class CinematicScene extends Phaser.Scene {
       document.body.classList.remove('cinematic-mode');
       document.getElementById('cinematic-hud')?.classList.add('hidden');
       this.scene.start('LevelScene', { levelId: this.nextLevelId, fromSave: false });
+      return;
+    }
+
+    if (this.cinematicId === 'ep5_riverbed_rayner') {
+      services.state.unlockLore('foreignlegion_rayner');
+      services.state.setFlag('laPitt.completed', true);
+      services.state.setFlag('laPitt.pendingVictoryModal', true);
+      services.state.markLevelCompleted('act1_la_pitt');
+      services.saveManager.save(services.state.serialize());
+
+      services.dialogue.clear();
+      eventBus.emit('cinematic:hud', { visible: false });
+      eventBus.emit('cutscene:active', { active: false });
+      document.body.classList.remove('cinematic-mode');
+      document.getElementById('cinematic-hud')?.classList.add('hidden');
+      this.scene.start('LevelScene', { levelId: 'act1_la_pitt', fromSave: true });
       return;
     }
 

@@ -87,6 +87,28 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     description:
       'Federated Arms Tech Assault II (6mm). Larger clip, fast auto fire, no melting. Honest.',
   },
+  rifle_fn_ral: {
+    id: 'rifle_fn_ral',
+    slot: 5,
+    name: 'FN-RAL BATTLE RIFLE',
+    shortName: 'FN-RAL',
+    kind: 'ranged',
+    damage: 36,
+    fireRateSec: 0.145,
+    reloadSec: 1.15,
+    magSize: 20,
+    pellets: 1,
+    spreadRad: 0.032,
+    projectileSpeed: 910,
+    projectileLifeSec: 1.05,
+    projectileColor: 0x38bdf8,
+    range: 760,
+    knockback: 92,
+    shake: 0.0055,
+    sfx: 'rifle',
+    description:
+      'Tax-free black-market FN-RAL 7.62mm battle rifle. High-velocity rounds that punch straight through corporate armor.',
+  },
 };
 
 export const WEAPON_SLOT_ORDER: WeaponId[] = [
@@ -94,4 +116,5 @@ export const WEAPON_SLOT_ORDER: WeaponId[] = [
   'combat_knife',
   'ens_shotgun',
   'smg_tech_assault',
+  'rifle_fn_ral',
 ];

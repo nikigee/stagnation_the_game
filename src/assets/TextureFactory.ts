@@ -1607,6 +1607,252 @@ export class TextureFactory {
       ctx.fillStyle = '#00f0ff';
       ctx.fillRect(14, 4, 4, 2);
     });
+
+    // ================= EPISODE 5: LA PITT TILES, CHARACTERS & PROPS =================
+    createCanvasTex(scene, 'tile_pitt_market', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#151621';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.06)';
+      ctx.fillRect(6, 6, 22, 18);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.fillRect(36, 36, 20, 20);
+    });
+
+    createCanvasTex(scene, 'tile_metro_platform', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#181a20';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.22)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) {
+        for (let y = 0; y < h; y += 32) {
+          ctx.strokeRect(x, y, 32, 32);
+        }
+      }
+      ctx.fillStyle = 'rgba(234, 179, 8, 0.06)';
+      ctx.fillRect(0, 0, w, 6);
+    });
+
+    createCanvasTex(scene, 'tile_penthouse_marble', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#101222';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(4, 52);
+      ctx.lineTo(28, 36);
+      ctx.lineTo(58, 14);
+      ctx.stroke();
+    });
+
+    // Pliskin with Slot [5] FN-RAL Battle Rifle
+    createCanvasTex(scene, 'char_pliskin_rifle', 40, 40, (ctx) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(18, 20, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#4a3525';
+      ctx.beginPath();
+      ctx.arc(18, 20, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(12, 16, 12, 3);
+      // Long FN-RAL battle rifle barrel
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(20, 17, 19, 5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(32, 18.5, 6, 2);
+    });
+
+    const makeTopDownUnit = (
+      key: string,
+      bodyCol: string,
+      rimCol: string,
+      headCol: string,
+      weaponCol?: string,
+      weaponLen = 12,
+    ) => {
+      createCanvasTex(scene, key, 40, 40, (ctx) => {
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath();
+        ctx.ellipse(18, 20, 10, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = headCol;
+        ctx.beginPath();
+        ctx.arc(18, 20, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (weaponCol) {
+          ctx.fillStyle = weaponCol;
+          ctx.fillRect(22, 18, weaponLen, 4);
+        }
+      });
+    };
+
+    makeTopDownUnit('char_louis', '#44403c', '#f59e0b', '#94a3b8');
+    makeTopDownUnit('char_madame', '#4c1d95', '#c084fc', '#e2e8f0');
+    makeTopDownUnit('char_bituitus', '#1e1b4b', '#fbbf24', '#18181b', '#c84bff', 15);
+    makeTopDownUnit('char_bituitus_guard', '#1e293b', '#ffb000', '#0f172a', '#ffb000', 14);
+    makeTopDownUnit('char_rave_enforcer', '#3b0764', '#d946ef', '#18181b', '#d946ef', 13);
+    makeTopDownUnit('char_pitt_dealer', '#1c1917', '#33ff88', '#27272a');
+    makeTopDownUnit('char_tourist', '#334155', '#38bdf8', '#d6b485');
+    makeTopDownUnit('char_rayner', '#0f172a', '#ff2a4b', '#18181b', '#ff2a4b', 14);
+
+    // C208 standing on water in grey rain poncho hoisting an RPG launcher
+    createCanvasTex(scene, 'char_c208_rpg', 48, 48, (ctx) => {
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.ellipse(22, 24, 12, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(22, 24, 13, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#d946ef';
+      ctx.beginPath();
+      ctx.arc(22, 24, 13, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+      // Hood
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(22, 24, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Shouldered RPG tube & crimson warhead tip
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(6, 13, 30, 5);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(2, 12, 6, 7);
+    });
+
+    createCanvasTex(scene, 'prop_rpg_rocket', 24, 10, (ctx) => {
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(2, 2, 10, 6);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(12, 3, 10, 4);
+    });
+
+    // Sleek Luxury Corporate AV parked on La Pitt landing pads
+    createCanvasTex(scene, 'prop_luxury_av', 148, 76, (ctx, _w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(14, 16);
+      ctx.lineTo(120, 8);
+      ctx.lineTo(144, h / 2);
+      ctx.lineTo(120, h - 8);
+      ctx.lineTo(14, h - 16);
+      ctx.lineTo(4, h / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Glossy cockpit canopy & silver trim
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.fillRect(72, 20, 46, 36);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(16, 18, 12, 8);
+      ctx.fillRect(16, h - 26, 12, 8);
+    });
+
+    createCanvasTex(scene, 'prop_market_stall', 96, 48, (ctx, w, h) => {
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Corrugated sheet-metal ribs
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      for (let x = 12; x < w - 8; x += 12) {
+        ctx.beginPath();
+        ctx.moveTo(x, 4);
+        ctx.lineTo(x, h - 4);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(10, h - 12, 28, 5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(54, h - 12, 30, 5);
+    });
+
+    createCanvasTex(scene, 'prop_gambling_table', 78, 52, (ctx, w, h) => {
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(28, 22, 8, 8);
+      ctx.fillRect(42, 20, 8, 8);
+    });
+
+    createCanvasTex(scene, 'prop_metro_train', 240, 84, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(4, 6, w - 8, h - 12);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 6, w - 8, h - 12);
+      // Graffiti streaks & dark shattered windows
+      ctx.fillStyle = '#090d16';
+      for (let x = 22; x < w - 34; x += 44) {
+        ctx.fillRect(x, 16, 30, 14);
+        ctx.fillRect(x, h - 30, 30, 14);
+      }
+      ctx.fillStyle = 'rgba(217, 70, 239, 0.55)';
+      ctx.fillRect(58, 34, 68, 14);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.5)';
+      ctx.fillRect(140, 36, 46, 12);
+    });
+
+    createCanvasTex(scene, 'prop_rave_speaker', 44, 44, (ctx, w, h) => {
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#d946ef';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_penthouse_sofa', 92, 40, (ctx, w, h) => {
+      ctx.fillStyle = '#3b0764';
+      ctx.fillRect(3, 3, w - 6, h - 6);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+      ctx.fillStyle = '#581c87';
+      ctx.fillRect(10, 10, w - 20, h - 18);
+    });
+
+    createCanvasTex(scene, 'prop_champagne_bar', 110, 42, (ctx, w, h) => {
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(16, 12, 12, 18);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(42, 10, 10, 22);
+      ctx.fillRect(58, 12, 10, 20);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(80, 14, 16, 14);
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

@@ -40,6 +40,7 @@ export class CombatSystem {
   private projectiles: Projectile[] = [];
   private pickups: WorldPickup[] = [];
   private decals: Phaser.GameObjects.GameObject[] = [];
+  private clearGen = 0;
   hitstopTimer = 0;
 
   constructor(scene: Phaser.Scene, state: CampaignState, settings: SettingsManager) {
@@ -168,10 +169,12 @@ export class CombatSystem {
       const hy = player.y + Math.sin(player.aimAngle) * 28;
       this.spawnSparks(hx, hy, 0x00f0ff, 6, 110);
 
+      const startGen = this.clearGen;
       for (const e of [...enemies]) {
         if (!e.alive) continue;
         if (Phaser.Math.Distance.Between(hx, hy, e.x, e.y) <= spec.range) {
           this.hitEnemy(e, spec.damage, player.aimAngle, spec.knockback, onEnemyKilled);
+          if (this.clearGen !== startGen) return true;
         }
       }
       if (turret && turret.alive && Phaser.Math.Distance.Between(hx, hy, turret.x, turret.y) <= spec.range + 8) {
@@ -254,32 +257,36 @@ export class CombatSystem {
   fireEnemyAttack(payload: EnemyAttackPayload): void {
     const { originX, originY, angle, spec, radialBurst } = payload;
 
-    if (spec.type === 'ens_psymage') {
-      eventBus.emit('audio:sfx', { name: 'psy_blast' });
-      this.shake(0.006, 120);
+    if (spec.type === 'ens_psymage' || spec.type === 'bituitus_boss') {
+      eventBus.emit('audio:sfx', {
+        name: spec.type === 'bituitus_boss' && !radialBurst ? 'rifle' : 'psy_blast',
+      });
+      this.shake(spec.type === 'bituitus_boss' ? 0.008 : 0.006, 130);
       if (radialBurst) {
-        // 8-bolt radial Shroud shockwave!
-        const ring = this.scene.add.circle(originX, originY, 14, 0xc84bff, 0.25).setDepth(35);
-        ring.setStrokeStyle(3, 0xc84bff, 0.9);
+        // Radial Shroud shockwave! (10-bolt overload for Bituitus, 8-bolt for Psy-Mage)
+        const boltCount = spec.type === 'bituitus_boss' ? 10 : 8;
+        const ringColor = spec.type === 'bituitus_boss' ? 0xfbbf24 : 0xc84bff;
+        const ring = this.scene.add.circle(originX, originY, 16, ringColor, 0.28).setDepth(35);
+        ring.setStrokeStyle(3, 0xc84bff, 0.95);
         this.scene.tweens.add({
           targets: ring,
-          scale: 5.5,
+          scale: 6.2,
           alpha: 0,
-          duration: 360,
+          duration: 380,
           onComplete: () => ring.destroy(),
         });
-        for (let i = 0; i < 8; i++) {
-          const a = angle + (i * Math.PI * 2) / 8;
+        for (let i = 0; i < boltCount; i++) {
+          const a = angle + (i * Math.PI * 2) / boltCount;
           this.spawnProjectile({
             x: originX,
             y: originY,
-            vx: Math.cos(a) * spec.projectileSpeed * 0.9,
-            vy: Math.sin(a) * spec.projectileSpeed * 0.9,
+            vx: Math.cos(a) * spec.projectileSpeed * 0.92,
+            vy: Math.sin(a) * spec.projectileSpeed * 0.92,
             radius: spec.projectileRadius,
             damage: spec.damage,
-            knockback: 110,
-            color: spec.projectileColor,
-            life: 1.5,
+            knockback: 120,
+            color: i % 2 === 0 ? 0xc84bff : spec.projectileColor,
+            life: 1.55,
             team: 'enemy',
           });
         }
@@ -287,7 +294,9 @@ export class CombatSystem {
       }
     } else if (spec.type === 'ens_breacher') {
       eventBus.emit('audio:sfx', { name: 'shotgun' });
-    } else if (spec.type === 'cyber_psycho') {
+    } else if (spec.type === 'pitt_supply_guard' || spec.type === 'bituitus_guard') {
+      eventBus.emit('audio:sfx', { name: 'rifle' });
+    } else if (spec.type === 'cyber_psycho' || spec.type === 'pitt_rave_enforcer') {
       eventBus.emit('audio:sfx', { name: 'smg' });
     } else {
       eventBus.emit('audio:sfx', { name: 'pistol' });
@@ -392,20 +401,27 @@ export class CombatSystem {
     onTurretDestroyed: () => void,
     onPickupCollected: (type: 'ens_shotgun' | 'stim') => void,
   ): void {
+    const startGen = this.clearGen;
+
     // Check world pickups
     for (let i = this.pickups.length - 1; i >= 0; i--) {
+      if (this.clearGen !== startGen) return;
       const pk = this.pickups[i];
+      if (!pk) continue;
       if (Phaser.Math.Distance.Between(player.x, player.y, pk.x, pk.y) <= 32) {
         pk.sprite.destroy();
         pk.label.destroy();
         this.pickups.splice(i, 1);
         onPickupCollected(pk.type);
+        if (this.clearGen !== startGen) return;
       }
     }
 
     // Update projectiles
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      if (this.clearGen !== startGen) return;
       const pr = this.projectiles[i];
+      if (!pr) continue;
       pr.x += pr.vx * dt;
       pr.y += pr.vy * dt;
       pr.life -= dt;
@@ -437,6 +453,7 @@ export class CombatSystem {
           if (Phaser.Math.Distance.Between(pr.x, pr.y, e.x, e.y) <= e.spec.radius + pr.radius) {
             const hitAngle = Math.atan2(pr.vy, pr.vx);
             this.hitEnemy(e, pr.damage, hitAngle, pr.knockback, onEnemyKilled);
+            if (this.clearGen !== startGen) return;
             remove = true;
             break;
           }
@@ -444,6 +461,7 @@ export class CombatSystem {
         if (!remove && pr.team === 'player' && turret && turret.alive) {
           if (Phaser.Math.Distance.Between(pr.x, pr.y, turret.x, turret.y) <= turret.radius + pr.radius) {
             this.hitTurret(turret, pr.damage, onTurretDestroyed);
+            if (this.clearGen !== startGen) return;
             remove = true;
           }
         }
@@ -454,6 +472,7 @@ export class CombatSystem {
             eventBus.emit('audio:sfx', { name: 'impact' });
             this.spawnSparks(player.x, player.y, 0xff2a4b, 10, 165);
             onPlayerDamaged();
+            if (this.clearGen !== startGen) return;
           }
           remove = true;
         }
@@ -467,6 +486,7 @@ export class CombatSystem {
   }
 
   clearTransient(): void {
+    this.clearGen++;
     for (const pr of this.projectiles) pr.gfx.destroy();
     this.projectiles = [];
     for (const pk of this.pickups) {

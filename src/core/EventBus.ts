@@ -23,7 +23,11 @@ export interface GameEvents {
   'app:boot-ready': void;
   'scene:launch-level': { levelId: LevelId; fromSave?: boolean; carryOver?: boolean };
   'scene:launch-cinematic': {
-    cinematicId: 'ch1_intro' | 'ep3_mitch_discovery' | 'ep4_state_of_emergency';
+    cinematicId:
+      | 'ch1_intro'
+      | 'ep3_mitch_discovery'
+      | 'ep4_state_of_emergency'
+      | 'ep5_riverbed_rayner';
     nextLevelId?: LevelId;
     preserveState?: boolean;
     victoryData?: VictorySummaryData;

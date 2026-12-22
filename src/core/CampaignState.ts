@@ -23,6 +23,7 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_suites_la_rosiere: 'floor1_street_lobby',
   act1_oxxo: 'oxxo_street_store',
   act1_combat_zone: 'combat_zone_streets',
+  act1_la_pitt: 'la_pitt_surface',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -38,7 +39,11 @@ export function createInitialSaveData(
 ): CampaignSaveData {
   const defaultLore = LORE_ENTRIES.filter((entry) => entry.unlockedByDefault).map((e) => e.id);
   const party = deepClone(DEFAULT_PARTY_STATES);
-  if (levelId === 'act1_oxxo' || levelId === 'act1_combat_zone') {
+  if (
+    levelId === 'act1_oxxo' ||
+    levelId === 'act1_combat_zone' ||
+    levelId === 'act1_la_pitt'
+  ) {
     party.kostika = {
       id: 'kostika',
       status: 'absent',
@@ -55,6 +60,7 @@ export function createInitialSaveData(
       'act1_suites_la_rosiere',
       'act1_oxxo',
       'act1_combat_zone',
+      'act1_la_pitt',
     ],
     completedLevels: [],
     flags: {},
@@ -69,10 +75,11 @@ export function createInitialSaveData(
         combat_knife: 0,
         ens_shotgun: 0,
         smg_tech_assault: 0,
+        rifle_fn_ral: 0,
       },
       unlockedWeapons: ['pistol_9mm', 'combat_knife'],
       stims: 2,
-      eurocredits: 250,
+      eurocredits: levelId === 'act1_la_pitt' ? 2250 : 250,
     },
     party,
     stats: {
@@ -97,11 +104,15 @@ export class CampaignState implements CampaignStateReader {
     if (this.data.player.ammo.smg_tech_assault === undefined) {
       this.data.player.ammo.smg_tech_assault = 0;
     }
+    if (this.data.player.ammo.rifle_fn_ral === undefined) {
+      this.data.player.ammo.rifle_fn_ral = 0;
+    }
     for (const id of [
       'act1_halo_grotto',
       'act1_suites_la_rosiere',
       'act1_oxxo',
       'act1_combat_zone',
+      'act1_la_pitt',
     ] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
@@ -147,12 +158,22 @@ export class CampaignState implements CampaignStateReader {
     ) {
       this.data.player.ammo.smg_tech_assault = 25;
     }
+    if (
+      this.data.player.unlockedWeapons.includes('rifle_fn_ral') &&
+      (this.data.player.ammo.rifle_fn_ral ?? 0) < 20
+    ) {
+      this.data.player.ammo.rifle_fn_ral = 20;
+    }
     for (const member of Object.values(this.data.party)) {
       if (member.status === 'ko' || member.status === 'injured') {
         member.status = 'active';
       }
     }
-    if (nextLevelId === 'act1_oxxo' || nextLevelId === 'act1_combat_zone') {
+    if (
+      nextLevelId === 'act1_oxxo' ||
+      nextLevelId === 'act1_combat_zone' ||
+      nextLevelId === 'act1_la_pitt'
+    ) {
       this.data.party.kostika = {
         id: 'kostika',
         status: 'absent',

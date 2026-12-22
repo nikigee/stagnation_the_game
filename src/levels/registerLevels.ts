@@ -7,6 +7,8 @@ import { OXXO_LEVEL_DEFINITION } from './oxxo/oxxoMapData';
 import { OxxoController } from './oxxo/OxxoController';
 import { COMBAT_ZONE_LEVEL_DEFINITION } from './combatZone/combatZoneMapData';
 import { CombatZoneController } from './combatZone/CombatZoneController';
+import { LA_PITT_LEVEL_DEFINITION } from './laPitt/laPittMapData';
+import { LaPittController } from './laPitt/LaPittController';
 
 let registered = false;
 
@@ -32,5 +34,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: COMBAT_ZONE_LEVEL_DEFINITION,
     createController: (host) => new CombatZoneController(host),
+  });
+
+  levelRegistry.register({
+    definition: LA_PITT_LEVEL_DEFINITION,
+    createController: (host) => new LaPittController(host),
   });
 }

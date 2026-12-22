@@ -489,16 +489,19 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     ].join('\n');
     expect(postRescuePreSquareText).not.toMatch(/hammerhead/i);
 
-    // Level Select hides coming_soon episodes
+    // Level Select hides coming_soon episodes (Ep. 1 - Ep. 5 playable; Ep. 6+ hidden)
     const playableAct1 = CAMPAIGN_CHAPTERS.filter((c) => c.act === 1 && c.status === 'playable');
     expect(playableAct1.map((c) => c.id)).toEqual([
       'act1_halo_grotto',
       'act1_suites_la_rosiere',
       'act1_oxxo',
       'act1_combat_zone',
+      'act1_la_pitt',
     ]);
     expect(getChapterMeta('act1_la_pitt')?.chapterNumber).toBe(5);
-    expect(getChapterMeta('act1_la_pitt')?.status).toBe('coming_soon');
+    expect(getChapterMeta('act1_la_pitt')?.status).toBe('playable');
+    expect(getChapterMeta('act1_eiffel_tower')?.chapterNumber).toBe(6);
+    expect(getChapterMeta('act1_eiffel_tower')?.status).toBe('coming_soon');
 
     // UI/data/level/scene strings use Episode/Ep. exclusively (never user-facing Chapter/Ch.)
     const rootDir = path.resolve(__dirname, '..');
@@ -523,7 +526,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     }
 
     const mainMenuSrc = fs.readFileSync(path.join(rootDir, 'src/ui/MainMenuUI.ts'), 'utf8');
-    expect(mainMenuSrc).toContain('EP. 1 – EP. 4 PLAYABLE');
+    expect(mainMenuSrc).toContain('EP. 1 – EP. 5 PLAYABLE');
     expect(mainMenuSrc).toContain("c.status === 'playable'");
   });
 

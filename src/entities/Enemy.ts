@@ -186,9 +186,11 @@ export class Enemy {
     this.fireCd -= dt;
     if (hasLOS && dist <= this.spec.visionRange && this.fireCd <= 0) {
       this.telegraphTimer = this.spec.telegraphSec;
+      const isBossPhase2 = this.spec.type === 'bituitus_boss' && this.hp <= this.maxHp * 0.5;
       this.telegraphRadial =
-        this.spec.type === 'ens_psymage' && this.attackCount > 0 && this.attackCount % 3 === 2;
-      if (this.spec.type === 'ens_psymage') {
+        (this.spec.type === 'ens_psymage' && this.attackCount > 0 && this.attackCount % 3 === 2) ||
+        (isBossPhase2 && this.attackCount > 0 && this.attackCount % 3 === 1);
+      if (this.spec.type === 'ens_psymage' || (this.spec.type === 'bituitus_boss' && this.telegraphRadial)) {
         eventBus.emit('audio:sfx', { name: 'psy_charge' });
       } else if (
         this.spec.type === 'cyber_psycho' &&
@@ -200,24 +202,25 @@ export class Enemy {
   }
 
   private drawTelegraph(angle: number, progress: number): void {
-    if (this.spec.type === 'ens_psymage') {
+    if (this.spec.type === 'ens_psymage' || this.spec.type === 'bituitus_boss') {
+      const col = this.spec.type === 'bituitus_boss' && !this.telegraphRadial ? 0xffb000 : 0xc84bff;
       if (this.telegraphRadial) {
         // Expanding Shroud shockwave ring warning
         this.telegraphGfx.lineStyle(2.5, 0xc84bff, 0.35 + progress * 0.6);
-        this.telegraphGfx.strokeCircle(this.x, this.y, 18 + progress * 68);
+        this.telegraphGfx.strokeCircle(this.x, this.y, 18 + progress * 76);
         this.telegraphGfx.fillStyle(0xc84bff, 0.1 + progress * 0.14);
-        this.telegraphGfx.fillCircle(this.x, this.y, 18 + progress * 48);
+        this.telegraphGfx.fillCircle(this.x, this.y, 18 + progress * 54);
       } else {
-        // 3-bolt Shroud fan preview
-        this.telegraphGfx.lineStyle(2, 0xc84bff, 0.3 + progress * 0.6);
+        // 3-bolt fan preview
+        this.telegraphGfx.lineStyle(2, col, 0.3 + progress * 0.6);
         for (let i = -1; i <= 1; i++) {
           const a = angle + i * this.spec.spreadRad;
           this.telegraphGfx.beginPath();
           this.telegraphGfx.moveTo(this.x, this.y);
-          this.telegraphGfx.lineTo(this.x + Math.cos(a) * 140, this.y + Math.sin(a) * 140);
+          this.telegraphGfx.lineTo(this.x + Math.cos(a) * 155, this.y + Math.sin(a) * 155);
           this.telegraphGfx.strokePath();
         }
-        this.telegraphGfx.fillStyle(0xc84bff, 0.25 + progress * 0.35);
+        this.telegraphGfx.fillStyle(col, 0.22 + progress * 0.32);
         this.telegraphGfx.fillCircle(this.x, this.y, 16 + progress * 6);
       }
     } else if (this.spec.type === 'cyber_psycho') {

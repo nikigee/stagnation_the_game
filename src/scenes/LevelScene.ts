@@ -329,6 +329,10 @@ export class LevelScene extends Phaser.Scene {
       const res = this.player.switchWeapon('smg_tech_assault');
       this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#33ff88' : '#ff2a4b');
       this.refreshHUD();
+    } else if (key === '5') {
+      const res = this.player.switchWeapon('rifle_fn_ral');
+      this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#38bdf8' : '#ff2a4b');
+      this.refreshHUD();
     }
   }
 
@@ -659,6 +663,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.cutscene.isActive()) {
       this.player.stop();
       this.cutscene.update(dt);
+      if (!this.cameras?.main || !this.scene?.isActive()) return;
       this.updateCamera(dt, this.player.x, this.player.y);
       return;
     }
@@ -680,6 +685,7 @@ export class LevelScene extends Phaser.Scene {
 
     // Controller per-frame hooks (triggers, etc.)
     this.controller.onUpdate(dt, this.currentZone.id);
+    if (!this.cameras?.main || !this.scene?.isActive()) return;
 
     // Turret AI
     if (this.turret && this.turret.alive) {
@@ -818,6 +824,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private updateCamera(dt: number, aimWorldX: number, aimWorldY: number): void {
+    if (!this.cameras?.main) return;
     const targetX = this.cameraOverride
       ? this.cameraOverride.x
       : this.player.x + Phaser.Math.Clamp((aimWorldX - this.player.x) * 0.14, -95, 95);
@@ -990,6 +997,7 @@ export class LevelScene extends Phaser.Scene {
       evidenceTotal: services.state.getTotalEvidenceForLevel(this.levelDef.id),
       objective: this.controller.getObjectiveText(),
       phase: this.phase,
+      bossBar: this.controller.getBossBarSnapshot?.() ?? null,
     };
     eventBus.emit('hud:update', snapshot);
   }

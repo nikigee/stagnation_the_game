@@ -95,7 +95,9 @@ export class DialogueSystem {
       return;
     }
 
-    if (this.current.mode === 'codec' || this.current.mode === 'alert') {
+    if (this.current.sfx) {
+      eventBus.emit('audio:sfx', { name: this.current.sfx });
+    } else if (this.current.mode === 'codec' || this.current.mode === 'alert') {
       eventBus.emit('audio:sfx', { name: 'codec' });
     }
     if (this.current.onEnter) {
