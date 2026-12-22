@@ -366,11 +366,24 @@ describe('Grizzly Grotto (Ch. 1) & Opening Cutscene Progression', () => {
       buildMitchDebriefDialogue(cb),
     ]
       .map(extractDialogueText)
-      .join('\n')
-      .toLowerCase();
-    expect(ep1MysteryCorpus).not.toContain('athena');
+      .join('\n');
+    expect(ep1MysteryCorpus.toLowerCase()).not.toContain('athena');
     expect(
       EVIDENCE_LIST.find((e) => e.id === 'grotto_damian_upload')?.loreUnlocks ?? [],
     ).not.toContain('project_athena');
+
+    // Verify canon beats from story/Grizzy Grotto.pdf are faithfully represented
+    const grottoAll = grottoDialoguesCorpus.join('\n');
+    expect(grottoAll).toMatch(/axel asselineau/i);
+    expect(grottoAll).toMatch(/\bjules\b/i);
+    expect(grottoAll).toContain('Laisse-moi en paix');
+    expect(grottoAll).toContain('Zetatech');
+    expect(grottoAll).toContain('TIRED OF YOUR MEAT?');
+    expect(grottoAll).toContain('Colt AMT Model 2000');
+    expect(grottoAll).toContain('Federated Arms X-9mm');
+    expect(grottoAll).toContain('Damian Johnson');
+    expect(grottoAll).toContain('Transferring data 51.3%');
+    expect(grottoAll).toContain('Eden Club');
+    expect(grottoAll).not.toContain('**');
   });
 });

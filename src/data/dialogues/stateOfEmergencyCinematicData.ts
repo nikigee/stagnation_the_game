@@ -55,7 +55,7 @@ export function buildStateOfEmergencyBeats(
       hud: {
         kicker: 'PARIS NET-FEED // 8:44 PM',
         title: 'BREAKING NEWS BARRAGE',
-        subtitle: 'EDEN CLUB ATTACK // CAROLINA HERRERA CASE // ENS LINK',
+        subtitle: 'EDEN CLUB ATTACK // JOY DE BOLLE CASE // ENS LINK',
         telemetry: 'ALERTS: 14 UNREAD // PARIS METRO GRID: EMERGENCY PUSH',
       },
       cue: 'media_barrage',
@@ -122,7 +122,7 @@ export function buildStateOfEmergencyBeats(
           portrait: 'news_anchor',
           mode: 'narration',
           freq: 'SOCIAL CLIP',
-          text: '“What this means for the case involving Carolina Herrera and her ties to the Eden Club attack is unknown at this time. What is clear is that this response is divisive. For some, confirmation that psychics pose a danger to our society — to others a conspiracy, a made-up enemy to boost public opinion and voter turnout ahead of elections and to a few; the end of the European Union as we know it.”',
+          text: '“What this means for the case involving Joy de Bolle and her ties to the Eden Club attack is unknown at this time. What is clear is that this response is divisive. For some, confirmation that psychics pose a danger to our society — to others a conspiracy, a made-up enemy to boost public opinion and voter turnout ahead of elections and to a few; the end of the European Union as we know it.”',
         },
       ],
     },

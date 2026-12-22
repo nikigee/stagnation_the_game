@@ -20,7 +20,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     knockback: 55,
     shake: 0.0035,
     sfx: 'pistol',
-    description: 'Pliskin’s suppressed 9mm sidearm. Accurate, fast reload, low acoustic profile.',
+    description:
+      'Federated Arms X-9mm with a custom suppressor barrel gifted by Mitch at The Grizzly Grotto. Accurate, fast reload, low acoustic profile.',
   },
   combat_knife: {
     id: 'combat_knife',

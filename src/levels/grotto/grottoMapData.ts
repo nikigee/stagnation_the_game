@@ -151,8 +151,8 @@ export const GROTTO_LEVEL_DEFINITION: LevelDefinition = {
         { x: 326, y: 672, textureKey: 'prop_roulette', depth: 20 },
         { x: 326, y: 719, textureKey: 'prop_roulette', depth: 20 },
         { x: 405, y: 742, textureKey: 'prop_kiosk', depth: 20 },
-        { x: 314, y: 575, textureKey: 'prop_kiosk', rotation: Math.PI / 2, depth: 20, label: 'AD BILLBOARD', labelColor: '#ff2a4b' },
-        { x: 448, y: 635, textureKey: 'prop_vending', depth: 20, label: 'VENDING', labelColor: '#38bdf8' },
+        { x: 314, y: 575, textureKey: 'prop_kiosk', rotation: Math.PI / 2, depth: 20, label: 'ZHENGIO AD', labelColor: '#ff2a4b' },
+        { x: 448, y: 635, textureKey: 'prop_vending', depth: 20, label: 'ZETATECH VENDING', labelColor: '#38bdf8' },
 
         // Unisex Bathroom: sinks, 2 toilets, hidden SMG in right stall cistern
         { x: 312, y: 175, textureKey: 'prop_sink', rotation: Math.PI / 2, depth: 20 },
@@ -235,7 +235,7 @@ export const GROTTO_LEVEL_DEFINITION: LevelDefinition = {
       signs: [
         { x: 258, y: 490, text: 'THE GRIZZLY\nGROTTO', color: '#ff2a4b', fontSize: 11, rotation: -Math.PI / 2 },
         { x: 235, y: 100, text: 'RIVERBANK STAIRS\n[CLOSED]', color: '#ff6b7a', fontSize: 9 },
-        { x: 350, y: 575, text: 'GRAFFITI PAINTS\n50% OFF!!', color: '#ff2a4b', fontSize: 9 },
+        { x: 350, y: 575, text: 'ZHENGIO AUGS\nTIRED OF YOUR MEAT?', color: '#ff2a4b', fontSize: 9 },
         { x: 700, y: 90, text: 'HOLO-STAGE // AMBIENT SET', color: '#c084fc', fontSize: 10 },
         { x: 386, y: 266, text: 'UNISEX WC', color: '#7dd3fc', fontSize: 9 },
         { x: 938, y: 158, text: 'STORAGE', color: '#94a3b8', fontSize: 9, rotation: -Math.PI / 2 },

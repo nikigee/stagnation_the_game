@@ -408,6 +408,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     const globalForbidden: Array<[string, RegExp]> = [
       ['hercules', /\bhercules\b/i],
       ['cindy parker', /\bcindy\s+parker\b/i],
+      ['carolina herrera', /\bcarolina\s+herrera\b/i],
       ['c-list', /\bc-list\b/i],
       ['bay state city', /\bbay\s+state\s+city\b/i],
       ['fake human', /\bfake\s+humans?\b/i],
@@ -593,7 +594,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     expect(loreText).toContain('Mayor Jean Delanoë');
     expect(loreText).toContain('10pm curfew');
     expect(loreText).toContain('National Security Hotline');
-    expect(loreText).toContain('Carolina Herrera');
+    expect(loreText).toContain('Joy de Bolle');
     expect(loreText).toContain('Eden Club');
     expect(loreText).toContain('ACT I // EPISODE 04');
     expect(loreText).toContain('STATE OF EMERGENCY');

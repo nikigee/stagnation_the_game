@@ -143,7 +143,7 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     shortTitle: 'State of Emergency — 10 PM Curfew & ENS Link',
     title: '1. State of Emergency — Mayor Delanoë’s 10 PM Curfew & ENS Link',
     detail:
-      'Emergency feeds linked the blue-haired psychic suspect in the Carolina Herrera / Eden Club attack directly to the ENS. Paris Mayor Jean Delanoë declared a Metropolitan State of Emergency, handed security control to the EU Military Garrison, enacted a strict 10:00 PM curfew, and opened the National Security Hotline.',
+      'Emergency feeds linked the blue-haired psychic suspect in the Joy de Bolle / Eden Club attack directly to the ENS. Paris Mayor Jean Delanoë declared a Metropolitan State of Emergency, handed security control to the EU Military Garrison, enacted a strict 10:00 PM curfew, and opened the National Security Hotline.',
     loreUnlocks: ['state_of_emergency_2083'],
   },
   {
@@ -345,7 +345,7 @@ export const LORE_ENTRIES: LoreEntry[] = [
     category: 'location',
     title: 'Paris State of Emergency & 10 PM Curfew',
     summary:
-      'Declared by Mayor Jean Delanoë after authorities tied the blue-haired Eden Club attacker (Carolina Herrera case) to the ENS. Places Paris under EU Military Garrison command from 10:00 PM onward and activates the National Security Hotline—polarizing citizens between fear of psychics and distrust of EU authoritarianism.',
+      'Declared by Mayor Jean Delanoë after authorities tied the blue-haired Eden Club attacker (Joy de Bolle case) to the ENS. Places Paris under EU Military Garrison command from 10:00 PM onward and activates the National Security Hotline—polarizing citizens between fear of psychics and distrust of EU authoritarianism.',
   },
   {
     id: 'outlands_nomads',

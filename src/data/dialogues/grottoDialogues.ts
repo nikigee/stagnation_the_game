@@ -21,14 +21,14 @@ export function buildGrottoArrivalDialogue(): DialogueNode[] {
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'SEINE BRIDGE',
-      text: 'Heavy rain needles the dark Seine behind you. Across the water, dizzying towers tower over nineteenth-century stone; beside the riverbank stairs, a menacing sign seals off the descent.',
+      text: 'Heavy rain needles the dark Seine behind you. Across the water, dizzying megatowers loom over nineteenth-century stone; beside the riverbank stairs, a rusted sign seals off the descent.',
     },
     {
       speaker: 'MITCH [CODEC]',
       portrait: 'mitch',
       mode: 'codec',
       freq: 'FREQ 140.85',
-      text: 'Glad you made the drop in one piece, Pliskin. Welcome to The Grizzly Grotto. Come inside when you’re ready—Marcus is by the vending machine, and I’m in the back corner booth with Kostika.',
+      text: 'Glad you made the drop in one piece, Pliskin. Welcome to The Grizzly Grotto. Come inside when you’re ready—Marcus is over by the vending machine, and I’m in the back corner booth with Kostika.',
     },
   ];
 }
@@ -37,7 +37,8 @@ export function buildContextualMitchCodec(
   state: CampaignStateReader,
   phase: LevelPhase,
 ): DialogueNode[] {
-  let text = 'Take a look around the bar if you want, then come grab a seat at our corner booth when you’re ready to talk business.';
+  let text =
+    'Take a look around the bar if you want, then come grab a seat at our corner booth when you’re ready to talk business.';
 
   if (phase === 'combat') {
     text =
@@ -47,15 +48,16 @@ export function buildContextualMitchCodec(
     const phoneDone = Boolean(state.getFlag('grotto.ensPhoneLooted'));
     if (!damianDone && !phoneDone) {
       text =
-        'Bar’s clear. Check Damian’s body up on the DJ stage to see what he dumped into Skye—and grab that ENS assassin’s burner phone off the lobby floor.';
+        'Bar’s clear. Check Damian’s body up on the DJ stage and examine Skye—and grab that ENS assassin’s burner phone off the lobby floor.';
     } else if (!damianDone) {
       text =
-        'Good pull on that burner phone. Now get up to the DJ stage and inspect Damian’s corpse—we need to know what hit Skye.';
+        'Good pull on that burner phone. Now get up to the DJ stage, check Damian’s corpse, and examine Skye—we need to know what hit them.';
     } else if (!phoneDone) {
       text =
         'Damian’s upload is lodged deep in Skye’s head... Grab the ENS assassin’s burner phone in the lobby so we know where these bastards are staging next.';
     } else {
-      text = 'We have everything we need. Come talk to me so we can move out to Suites La Rosière.';
+      text =
+        'We have everything we need. Come talk to me so we can ditch Damian’s body and move out to Suites La Rosière.';
     }
   } else if (!state.getFlag('grotto.briefingDone')) {
     text =
@@ -79,11 +81,11 @@ export function buildVendingGagDialogue(
 ): DialogueNode[] {
   return [
     {
-      speaker: 'GLITCHY VENDING MACHINE',
+      speaker: 'ZETATECH VENDING MACHINE',
       portrait: 'system',
       mode: 'npc',
       freq: 'LOBBY',
-      text: 'The bruised payment screen flickers violently under the blinding red graffiti-paint billboard ad.\n\n*BEEP-KRZZT!* "Have a very safe day, Iroquois!"',
+      text: 'A battered Zetatech vending unit stocked with cheap snacks, hot and cold drinks, phone chargers, and condoms. Its bruised payment screen glitches violently.\n\n*BEEP-KRZZT!* "Have a very safe day, Iroquois!"',
       choices: [
         {
           label: 'Insert €75 for a Stim-Injector (+1 Stim [Q])',
@@ -92,7 +94,7 @@ export function buildVendingGagDialogue(
           onSelect: () => cb.onBuyStim(),
           next: [
             {
-              speaker: 'GLITCHY VENDING MACHINE',
+              speaker: 'ZETATECH VENDING MACHINE',
               portrait: 'system',
               mode: 'npc',
               freq: 'LOBBY',
@@ -112,11 +114,11 @@ export function buildVendingGagDialogue(
 export function buildBillboardDialogue(): DialogueNode[] {
   return [
     {
-      speaker: 'LOBBY AD BILLBOARD',
+      speaker: 'ZHENGIO SMART SCREEN AD',
       portrait: 'system',
       mode: 'narration',
       freq: 'ADVERTISEMENT',
-      text: 'A poster-sized holo-billboard blasts blinding crimson light across the dim lobby as it reconfigures into a frantic ad for discounted neon graffiti paints. Every corner of the bar feels lit more by ads than actual lamps.',
+      text: 'Right beside the Zetatech vending machine, a blinding crimson smart screen blasts an unnerving commercial for ZhengIO’s latest body-augmentation line—a grinning model peeling off his own skin beneath flashing block letters: "TIRED OF YOUR MEAT?"',
     },
   ];
 }
@@ -143,7 +145,7 @@ export function buildBathroomSmgDialogue(
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'STALL 2',
-      text: 'A strange smell hangs in the tiled air—an unmistakable mix of urine, shit, and gunpowder. One toilet struggles to refill and makes a loud metallic *clatter* inside the cistern tank.',
+      text: 'A strange smell hangs in the tiled air—an unmistakable mix of urine, shit, and gunpowder. One toilet struggles to refill and makes a loud metallic clatter inside the cistern tank.',
       choices: [
         {
           label: 'Lift the porcelain cistern lid and reach inside.',
@@ -155,7 +157,7 @@ export function buildBathroomSmgDialogue(
               portrait: 'system',
               mode: 'narration',
               freq: 'LOOT',
-              text: 'Wrapped in an oiled rag beside two 6mm magazines floats a **Federated Arms Tech Assault II** Light Submachine Gun.\n\n*An updated version of the venerable Tech Assault I: larger clip, better auto fire, no melting. Honest.*',
+              text: 'Wrapped in an oiled rag beside two 6mm magazines floats a Federated Arms Tech Assault II Light Submachine Gun.\n\nAn updated version of the venerable Tech Assault I: larger clip, better auto fire, no melting. Honest.',
             },
           ],
         },
@@ -178,7 +180,7 @@ export function buildHouseLockDialogue(
       portrait: 'system',
       mode: 'npc',
       freq: 'LOW SECURITY KEYLOCK [DC 15]',
-      text: 'A heavy interior door seals off the bar owner’s private quarters. A cheap digital keypad blinks amber: **[LOW SECURITY KEYLOCK — DC 15]**.',
+      text: 'A heavy interior door seals off Axel’s private living quarters behind the bar. A cheap digital keypad blinks amber: [LOW SECURITY KEYLOCK — DC 15].',
       choices: [
         {
           label: hasScanner
@@ -192,7 +194,7 @@ export function buildHouseLockDialogue(
               portrait: 'pliskin',
               mode: 'narration',
               freq: 'ACCESS GRANTED',
-              text: '*Click-chirp!* Two pins bridged, zero alarm tripped. The door into the owner’s private living quarters slides open.',
+              text: 'Click-chirp! Two pins bridged, zero alarm tripped. The door into the owner’s private living quarters slides open.',
             },
           ],
         },
@@ -215,7 +217,7 @@ export function buildKibbleDialogue(
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'OWNER’S HOUSE',
-      text: 'Posters try desperately to make the cramped room feel homely. Inside the battered smart fridge sit three packs of **Kibble**, plus another single-meal pack resting beside the small TV.\n\n*Kibble: A mass-produced nutrient that satisfies most requirements for sustenance, but tends to look, smell and taste like the dry pet food it takes its name from.*',
+      text: 'Posters try desperately to make the cramped room feel homely. Inside the battered smart fridge sit three packs of Kibble, plus another single-meal pack resting beside the small TV.\n\nKibble: A mass-produced nutrient that satisfies most requirements for sustenance, but tends to look, smell and taste like the dry pet food it takes its name from.',
       choices: alreadyAte
         ? [{ label: 'One mouthful of Kibble per night is plenty.' }]
         : [
@@ -252,7 +254,7 @@ export function buildTechscannerDialogue(
         portrait: 'pliskin',
         mode: 'narration',
         freq: 'BEDROOM',
-        text: 'Cramped bed wedged between concrete nightstands. You’ve already pocketed the Techscanner off the desk.',
+        text: 'Cramped bed wedged between concrete nightstands. You’ve already pocketed the Techscanner tool kit off the desk.',
       },
     ];
   }
@@ -263,7 +265,7 @@ export function buildTechscannerDialogue(
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'BEDROOM',
-      text: 'Wedged between concrete nightstands and a cramped bed sits a cluttered desk. Among overdue receipts lies a **Techscanner**—a small handheld microcomp with various I/O connectors and probes for diagnosing malfunctioning electronics and displaying internal schematics.',
+      text: 'Wedged between concrete nightstands and a cramped bed sits a cluttered desk. Among overdue receipts lies a compact Tech Tool Kit & Techscanner—a handheld microcomp with I/O connectors and probes for diagnosing malfunctioning electronics and displaying internal schematics.',
       choices: [
         {
           label: 'Pocket the Techscanner (Logs Evidence & Aids Future Bypasses)',
@@ -298,7 +300,7 @@ export function buildCctvDialogue(
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'SURVEILLANCE',
-      text: 'Sticky notes and overdue bills plaster the wall beside a dual-monitor PC wired to the Grizzly Grotto’s exterior cameras. On the grainy bridge feed, two unmarked black vans idle in the rain while hooded figures scan the front entrance.',
+      text: 'Sticky notes and overdue bills plaster the wall beside a dual-monitor PC wired to the Grizzly Grotto’s exterior cameras. On the grainy bridge feed, unmarked black vans idle in the rain while hooded figures scan the front entrance.',
       onEnter: () => {
         if (!already) cb.onInspectCctv();
       },
@@ -314,33 +316,33 @@ export function buildWineCabinetDialogue(
   if (outcome === 'taken') {
     return [
       {
-        speaker: 'OFFICE STORAGE CABINET',
+        speaker: 'OFFICE SECURITY CABINET',
         portrait: 'pliskin',
         mode: 'narration',
         freq: 'CARDLOCK',
-        text: 'The cardlock cabinet sits empty save for the faded handwritten note: *"For when we can afford to drink this ourselves. – Dad"*',
+        text: 'The cardlock cabinet sits empty save for the faded handwritten note: "For when we can afford to drink this ourselves. – Dad"',
       },
     ];
   }
   if (outcome === 'left') {
     return [
       {
-        speaker: 'OFFICE STORAGE CABINET',
+        speaker: 'OFFICE SECURITY CABINET',
         portrait: 'pliskin',
         mode: 'narration',
         freq: 'CARDLOCK',
-        text: 'The **Château Montrose 2070** bottle rests undisturbed beside the old note: *"For when we can afford to drink this ourselves. – Dad"*',
+        text: 'The Château Montrose 2070 bottle rests undisturbed beside the old note: "For when we can afford to drink this ourselves. – Dad"',
       },
     ];
   }
 
   return [
     {
-      speaker: 'CARDLOCK CABINET [DC 15]',
+      speaker: 'CARDLOCK SECURITY CABINET [DC 15]',
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'OWNER’S OFFICE',
-      text: 'You crack the simple cardlock latch. Inside rests a dust-free vintage bottle of **Château Montrose 2070**—easily worth **€475 Credits** on the Paris black market.\n\nTucked beside the bottle is a worn, folded note: *"For when we can afford to drink this ourselves. – Dad"*',
+      text: 'You bypass the passcard latch—Axel keeps the card on his belt behind the bar. Inside rests a dust-free vintage bottle of Château Montrose 2070—easily worth €475 Credits on the Paris black market.\n\nTucked beside the bottle is a worn, folded note: "For when we can afford to drink this ourselves. – Dad"',
       choices: [
         {
           label: 'Take the Château Montrose 2070 (+€475 Eurocredits)',
@@ -386,7 +388,7 @@ export function buildGrottoNpcDialogue(
           speaker: 'MARCUS',
           portrait: 'marcus',
           mode: 'npc',
-          text: 'Jesus, that guy didn’t even hesitate—jammed a cable straight into the DJ’s head before those cultists lit him up. You alright, Pliskin?',
+          text: '“Jesus, that flashbang nearly blinded me—and then Damian slammed straight into the DJ before those psychos lit him up. You alright, Pliskin?”',
         },
       ];
     }
@@ -395,7 +397,7 @@ export function buildGrottoNpcDialogue(
         speaker: 'MARCUS',
         portrait: 'marcus',
         mode: 'npc',
-        text: 'Ugh, thank god someone else showed up. This stupid vending machine won’t take my credstick and it keeps calling me "Iroquois" whenever I hit confirm. Mitch is over in the corner booth.',
+        text: '“Ugh, thank god someone else showed up. This stupid Zetatech machine won’t take my credstick, the screen next to it won’t stop screaming about ripping your meat off, and the dispenser keeps calling me ‘Iroquois’. Mitch is in the corner booth.”',
       },
     ];
   }
@@ -404,19 +406,37 @@ export function buildGrottoNpcDialogue(
     if (phase === 'postcombat') {
       return [
         {
-          speaker: 'BARTENDER',
+          speaker: 'AXEL ASSELINEAU [BARTENDER]',
           portrait: 'bartender',
           mode: 'npc',
-          text: '*Peers cautiously over the scarred bar counter* "They shot up my floor... Tell me you guys are cleaning up the bodies before the Gendarmerie sweeps the bridge."',
+          text: 'Axel peers shakily over the scarred bar counter, clutching his passcard lanyard. “Mon dieu... they shot up my entire floor! Tell me you’re getting that dead kid out of here before the Gendarmerie locks down the bridge!”',
         },
       ];
     }
     return [
       {
-        speaker: 'BARTENDER',
+        speaker: 'AXEL ASSELINEAU [BARTENDER]',
         portrait: 'bartender',
         mode: 'npc',
-        text: '*Barely glances up from his phone* "Synth-beer, bad whiskey, or quiet. Take your pick, pal. Just don’t bleed on the bar."',
+        text: '“What can I get you? Don’t mind the bar, real empty tonight.”',
+        choices: [
+          {
+            label: '“What are the specials tonight?”',
+            badge: 'DRINKS',
+            next: [
+              {
+                speaker: 'AXEL ASSELINEAU [BARTENDER]',
+                portrait: 'bartender',
+                mode: 'npc',
+                text: '“Specials tonight? Beer, Rum, Vodka. Keep it simple, yeah? Your friend in the corner booth already opened a tab.”',
+              },
+            ],
+          },
+          {
+            label: '“Just looking around for now.”',
+            badge: 'PASS',
+          },
+        ],
       },
     ];
   }
@@ -424,11 +444,11 @@ export function buildGrottoNpcDialogue(
   if (npcId === 'patron') {
     return [
       {
-        speaker: 'QUIET PATRON',
+        speaker: 'JULES',
         portrait: 'system',
-        mode: 'narration',
+        mode: 'npc',
         freq: 'BAR STOOL',
-        text: 'A slumped regular nurses a warm glass of amber synth, staring straight through the sticky counter in silence.',
+        text: 'A ramshackle man in a cheap rumpled suit with a battered briefcase and heavy five o’clock shadow hunches over the bar, drinking his sorrows away.\n\n[in French] “Laisse-moi en paix... (Leave me in peace.)” *glug*',
       },
     ];
   }
@@ -440,7 +460,7 @@ export function buildGrottoNpcDialogue(
           speaker: 'SKYE',
           portrait: 'skye',
           mode: 'npc',
-          text: '*Pressing both palms against their temples* "...My optics are throwing memory errors. Whatever that dying kid jacked into my port, it’s burning hot inside my head..."',
+          text: 'Pressing both palms against their temples, Skye stares straight ahead. “...A progress bar hit 100% right across my HUD before he died. Whatever Damian just forced into my skull, it’s burning hot inside my memory...”',
         },
       ];
     }
@@ -449,7 +469,7 @@ export function buildGrottoNpcDialogue(
         speaker: 'SKYE',
         portrait: 'skye',
         mode: 'npc',
-        text: '*Nods softly over the turntables, keeping a calm ambient beat rolling beneath the neon rain* "Evening. Drinks are at the bar; Mitch’s table is in the far corner."',
+        text: 'DJ Skye nods calmly over the turntables, spinning an atmospheric set into the near-empty room. “Not every night can be a winner. Sometimes, a dead bar is the best you can get. Mitch’s table is over in the corner.”',
       },
     ];
   }
@@ -461,7 +481,7 @@ export function buildGrottoNpcDialogue(
           speaker: 'KOSTIKA',
           portrait: 'kostika',
           mode: 'npc',
-          text: '*Grinning wildly, knuckles white around a fresh SCON inhaler* "HAHA! Did you see that?! Four cultists walked into a bar and didn’t walk back out!"',
+          text: 'Grinning wildly with fresh syringes tucked into his coat, Kostika laughs over the smoke. “HAHA! Did you see that?! A flashbang, six cultists, and a corporate suit crashing the party—now THAT’S a night in Paris!”',
         },
       ];
     }
@@ -470,7 +490,7 @@ export function buildGrottoNpcDialogue(
         speaker: 'KOSTIKA',
         portrait: 'kostika',
         mode: 'npc',
-        text: '*Leaning way back in the booth* "Finally! Pliskin, right? Mitch says you used to drop out of planes for a living! Pull up a chair—this place is dead anyway!"',
+        text: 'Leaning way back in the booth, Kostika eyes you up. “Finally! Pliskin, right? Mitch says you used to drop out of planes for a living! Pull up a chair—he’s got my pay on him.”',
       },
     ];
   }
@@ -482,16 +502,16 @@ export function buildGrottoNpcDialogue(
         speaker: 'HOUSTON [VERGE]',
         portrait: 'houston',
         mode: 'npc',
-        text: '*Holsters his sidearm without a crease out of place* "ENS hit squads operating openly in central Paris, a dying courier, and a live neural payload. Verge will definitely want eyes on whatever comes next."',
+        text: 'Holstering his sidearm without a crease out of place, Houston scans the fallen shooters. “Equites Novi Saeculi—usually they stay buried in the Combat Zones where corporate eyes go blind. I’ve been following this cell since the Eden Club, and they just executed your only lead right in front of us.”',
       },
     ];
   }
   return [
     {
-      speaker: 'SHARP-SUITED STRANGER',
+      speaker: 'HOUSTON [VERGE]',
       portrait: 'houston',
       mode: 'npc',
-      text: '*A composed man in an immaculate dark coat watches the bar over an untouched glass* "Don’t mind me. Just enjoying the music and observing the evening’s... atmosphere."',
+      text: '“I’ve been following those ENS recruits closely since the Eden Club. Looks like our trails just collided.”',
     },
   ];
 }
@@ -503,21 +523,77 @@ export function buildMitchBriefingDialogue(cb: GrottoDialogueCallbacks): Dialogu
       portrait: 'mitch',
       mode: 'npc',
       freq: 'CORNER BOOTH',
-      text: 'Ten years, Pliskin. You haven’t lost that tired look in your eyes. Sit down—Marcus, pull up.',
+      text: '“Cosy place, huh? Trust me, this isn’t my preference in bar, either. I’ll explain in a second, lemme make sure everyone else is here. That’s right, Pliskin, two old guys aren’t gonna cut it this time around. We’re outside the law on this one so I needed the extra stopping power, so I got these two. Kostika and Marcus here are our squad buddies this time around—not exactly like old times, I know. Let’s get some drinks first, I don’t like dumping information with a dry mouth.”',
     },
     {
       speaker: 'MITCH',
       portrait: 'mitch',
       mode: 'npc',
       freq: 'CORNER BOOTH',
-      text: 'I didn’t call you, Marcus, and Kostika out here for nostalgia. I came to France off the books—NYPD won’t touch this. A hacker named **Damian** supposedly "died" back in the States, then popped right back up in Paris.',
+      text: 'Mitch slides a row of syringes across the table to Kostika. “As promised, the first of your pay.” Then he turns to you. “And to you, Pliskin—I figured you’d have trouble getting a gun into Europe, so I got you something.”',
     },
     {
       speaker: 'MITCH',
       portrait: 'mitch',
       mode: 'npc',
+      freq: 'SIDEARM HANDOFF',
+      text: 'With a heavy thud, Mitch sets a massive 12mm Colt AMT Model 2000 on the table—a brutal U.S. Army officer’s sidearm from the Central American wars. He blinks, chuckles, and pulls it back. “Oh whoops, looks like that’s my gun from back in the day. Here’s yours.” He replaces it with a much smaller, modest-looking Federated Arms X-9mm. “Wanna know something exciting? That barrel is custom. Fits a silencer.”',
+    },
+    {
+      speaker: 'CASE PHOTOS // DAMIAN JOHNSON',
+      portrait: 'damian',
+      mode: 'narration',
       freq: 'CORNER BOOTH',
-      text: 'Whatever he stumbled onto, a European psychic syndicate called **Equites Novi Saeculi**—ENS—has been sniffing around his trail in America too. I brought us to The Grizzly Grotto because I know Damian frequents this place—',
+      text: 'Mitch spreads a stack of photographs across the booth: a mid-twenties, nerdish, slightly chubby, genuinely happy-looking young guy—family dinners, house parties, smiling arm-in-arm with a girlfriend.',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'npc',
+      freq: 'BRIEFING',
+      text: '“Now here’s the thing. Two months ago, this hacker type—Damian Johnson—commits suicide in his New York flat with no history of mental illness or depression. According to his family, three months prior Damian boasts to everyone that he’s landed a job with a huge top-secret research project. Plot twist: no record of employment with any of the notable mega-corps that operate in New York, and an empty bank account.”',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'npc',
+      freq: 'BRIEFING',
+      text: '“Official story? He lied about landing such a lucrative job and only did so to not fall out of grace with his very strict parents. He finds no luck getting a real job in the meantime and soon the bills start coming. Soon he has to choose between moving back with his parents and admitting his lie, or moving to an early grave. He chooses the latter. Case closed.” Mitch slides a grainy CCTV still from last weekend across the table. “So let me ask—what’s a dead man doing in Paris?”',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'npc',
+      freq: 'BRIEFING',
+      text: '“I never liked the way this investigation took place—far too quick, no finer detail. I mean this guy had skill, perfectly fine education, and sure, automation is a problem in every industry, but I.T.? That’s probably the safest job there is. Yet I can’t seem to get anyone higher up than me to re-open the case—what’s one more dead person in New York? That’s why I’m taking this into my hands personally. I think this is some kind of cover-up. I mean, ‘Top Secret Research Project’? Come on.”',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'npc',
+      freq: 'BRIEFING',
+      text: '“Hence. This bar. Apparently, this guy’s a regular...” Mitch freezes, eyes snapping toward the front entrance. “Oh shit, look alive. Speak of the devil.”',
+    },
+    {
+      speaker: 'THE GRIZZLY GROTTO // ENTRANCE',
+      portrait: 'damian',
+      mode: 'narration',
+      freq: 'NEW ARRIVAL',
+      text: 'A man shuffles into the bar—bloodshot eyes, oily hair, utilitarian clothes hanging loosely off a frame that’s lost a concerning amount of weight since his apparent suicide. Clearly he hasn’t been taking care of himself.',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'alert',
+      freq: 'MAIN BAR',
+      text: '“Damian, right? We saved you a seat!”',
+    },
+    {
+      speaker: 'DAMIAN JOHNSON',
+      portrait: 'damian',
+      mode: 'alert',
+      freq: 'FLASHBANG',
+      text: 'Damian’s eyes widen in pure shock. Before Mitch can even clear the table, he turns into a muttering, spasming mess—fumbling inside his jacket to rip out an ad-hoc device cobbled from circuit boards and wires—BANG!! A blinding white flash detonates across the Grizzly Grotto!',
       onDone: () => cb.onStartAmbushCutscene(),
     },
   ];
@@ -526,18 +602,25 @@ export function buildMitchBriefingDialogue(cb: GrottoDialogueCallbacks): Dialogu
 export function buildPostSurgeAmbushDialogue(cb: GrottoDialogueCallbacks): DialogueNode[] {
   return [
     {
+      speaker: 'SKYE // NEURAL HUD OVERRIDE',
+      portrait: 'skye',
+      mode: 'alert',
+      freq: 'FORCED UPLOAD',
+      text: 'Damian slams full-weight into DJ Skye as gunfire erupts from the lobby, clamping both hands to the sides of their skull!\n\n[Request Accepted. Transferring data 51.3%=======------------->100%.]\n\nThe progress bar burns across Skye’s optics—then Damian collapses to the floor, rapidly bleeding out and dead within moments.',
+    },
+    {
       speaker: 'HOUSTON [VERGE]',
       portrait: 'houston',
       mode: 'alert',
-      freq: 'CORNER BOOTH',
-      text: '*Draws a sleek corporate sidearm with practiced calm* "Name’s Houston—Verge Corporate Investigations. Looks like my quiet evening just got noisy. Keep their psy-mage off my flank!"',
+      freq: 'WEST ENTRANCE FLANK',
+      text: 'A sharp-suited corporate operative steps through the smoke directly behind the ENS gunmen with a sleek sidearm raised! “Name’s Houston—Verge Corporate Investigations! I’ve been tailing this ENS cell since the Eden Club—keep their psy-mage off my flank!”',
     },
     {
       speaker: 'MITCH',
       portrait: 'mitch',
       mode: 'alert',
       freq: 'BARROOM AMBUSH',
-      text: 'Damian’s down! ENS hit squad coming through the lobby—weapons hot, Pliskin!!',
+      text: '“Damian’s down! ENS hit squad coming through the lobby—weapons hot, Pliskin!!”',
       onDone: () => cb.onBeginFirefight(),
     },
   ];
@@ -549,18 +632,32 @@ export function buildDamianBodyDialogue(
 ): DialogueNode[] {
   const nodes: DialogueNode[] = [
     {
-      speaker: 'DAMIAN’S CORPSE // DJ STAGE',
+      speaker: 'DAMIAN JOHNSON // DJ STAGE',
       portrait: 'damian',
       mode: 'narration',
       freq: 'EVIDENCE',
-      text: 'Damian lies slumped in a dark pool beside the stage speakers, neural interface cable still dangling from his wrist. A frantic status read flashes across the DJ console: **UNFINISHED BIO-TECH VIRUS // DESIGNATION: [REDACTED] // HOST: SKYE_NEURAL_PORT**.',
+      text: 'Damian Johnson lies motionless in a widening pool beside the stage speakers, ad-hoc flashbang shell charred at his belt and neural cable still dangling from his wrist. Across Skye’s DJ console flashes an unpurgeable trace: UNFINISHED BIO-TECH VIRUS // DESIGNATION: [REDACTED] // TRANSFER COMPLETE (100%).',
     },
     {
       speaker: 'SKYE',
       portrait: 'skye',
       mode: 'npc',
       freq: 'DJ STAGE',
-      text: '*Winces sharply* "He grabbed my collar, screamed \'don’t let them bury it\', and forced the upload before they opened fire. I can’t purge it—it’s eating through my local memory..."',
+      text: 'Skye clutches both temples, breathing ragged. “He slammed right into me when they started shooting, grabbed my head, and dumped something straight into my neural port. I can’t delete it—it’s eating through my local memory...”',
+    },
+    {
+      speaker: 'MITCH',
+      portrait: 'mitch',
+      mode: 'alert',
+      freq: 'DJ STAGE',
+      text: 'Mitch steps right into Skye’s space, jaw clenched and hand hovering near his holster. “Listen to me closely, DJ. Don’t even think about bolting out that door. Whatever Damian Johnson just buried inside your skull makes you those fanatics’ top priority—and the only lead left on my case. You’re coming with us whether you like it or not. Try running and we’re gonna have a real problem. Got it?”',
+    },
+    {
+      speaker: 'HOUSTON [VERGE]',
+      portrait: 'houston',
+      mode: 'npc',
+      freq: 'MAIN BAR',
+      text: '“Easy, detective. Those shooters were Equites Novi Saeculi—ENS. Radical European psychic syndicate; normally they stay deep inside Combat Zones where corporate eyes can’t follow. I’ve been tracking a group of their new recruits since the Eden Club attack, and they led me right through that front door.”',
     },
   ];
 
@@ -572,7 +669,7 @@ export function buildDamianBodyDialogue(
       portrait: 'mitch',
       mode: 'npc',
       freq: 'MAIN BAR',
-      text: 'Whatever Damian was building, he just shoved an unstable piece of it straight into Skye’s skull... Check the dead ENS assassins in the lobby—one of them dropped a burner phone. Let’s see where they came from.',
+      text: '“Check the dead ENS gunmen in the lobby—one of them dropped a burner phone. Let’s see where these bastards came from before we clean up this mess.”',
     });
   }
 
@@ -589,7 +686,7 @@ export function buildEnsPhoneDialogue(
       portrait: 'ens',
       mode: 'npc',
       freq: 'DECRYPTED SMS',
-      text: 'ENCRYPTED ORDER FROM [BITUITUS]:\n"Confirm target Damian eliminated at The Grizzly Grotto. Cleanup squad moves on his apartment hideout at **Suites La Rosière** (opposite Arasake Noodle Soup) at **19:30**."',
+      text: 'ENCRYPTED ORDER FROM [BITUITUS]:\n"Confirm target Damian eliminated at The Grizzly Grotto. Cleanup squad moves on his apartment hideout at Suites La Rosière (opposite Arasake Noodle Soup) at 19:30."',
     },
   ];
 
@@ -601,7 +698,7 @@ export function buildEnsPhoneDialogue(
       portrait: 'mitch',
       mode: 'npc',
       freq: 'LOBBY',
-      text: 'Suites La Rosière at 19:30—that’s less than an hour away! Before we roll out, get up to the DJ stage and check Damian’s body and Skye’s neural port.',
+      text: '“Suites La Rosière at 19:30—that’s less than an hour away! Get up to the DJ stage, inspect Damian’s corpse, and check what he forced into Skye’s head.”',
     });
   }
 
@@ -619,14 +716,14 @@ function buildMitchDebriefNodes(cb: GrottoDialogueCallbacks): DialogueNode[] {
       portrait: 'mitch',
       mode: 'npc',
       freq: 'DEBRIEF',
-      text: 'That settles it. Damian’s unfinished virus is riding inside Skye’s neuralware, and the ENS cleanup squad is heading to Damian’s hideout at **Suites La Rosière** at 19:30.',
+      text: '“That settles it. Damian’s unfinished virus is riding inside Skye’s neuralware, and the ENS cleanup squad is rolling onto Damian’s hideout at Suites La Rosière at 19:30.”',
     },
     {
       speaker: 'MITCH',
       portrait: 'mitch',
       mode: 'npc',
       freq: 'DEBRIEF',
-      text: 'I hired you, Marcus, and Kostika—not the DJ or that Verge suit—but like it or not, Skye’s carrying whatever Damian uploaded and Houston’s chasing the same ENS lead. You’re rolling together to **Suites La Rosière**. I’ll keep Codec 140.85 open and clean up here before the EU cops lock down the bridge. Move out!',
+      text: '“Marcus, Kostika—grab Damian’s body and get him out of sight behind the dumpster before Axel loses his nerve and dials the Gendarmerie. Skye’s coming with you, and like it or not, Verge suit Houston is chasing the same ENS lead. Pile into the car and hit Suites La Rosière before 19:30—I’ll stay on Codec 140.85!”',
       onDone: () => cb.onFinishChapter(),
     },
   ];

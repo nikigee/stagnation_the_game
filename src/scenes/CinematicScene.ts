@@ -368,7 +368,7 @@ export class CinematicScene extends Phaser.Scene {
 
     const ep4TickerSpecs = [
       { text: 'BREAKING // EDEN CLUB -> ENS', color: '#ff2a4b' },
-      { text: 'CAROLINA HERRERA CASE // TERROR PROBE', color: '#ffb000' },
+      { text: 'JOY DE BOLLE CASE // TERROR PROBE', color: '#ffb000' },
       { text: 'MAYOR DELANOË PRESS BRIEFING // 30M AGO', color: '#00f0ff' },
       { text: 'EU PRIORITY ALERT // SECURITY GRID ARMED', color: '#33ff88' },
     ];

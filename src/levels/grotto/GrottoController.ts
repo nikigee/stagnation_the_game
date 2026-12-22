@@ -110,13 +110,13 @@ export class GrottoController implements LevelController {
       return list;
     }
 
-    // Lobby glitchy vending machine
+    // Lobby Zetatech vending machine
     list.push({
       id: 'grotto_vending',
       x: 448,
       y: 635,
       radius: 58,
-      label: 'GLITCHY VENDING MACHINE',
+      label: 'ZETATECH VENDING MACHINE',
       badge: '€75 STIM',
       highlightColor: 0x38bdf8,
       action: () => {
@@ -124,13 +124,13 @@ export class GrottoController implements LevelController {
       },
     });
 
-    // Blinding red graffiti-paint ad billboard
+    // Blinding red ZhengIO smart screen ad ("TIRED OF YOUR MEAT?")
     list.push({
       id: 'grotto_billboard',
       x: 318,
       y: 575,
       radius: 56,
-      label: 'EXAMINE RED AD BILLBOARD',
+      label: 'EXAMINE ZHENGIO AD SCREEN',
       highlightColor: 0xff2a4b,
       action: () => {
         this.host.dialogue.enqueue(buildBillboardDialogue());
@@ -237,15 +237,13 @@ export class GrottoController implements LevelController {
       label: string;
     }> = [
       { id: 'marcus', label: 'TALK TO MARCUS' },
-      { id: 'bartender', label: 'TALK TO BARTENDER' },
-      { id: 'patron', label: 'CHECK ON QUIET PATRON' },
+      { id: 'bartender', label: 'TALK TO AXEL (BARTENDER)' },
+      { id: 'patron', label: 'TALK TO JULES' },
       { id: 'skye', label: 'TALK TO SKYE (DJ)' },
       { id: 'kostika', label: 'TALK TO KOSTIKA' },
       {
         id: 'houston',
-        label: phase === 'postcombat' || phase === 'victory'
-          ? 'TALK TO HOUSTON [VERGE]'
-          : 'TALK TO STRANGER IN BOOTH',
+        label: 'TALK TO HOUSTON [VERGE]',
       },
     ];
 
@@ -430,7 +428,7 @@ export class GrottoController implements LevelController {
     const { state } = this.host;
     const combatPositions = Boolean(state.getFlag('grotto.ambushStarted'));
 
-    this.host.syncPartyAllies([
+    const spawns = [
       {
         id: 'marcus',
         x: combatPositions ? 510 : 408,
@@ -448,12 +446,6 @@ export class GrottoController implements LevelController {
         x: 700,
         y: 112,
         angle: Math.PI / 2,
-      },
-      {
-        id: 'houston',
-        x: combatPositions ? 825 : 875,
-        y: combatPositions ? 345 : 290,
-        angle: combatPositions ? 2.8 : 2.35,
       },
       {
         id: 'mitch',
@@ -474,7 +466,7 @@ export class GrottoController implements LevelController {
         y: 682,
         angle: -Math.PI / 2,
         customProfile: {
-          name: 'Bartender',
+          name: 'Axel Asselineau',
           accentColor: '#94a3b8',
           accentHex: 0x94a3b8,
           textureKey: 'char_bartender',
@@ -487,14 +479,26 @@ export class GrottoController implements LevelController {
         y: 582,
         angle: Math.PI / 2,
         customProfile: {
-          name: 'Patron',
+          name: 'Jules',
           accentColor: '#64748b',
           accentHex: 0x64748b,
           textureKey: 'char_patron',
           combatCapable: false,
         },
       },
-    ]);
+    ];
+
+    // Houston arrives directly behind the ENS hit squad once the ambush erupts
+    if (combatPositions) {
+      spawns.push({
+        id: 'houston',
+        x: 312,
+        y: 488,
+        angle: 0,
+      });
+    }
+
+    this.host.syncPartyAllies(spawns);
   }
 
   private handleBuyStim(): void {
@@ -584,10 +588,10 @@ export class GrottoController implements LevelController {
 
     this.host.getPlayer().setPosition(780, 680);
 
-    // Temporary Damian sprite fleeing from west entrance onto the DJ stage
+    // Temporary Damian sprite stepping inside, then flashing & bolting before veering onto DJ stage
     this.damianSprite = scene.add
-      .sprite(300, 490, 'char_damian')
-      .setRotation(-0.3)
+      .sprite(385, 490, 'char_damian')
+      .setRotation(0.1)
       .setDepth(33);
 
     const cleanupCutsceneVfx = () => {
@@ -622,32 +626,53 @@ export class GrottoController implements LevelController {
       this.host.dialogue.enqueue(buildPostSurgeAmbushDialogue(this.dialogueCallbacks));
     };
 
-    this.host.setCameraOverride(520, 340);
+    this.host.setCameraOverride(520, 420);
 
     cutscene.start(
       [
+        // Beat 1: Ad-hoc circuit-board flashbang blinds the bar as Damian darts back toward entrance
         {
-          durationSec: 1.15,
+          durationSec: 0.75,
           onStart: () => {
-            combat.spawnFloatingText(320, 455, 'DAMIAN: "DON’T LET THEM BURY IT!"', '#33ff88');
-            eventBus.emit('audio:sfx', { name: 'door' });
+            scene.cameras?.main?.flash?.(480, 255, 255, 255);
+            combat.shake(0.012, 320);
+            eventBus.emit('audio:sfx', { name: 'psy_blast' });
+            combat.spawnFloatingText(385, 455, '*BANG!!* BLINDING WHITE FLASH!', '#ffffff');
           },
           onUpdate: (_dt, _el, progress) => {
             if (this.damianSprite) {
-              const nx = Phaser.Math.Linear(300, 675, progress);
+              const nx = Phaser.Math.Linear(385, 315, progress);
+              this.damianSprite.setPosition(nx, 490);
+              this.damianSprite.setRotation(Math.PI);
+              this.host.setCameraOverride(nx + 40, 470);
+            }
+          },
+        },
+        // Beat 2: ENS hit squad blocks the entrance ("That's the one, light him up!") -> Damian veers onto DJ stage!
+        {
+          durationSec: 1.1,
+          onStart: () => {
+            combat.spawnFloatingText(325, 445, 'ENS: “THAT’S THE ONE, LIGHT HIM UP!”', '#ff2a4b');
+            eventBus.emit('audio:sfx', { name: 'door' });
+            eventBus.emit('audio:sfx', { name: 'pistol' });
+          },
+          onUpdate: (_dt, _el, progress) => {
+            if (this.damianSprite) {
+              const nx = Phaser.Math.Linear(315, 675, progress);
               const ny = Phaser.Math.Linear(490, 175, progress);
               this.damianSprite.setPosition(nx, ny);
-              this.damianSprite.setRotation(Math.atan2(175 - 490, 675 - 300));
+              this.damianSprite.setRotation(Math.atan2(175 - 490, 675 - 315));
               this.host.setCameraOverride(nx, ny);
             }
           },
         },
+        // Beat 3: Slams full weight into Skye -> [Request Accepted. Transferring data 51.3%=====>100%.]
         {
-          durationSec: 0.95,
+          durationSec: 1.0,
           onStart: () => {
             eventBus.emit('audio:sfx', { name: 'virus_surge' });
             combat.shake(0.014, 280);
-            combat.spawnFloatingText(690, 130, 'FORCED NEURAL UPLOAD!!', '#c084fc');
+            combat.spawnFloatingText(690, 130, 'TRANSFERRING DATA 51.3% -> 100%', '#c084fc');
             this.host.setCameraOverride(685, 155);
             this.surgeRing = scene.add.circle(688, 145, 14, 0x00f0ff, 0.28).setDepth(45);
             this.surgeRing.setStrokeStyle(4, 0xc084fc, 0.95);
@@ -659,6 +684,7 @@ export class GrottoController implements LevelController {
             }
           },
         },
+        // Beat 4: Gunfire cuts Damian down on the stage as Houston flanks in behind the ENS squad
         {
           durationSec: 0.85,
           onStart: () => {
@@ -673,7 +699,7 @@ export class GrottoController implements LevelController {
             }
             state.setFlag('grotto.damianDead', true);
             this.host.rebuildZoneWallsAndProps();
-            combat.spawnFloatingText(675, 165, 'DAMIAN GUNNED DOWN!', '#ff2a4b');
+            combat.spawnFloatingText(675, 165, 'DAMIAN JOHNSON DOWN!', '#ff2a4b');
           },
         },
       ],
