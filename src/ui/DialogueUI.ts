@@ -28,7 +28,7 @@ export class DialogueUI {
     this.box.innerHTML = `
       <div class="dlg-inner">
         <div class="dlg-portrait-col">
-          <canvas id="dlg-portrait-canvas" width="96" height="96"></canvas>
+          <canvas id="dlg-portrait-canvas" width="256" height="256"></canvas>
           <div class="dlg-freq" id="dlg-freq">FREQ 140.85</div>
         </div>
         <div class="dlg-content">
@@ -66,10 +66,10 @@ export class DialogueUI {
     }
 
     const colorMap: Record<DialogueNode['mode'], string> = {
-      codec: '#33ff88',
-      npc: '#00f0ff',
-      alert: '#ff2a4b',
-      narration: '#ffb000',
+      codec: '#34d399',
+      npc: '#38bdf8',
+      alert: '#ff3366',
+      narration: '#c084fc',
     };
 
     this.speakerEl.textContent = node.speaker;

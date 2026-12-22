@@ -48,6 +48,8 @@ function bootstrap(): void {
   const uiRoot = document.getElementById('ui-root');
   if (!uiRoot) throw new Error('Missing #ui-root mount container.');
   const ui = new UIManager(uiRoot, services);
+  // Attempt immediate menu theme playback (silently defers to first gesture if autoplay is blocked)
+  sound.init();
 
   // Boot Phaser 3 Game
   const game = new Phaser.Game({

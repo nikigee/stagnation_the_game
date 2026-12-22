@@ -97,18 +97,18 @@ export class MainMenuUI {
           </div>
 
           <div class="brief-card">
-            <h3>ACT I (2083) — EP. 1 – EP. 3 PLAYABLE</h3>
+            <h3>PARIS, 2083</h3>
             <p>
-              Twenty years after The Incursion, technological progress has flatlined beneath neon rain and megacorp stagnation. You are <b>Iroquois Pliskin</b>—dropping 20,000ft into restricted <b>Paris 2083</b> airspace to meet war buddy Detective Mitch.
+              Twenty years after The Incursion, technological progress has flatlined beneath neon rain, rising seas, and rival superpowers locked in a cold stalemate.
             </p>
             <p>
-              <b>Three interconnected episodes:</b> Meet Mitch off the books at <b>The Grizzly Grotto</b> where an <b>ENS</b> hit leaves hacker Damian dead and Skye tagged with an unknown virus, follow the trail to <b>Suites La Rosière</b> to uncover what he was trying to stop, then crack <b>OXXO Convenience Store</b> &amp; hear <b>Mitch’s Discovery</b>.
+              You are <b>Iroquois Pliskin</b>—a retired soldier pulled back into the dark by an unexpected phone call from your old war buddy, Detective Mitch. One quiet drop into restricted Paris airspace is all it takes to wake up the ghosts you left behind.
             </p>
             <div class="tag-row">
               <span class="tag-pill playable">EP. 1 – EP. 3 PLAYABLE</span>
-              <span class="tag-pill">HALO INTRO CUTSCENE</span>
-              <span class="tag-pill">MGS CODEC 140.85</span>
-              <span class="tag-pill">GEAR CARRYOVER</span>
+              <span class="tag-pill">NOIR THRILLER</span>
+              <span class="tag-pill">TACTICAL ACTION</span>
+              <span class="tag-pill">INVESTIGATION</span>
             </div>
           </div>
         </div>
@@ -200,13 +200,24 @@ export class MainMenuUI {
         });
       });
     } else if (this.activeTab === 'briefing') {
+      const spoilerFreeBios: Record<string, { role: string; bio: string }> = {
+        skye: {
+          role: 'Ambient DJ',
+          bio: 'Quiet, unflappable club DJ spinning calm ambient sets at a dim riverside dive in Paris.',
+        },
+        houston: {
+          role: 'Unknown',
+          bio: 'A sharp-suited stranger who keeps his own counsel and watches the room a little too closely.',
+        },
+      };
       const crewCards = PARTY_ORDER.map((id) => {
         const p = PARTY_PROFILES[id];
+        const safe = spoilerFreeBios[id];
         return `
           <div class="ev-card found" style="border-color: ${p.accentColor};">
             <h4 style="color:${p.accentColor};">${p.name} [${p.callsign}]</h4>
-            <div style="font-size:10px; color:#8ea4bc; margin-bottom:6px;">${p.role} // ${p.faction}</div>
-            <p>${p.bio}</p>
+            <div style="font-size:10px; color:#8ea4bc; margin-bottom:6px;">${safe?.role ?? p.role} // ${safe ? 'CLASSIFIED' : p.faction}</div>
+            <p>${safe?.bio ?? p.bio}</p>
           </div>
         `;
       }).join('');

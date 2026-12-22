@@ -92,7 +92,7 @@ export class DossierUI {
         return `
           <div class="ev-card ${unlocked ? 'found' : ''}">
             <h4>${unlocked ? entry.title : '[CLASSIFIED ENTRY]'}</h4>
-            <div style="font-size:10px; color:#00f0ff; text-transform:uppercase; margin-bottom:6px;">${entry.category}</div>
+            <div style="font-size:10px; color:#38bdf8; text-transform:uppercase; margin-bottom:6px;">${entry.category}</div>
             <p>${unlocked ? entry.summary : 'Discover related evidence or intel in the field to decrypt this codex entry.'}</p>
           </div>
         `;
@@ -105,7 +105,7 @@ export class DossierUI {
           <h2 class="modal-title">CASE DOSSIER // ${chapterTitle}</h2>
           <button type="button" class="secondary-btn" id="btn-dossier-close">CLOSE [TAB]</button>
         </div>
-        <div style="font-size:12px; color:#ffb000; margin-bottom:12px;">
+        <div style="font-size:12px; color:#38bdf8; margin-bottom:12px;">
           CURRENT OBJECTIVE: ${this.objectiveText || 'INVESTIGATE THE SCENE'}
         </div>
         <div class="dossier-tabs">

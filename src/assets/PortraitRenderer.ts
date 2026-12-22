@@ -1,5 +1,34 @@
 import type { PortraitId } from '@/core/Types';
 
+// Automatically bundle any custom portrait PNG/WebP placed in src/assets/portraits/
+const CUSTOM_PORTRAIT_MODULES = import.meta.glob<string>('./portraits/*.{png,webp}', {
+  eager: true,
+  import: 'default',
+});
+
+const CUSTOM_PORTRAIT_URLS: Record<string, string> = {};
+for (const [path, url] of Object.entries(CUSTOM_PORTRAIT_MODULES)) {
+  const match = path.match(/\/([^/]+)\.(png|webp)$/i);
+  if (match) {
+    CUSTOM_PORTRAIT_URLS[match[1].toLowerCase()] = url;
+  }
+}
+
+const CUSTOM_PORTRAIT_CACHE = new Map<string, HTMLImageElement>();
+
+function getCustomPortraitImage(who: PortraitId): HTMLImageElement | null {
+  const url = CUSTOM_PORTRAIT_URLS[who];
+  if (!url || typeof Image === 'undefined') return null;
+
+  let img = CUSTOM_PORTRAIT_CACHE.get(who);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    CUSTOM_PORTRAIT_CACHE.set(who, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
 interface PortraitPalette {
   bg: string;
   grid: string;
@@ -151,20 +180,87 @@ export function drawCodecPortrait(
   const w = canvas.width;
   const h = canvas.height;
   const pal = PALETTES[who] ?? PALETTES.mitch;
+  const customImg = getCustomPortraitImage(who);
 
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Horizontal Codec scanlines
+  // Subtle radial ambient glow behind transparent custom portraits
+  const bgGlow = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.08, w * 0.5, h * 0.5, w * 0.7);
+  bgGlow.addColorStop(0, pal.accent);
+  bgGlow.addColorStop(1, 'rgba(5, 5, 17, 0)');
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = bgGlow;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  // Base scanline grid (behind portrait)
+  const scanStep = Math.max(4, Math.round(h / 24));
   ctx.strokeStyle = pal.grid;
-  ctx.lineWidth = 1;
-  for (let y = 0; y < h; y += 5) {
+  ctx.lineWidth = Math.max(1, Math.round(h / 96));
+  for (let y = 0; y < h; y += scanStep) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
     ctx.stroke();
   }
+
+  if (customImg) {
+    // Draw high-resolution custom portrait cleanly fitted with subtle headroom
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const scale = Math.min(w / customImg.naturalWidth, h / customImg.naturalHeight);
+    const dw = customImg.naturalWidth * scale;
+    const dh = customImg.naturalHeight * scale;
+    const dx = (w - dw) * 0.5;
+    const dy = h - dh;
+    ctx.drawImage(customImg, dx, dy, dw, dh);
+    ctx.restore();
+
+    // Very light translucent Codec scanlines over the custom art
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = '#050511';
+    ctx.lineWidth = Math.max(1, Math.round(h / 128));
+    for (let y = 0; y < h; y += Math.max(4, Math.round(h / 32))) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle dark gradient along the bottom so the equalizer bars remain crisp
+    const footGrad = ctx.createLinearGradient(0, h * 0.78, 0, h);
+    footGrad.addColorStop(0, 'rgba(5, 5, 17, 0)');
+    footGrad.addColorStop(1, 'rgba(5, 5, 17, 0.78)');
+    ctx.fillStyle = footGrad;
+    ctx.fillRect(0, h * 0.78, w, h * 0.22);
+
+    // Animated Codec audio signal bar scaled to canvas dimensions
+    const barCount = 12;
+    const padX = w * 0.1;
+    const totalW = w - padX * 2;
+    const gap = w * 0.015;
+    const barW = (totalW - gap * (barCount - 1)) / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const amp = speaking
+        ? h * (0.03 + Math.abs(Math.sin(phase * 9 + i * 0.85)) * 0.095)
+        : h * (0.018 + Math.abs(Math.sin(phase * 2 + i * 0.5)) * 0.022);
+      ctx.fillStyle = pal.accent;
+      ctx.globalAlpha = speaking ? 0.9 : 0.45;
+      ctx.fillRect(padX + i * (barW + gap), h - h * 0.035 - amp, barW, amp);
+    }
+    ctx.globalAlpha = 1;
+    return;
+  }
+
+  // Fallback: scale existing 96x96 procedural portraits cleanly to any canvas size
+  ctx.save();
+  ctx.scale(w / 96, h / 96);
 
   if (who === 'system') {
     // Stylized terminal / radar reticle icon
@@ -382,7 +478,7 @@ export function drawCodecPortrait(
     }
   }
 
-  // Animated Codec audio signal bar at bottom
+  // Animated Codec audio signal bar at bottom (96x96 procedural coordinate space)
   const barCount = 12;
   const barW = 5;
   const startX = 12;
@@ -392,7 +488,8 @@ export function drawCodecPortrait(
       : 2 + Math.abs(Math.sin(phase * 2 + i * 0.5)) * 2.5;
     ctx.fillStyle = pal.accent;
     ctx.globalAlpha = speaking ? 0.85 : 0.4;
-    ctx.fillRect(startX + i * (barW + 1), h - 4 - amp, barW, amp);
+    ctx.fillRect(startX + i * (barW + 1), 96 - 4 - amp, barW, amp);
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
 }

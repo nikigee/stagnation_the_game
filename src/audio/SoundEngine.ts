@@ -1,4 +1,5 @@
 import type { MusicMode, SfxName, UserSettings } from '@/core/Types';
+import menuThemeUrl from '@/assets/soundtrack/menu_theme.mp3';
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -6,6 +7,10 @@ export class SoundEngine {
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private rainGain: GainNode | null = null;
+
+  private menuAudio: HTMLAudioElement | null = null;
+  private menuFadeTimer: number | null = null;
+  private menuFadeLevel = 0;
 
   private mode: MusicMode = 'menu';
   private rainLevel = 0.06;
@@ -23,10 +28,15 @@ export class SoundEngine {
     this.sfxVol = settings.sfxVolume;
     this.muted = settings.muted;
     this.syncGains();
+    this.syncMenuAudioVolume();
   }
 
   init(): void {
     try {
+      this.ensureMenuAudio();
+      if (this.mode === 'menu') {
+        this.startMenuTheme();
+      }
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
           void this.ctx.resume().catch(() => {});
@@ -55,6 +65,89 @@ export class SoundEngine {
     }
   }
 
+  private ensureMenuAudio(): void {
+    if (this.menuAudio || typeof Audio === 'undefined') return;
+    try {
+      const audio = new Audio(menuThemeUrl);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0;
+      this.menuAudio = audio;
+    } catch {
+      // Ignore audio creation errors in non-browser environments
+    }
+  }
+
+  private getMenuTargetVolume(): number {
+    if (this.muted) return 0;
+    return Math.max(0, Math.min(1, this.masterVol * this.musicVol * 0.85));
+  }
+
+  private syncMenuAudioVolume(): void {
+    if (!this.menuAudio) return;
+    this.menuAudio.muted = this.muted;
+    this.menuAudio.volume = Math.max(0, Math.min(1, this.getMenuTargetVolume() * this.menuFadeLevel));
+  }
+
+  private fadeMenuAudio(targetLevel: number, durationMs: number, pauseOnZero = false): void {
+    if (this.menuFadeTimer !== null) {
+      window.clearInterval(this.menuFadeTimer);
+      this.menuFadeTimer = null;
+    }
+    if (!this.menuAudio) return;
+
+    const startLevel = this.menuFadeLevel;
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    let currentStep = 0;
+
+    this.menuFadeTimer = window.setInterval(() => {
+      currentStep++;
+      const t = Math.min(1, currentStep / steps);
+      this.menuFadeLevel = startLevel + (targetLevel - startLevel) * t;
+      this.syncMenuAudioVolume();
+
+      if (t >= 1) {
+        if (this.menuFadeTimer !== null) {
+          window.clearInterval(this.menuFadeTimer);
+          this.menuFadeTimer = null;
+        }
+        if (pauseOnZero && targetLevel === 0 && this.menuAudio) {
+          this.menuAudio.pause();
+        }
+      }
+    }, 40);
+  }
+
+  private startMenuTheme(): void {
+    this.ensureMenuAudio();
+    if (!this.menuAudio) return;
+    try {
+      if (this.menuAudio.paused) {
+        const playPromise = this.menuAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise
+            .then(() => {
+              if (this.mode === 'menu') {
+                this.fadeMenuAudio(1, 650);
+              }
+            })
+            .catch(() => {
+              // Autoplay blocked until first user interaction; init() will retry
+            });
+          return;
+        }
+      }
+      this.fadeMenuAudio(1, 500);
+    } catch {
+      // Ignore playback errors
+    }
+  }
+
+  private stopMenuTheme(): void {
+    if (!this.menuAudio) return;
+    this.fadeMenuAudio(0, 450, true);
+  }
+
   private syncGains(): void {
     if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
@@ -68,6 +161,11 @@ export class SoundEngine {
     if (this.mode !== nextMode) {
       this.mode = nextMode;
       this.step = 0;
+      if (nextMode === 'menu') {
+        this.startMenuTheme();
+      } else {
+        this.stopMenuTheme();
+      }
     }
   }
 
@@ -119,15 +217,18 @@ export class SoundEngine {
         const now = this.ctx.currentTime;
 
         if (this.mode === 'menu') {
-          if (this.step % 16 === 0) {
-            const roots = [55, 49, 65.41, 61.74];
-            const f = roots[Math.floor(this.step / 16) % roots.length];
-            this.tone(f, 'sawtooth', 2.2, 0.045, 260, 'music');
-            this.tone(f * 2, 'triangle', 1.9, 0.025, 520, 'music');
-          }
-          if (this.step % 8 === 4) {
-            const shimmer = [220, 261.63, 329.63, 293.66];
-            this.tone(shimmer[Math.floor(this.step / 8) % shimmer.length], 'sine', 0.45, 0.02, 1100, 'music');
+          // Menu music uses the dedicated menu_theme.mp3 track; keep procedural synth muted
+          if (!this.menuAudio) {
+            if (this.step % 16 === 0) {
+              const roots = [55, 49, 65.41, 61.74];
+              const f = roots[Math.floor(this.step / 16) % roots.length];
+              this.tone(f, 'sawtooth', 2.2, 0.045, 260, 'music');
+              this.tone(f * 2, 'triangle', 1.9, 0.025, 520, 'music');
+            }
+            if (this.step % 8 === 4) {
+              const shimmer = [220, 261.63, 329.63, 293.66];
+              this.tone(shimmer[Math.floor(this.step / 8) % shimmer.length], 'sine', 0.45, 0.02, 1100, 'music');
+            }
           }
         } else if (this.mode === 'cinematic') {
           if (this.step % 16 === 0) {

@@ -31,22 +31,23 @@ export class MenuBackdropScene extends Phaser.Scene {
 
   create(): void {
     const zone = SUITES_LEVEL_DEFINITION.zones.floor1_street_lobby;
-    this.cameras.main.setBackgroundColor('#05060a');
+    this.cameras.main.setBackgroundColor('#040511');
 
-    // Render Floor 1 street & building ambience
+    // Render Floor 1 street & building ambience tinted cool midnight blue
     for (const fl of zone.floors) {
       const ts = this.add
         .tileSprite(fl.x + fl.w / 2, fl.y + fl.h / 2, fl.w, fl.h, fl.textureKey)
-        .setDepth(5);
-      if (fl.tint !== undefined) ts.setTint(fl.tint);
+        .setDepth(5)
+        .setTint(fl.tint ?? 0x8ea2e8);
+      if (fl.alpha !== undefined) ts.setAlpha(fl.alpha);
     }
 
     const wallGfx = this.add.graphics().setDepth(14);
     for (const w of zone.walls) {
       const isGlass = w.kind === 'glass' || w.kind === 'door';
-      wallGfx.fillStyle(isGlass ? 0x00c8ff : 0x222938, isGlass ? 0.28 : 0.96);
+      wallGfx.fillStyle(isGlass ? 0xa855f7 : 0x161730, isGlass ? 0.28 : 0.96);
       wallGfx.fillRect(w.x, w.y, w.w, w.h);
-      wallGfx.lineStyle(1.5, isGlass ? 0x00f0ff : 0x3b4863, 0.9);
+      wallGfx.lineStyle(1.5, isGlass ? 0xc084fc : 0x3b4880, 0.9);
       wallGfx.strokeRect(w.x, w.y, w.w, w.h);
     }
 
@@ -69,10 +70,12 @@ export class MenuBackdropScene extends Phaser.Scene {
 
     this.glows = [];
     for (const l of zone.lights) {
+      // Shift backdrop neon pools to poster3.png electric purple/magenta + cool blue
+      const posterColor = l.color === 0xff2a4b ? 0xd946ef : l.color === 0xffb000 ? 0x38bdf8 : 0x8b5cf6;
       const img = this.add
         .image(l.x, l.y, 'fx_glow')
         .setDisplaySize(l.radius * 2, l.radius * 2)
-        .setTint(l.color)
+        .setTint(posterColor)
         .setAlpha(l.alpha)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(45);

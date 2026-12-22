@@ -154,7 +154,7 @@ export class ModalsUI {
       <div class="modal-panel" style="max-width:660px;">
         <div class="modal-header">
           <div>
-            <div style="font-size:10px; color:#33ff88; letter-spacing:2px;">EPISODE COMPLETE</div>
+            <div style="font-size:10px; color:#38bdf8; letter-spacing:2px;">EPISODE COMPLETE</div>
             <h2 class="modal-title">${data.nextLeadTitle}</h2>
           </div>
         </div>
