@@ -49,12 +49,14 @@ export interface LevelHostContext {
   refreshHUD(): void;
   setCameraOverride(x: number, y: number): void;
   clearCameraOverride(): void;
+  setRainOverride?(intensity: number | null): void;
 }
 
 export interface LevelController {
   onLevelStart(fromSave: boolean): void;
   onZoneEntered(zoneId: string): void;
   onUpdate(dt: number, zoneId: string): void;
+  onPlayerFire?(zoneId: string): boolean;
   getInteractables(zoneId: string): InteractableRuntime[];
   getObjectiveText(): string;
   onCallCodec(): void;

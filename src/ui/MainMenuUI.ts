@@ -105,7 +105,7 @@ export class MainMenuUI {
               You are <b>Iroquois Pliskin</b>—a retired soldier pulled back into the dark by an unexpected phone call from your old war buddy, Detective Mitch. One quiet drop into restricted Paris airspace is all it takes to wake up the ghosts you left behind.
             </p>
             <div class="tag-row">
-              <span class="tag-pill playable">EP. 1 – EP. 3 PLAYABLE</span>
+              <span class="tag-pill playable">EP. 1 – EP. 4 PLAYABLE</span>
               <span class="tag-pill">NOIR THRILLER</span>
               <span class="tag-pill">TACTICAL ACTION</span>
               <span class="tag-pill">INVESTIGATION</span>
@@ -169,7 +169,12 @@ export class MainMenuUI {
                              <button type="button" class="primary-btn" style="padding:7px 12px; font-size:11px;" data-launch-cinematic="${ch.id}">LAUNCH (INTRO)</button>
                              <button type="button" class="secondary-btn" style="padding:7px 10px; font-size:11px;" data-launch-level="${ch.id}">SKIP TO BAR</button>
                            </div>`
-                        : `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch-level="${ch.id}">LAUNCH</button>`
+                        : ch.id === 'act1_combat_zone'
+                          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+                               <button type="button" class="primary-btn" style="padding:7px 12px; font-size:11px;" data-launch-cinematic="${ch.id}">LAUNCH (INTRO)</button>
+                               <button type="button" class="secondary-btn" style="padding:7px 10px; font-size:11px;" data-launch-level="${ch.id}">SKIP TO ZONE</button>
+                             </div>`
+                          : `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch-level="${ch.id}">LAUNCH</button>`
                     }
                   </div>
                 </div>
@@ -183,9 +188,12 @@ export class MainMenuUI {
       body.querySelectorAll<HTMLButtonElement>('[data-launch-cinematic]').forEach((btn) => {
         btn.addEventListener('click', () => {
           eventBus.emit('audio:sfx', { name: 'ui_click' });
+          const levelId = btn.dataset.launchCinematic as LevelId;
+          const cinematicId =
+            levelId === 'act1_combat_zone' ? 'ep4_state_of_emergency' : 'ch1_intro';
           eventBus.emit('scene:launch-cinematic', {
-            cinematicId: 'ch1_intro',
-            nextLevelId: btn.dataset.launchCinematic as LevelId,
+            cinematicId,
+            nextLevelId: levelId,
           });
         });
       });

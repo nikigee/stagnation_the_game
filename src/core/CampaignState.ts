@@ -22,6 +22,7 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_halo_grotto: 'grotto_bar',
   act1_suites_la_rosiere: 'floor1_street_lobby',
   act1_oxxo: 'oxxo_street_store',
+  act1_combat_zone: 'combat_zone_streets',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -37,7 +38,7 @@ export function createInitialSaveData(
 ): CampaignSaveData {
   const defaultLore = LORE_ENTRIES.filter((entry) => entry.unlockedByDefault).map((e) => e.id);
   const party = deepClone(DEFAULT_PARTY_STATES);
-  if (levelId === 'act1_oxxo') {
+  if (levelId === 'act1_oxxo' || levelId === 'act1_combat_zone') {
     party.kostika = {
       id: 'kostika',
       status: 'absent',
@@ -49,7 +50,12 @@ export function createInitialSaveData(
     savedAt: new Date().toISOString(),
     currentLevelId: levelId,
     currentZoneId: zoneId || resolveDefaultZoneId(levelId),
-    unlockedLevels: ['act1_halo_grotto', 'act1_suites_la_rosiere', 'act1_oxxo'],
+    unlockedLevels: [
+      'act1_halo_grotto',
+      'act1_suites_la_rosiere',
+      'act1_oxxo',
+      'act1_combat_zone',
+    ],
     completedLevels: [],
     flags: {},
     evidence: [],
@@ -91,7 +97,12 @@ export class CampaignState implements CampaignStateReader {
     if (this.data.player.ammo.smg_tech_assault === undefined) {
       this.data.player.ammo.smg_tech_assault = 0;
     }
-    for (const id of ['act1_halo_grotto', 'act1_suites_la_rosiere', 'act1_oxxo'] as LevelId[]) {
+    for (const id of [
+      'act1_halo_grotto',
+      'act1_suites_la_rosiere',
+      'act1_oxxo',
+      'act1_combat_zone',
+    ] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
       }
@@ -141,7 +152,7 @@ export class CampaignState implements CampaignStateReader {
         member.status = 'active';
       }
     }
-    if (nextLevelId === 'act1_oxxo') {
+    if (nextLevelId === 'act1_oxxo' || nextLevelId === 'act1_combat_zone') {
       this.data.party.kostika = {
         id: 'kostika',
         status: 'absent',

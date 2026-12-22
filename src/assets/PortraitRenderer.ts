@@ -167,6 +167,70 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#1e293b',
     accent: '#00f0ff',
   },
+  mayor_delanoe: {
+    bg: '#081224',
+    grid: 'rgba(56,189,248,0.18)',
+    skin: '#d9b296',
+    hair: '#94a3b8',
+    coat: '#1e3a8a',
+    accent: '#38bdf8',
+  },
+  news_anchor: {
+    bg: '#1c0814',
+    grid: 'rgba(255,42,75,0.18)',
+    skin: '#dcb39a',
+    hair: '#3f2e21',
+    coat: '#7f1d1d',
+    accent: '#ff2a4b',
+  },
+  nomad_guard: {
+    bg: '#1b1109',
+    grid: 'rgba(255,42,75,0.2)',
+    skin: '#b88b6d',
+    hair: '#27272a',
+    coat: '#44403c',
+    accent: '#ff2a4b',
+  },
+  jade_parker: {
+    bg: '#1d0a1e',
+    grid: 'rgba(244,114,182,0.2)',
+    skin: '#ecd0c2',
+    hair: '#f472b6',
+    coat: '#be185d',
+    accent: '#f9a8d4',
+  },
+  trauma_team: {
+    bg: '#071a1c',
+    grid: 'rgba(45,212,191,0.18)',
+    skin: '#1e293b',
+    hair: '#0f172a',
+    coat: '#e2e8f0',
+    accent: '#2dd4bf',
+  },
+  android_clerk: {
+    bg: '#0d141c',
+    grid: 'rgba(148,163,184,0.18)',
+    skin: '#e2e8f0',
+    hair: '#334155',
+    coat: '#1e293b',
+    accent: '#94a3b8',
+  },
+  hammerhead: {
+    bg: '#041824',
+    grid: 'rgba(0,240,255,0.22)',
+    skin: '#7dd3fc',
+    hair: '#082f49',
+    coat: '#0369a1',
+    accent: '#00f0ff',
+  },
+  c208_poncho: {
+    bg: '#0a071a',
+    grid: 'rgba(0,240,255,0.18)',
+    skin: '#94a3b8',
+    hair: '#1e1b4b',
+    coat: '#334155',
+    accent: '#00f0ff',
+  },
 };
 
 export function drawCodecPortrait(
@@ -332,21 +396,46 @@ export function drawCodecPortrait(
       ctx.fillStyle = '#18181b';
       ctx.fillRect(31, 31, 4, 10);
       ctx.fillRect(61, 31, 4, 10);
-    } else if (who === 'eu_soldier') {
-      // Dark tactical EU helmet dome + side armor plates
-      ctx.fillStyle = '#1e293b';
+    } else if (who === 'eu_soldier' || who === 'trauma_team') {
+      // Tactical helmet dome + side armor plates
+      ctx.fillStyle = who === 'trauma_team' ? '#cbd5e1' : '#1e293b';
       ctx.beginPath();
       ctx.arc(48, 37, 20, Math.PI * 0.95, Math.PI * 0.05);
       ctx.fill();
       ctx.fillRect(28, 34, 6, 18);
       ctx.fillRect(62, 34, 6, 18);
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = who === 'trauma_team' ? '#0f172a' : '#0f172a';
       ctx.fillRect(34, 48, 28, 14);
-      ctx.strokeStyle = '#00f0ff';
+      ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(48, 37, 19, Math.PI * 1.08, -Math.PI * 0.08);
       ctx.stroke();
+      if (who === 'trauma_team') {
+        // Red medical cross emblem on forehead plate
+        ctx.fillStyle = '#ff2a4b';
+        ctx.fillRect(46, 22, 4, 10);
+        ctx.fillRect(43, 25, 10, 4);
+      }
+    } else if (who === 'c208_poncho') {
+      // Deep hooded grey rain poncho obscuring upper face
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(48, 38, 23, Math.PI * 0.85, Math.PI * 0.15);
+      ctx.lineTo(72, 86);
+      ctx.lineTo(24, 86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(48, 38, 22, Math.PI * 0.95, Math.PI * 0.05);
+      ctx.stroke();
+      // Deep hood shadow
+      ctx.fillStyle = '#090914';
+      ctx.beginPath();
+      ctx.ellipse(48, 42, 14, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillStyle = pal.hair;
       ctx.beginPath();
@@ -354,8 +443,9 @@ export function drawCodecPortrait(
       ctx.fill();
     }
 
-    if (who === 'elise' || who === 'skye') {
+    if (who === 'elise' || who === 'skye' || who === 'jade_parker') {
       // Side hair framing
+      ctx.fillStyle = pal.hair;
       ctx.fillRect(30, 34, 5, 22);
       ctx.fillRect(61, 34, 5, 22);
     }
@@ -435,12 +525,117 @@ export function drawCodecPortrait(
       ctx.stroke();
       ctx.fillStyle = '#64748b';
       ctx.fillRect(43, 53, 10, 4);
+    } else if (who === 'mayor_delanoe') {
+      // Crisp tie & gold EU lapel badge
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(44, 66, 8, 18);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(46, 68, 4, 16);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(36, 74, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (who === 'news_anchor') {
+      // Broadcast headset mic + crimson collar badge
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(64, 42);
+      ctx.lineTo(54, 52);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(43, 66, 10, 12);
+    } else if (who === 'nomad_guard') {
+      // Mismatched scrap jaw plate + protruding red NVG cyberoptics
+      ctx.fillStyle = '#78716c';
+      ctx.fillRect(34, 48, 14, 11);
+      ctx.strokeStyle = '#a8a29e';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(34, 48, 14, 11);
+    } else if (who === 'jade_parker') {
+      // Luxury nano-collar shimmer & popstar earring
+      ctx.strokeStyle = '#f9a8d4';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(41, 61);
+      ctx.lineTo(55, 61);
+      ctx.stroke();
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(29, 46, 3, 5);
+      ctx.fillRect(64, 46, 3, 5);
+    } else if (who === 'android_clerk') {
+      // Uncanny synth seam lines + tidy service collar
+      ctx.strokeStyle = 'rgba(100,116,139,0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(35, 44);
+      ctx.lineTo(41, 56);
+      ctx.moveTo(61, 44);
+      ctx.lineTo(55, 56);
+      ctx.stroke();
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(44, 67, 8, 3);
+    } else if (who === 'hammerhead') {
+      // Slicked black hair & crisp cyan holo trench-coat collar
+      ctx.fillStyle = '#082f49';
+      ctx.beginPath();
+      ctx.arc(48, 34, 18, Math.PI * 1.02, -0.02);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(28, 64);
+      ctx.lineTo(38, 82);
+      ctx.moveTo(68, 64);
+      ctx.lineTo(58, 82);
+      ctx.stroke();
     }
 
     // Eyes / Cyber-visor
     ctx.fillStyle = pal.accent;
     if (who === 'sav' || who === 'ens') {
       ctx.fillRect(34, 38, 28, 5);
+    } else if (who === 'nomad_guard') {
+      // Twin protruding crimson night-vision cyberoptic lenses
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(33, 35, 13, 9);
+      ctx.fillRect(50, 35, 13, 9);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.beginPath();
+      ctx.arc(39.5, 39.5, 4, 0, Math.PI * 2);
+      ctx.arc(56.5, 39.5, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fecdd3';
+      ctx.fillRect(38, 38, 2, 2);
+      ctx.fillRect(55, 38, 2, 2);
+    } else if (who === 'trauma_team') {
+      // Teal-cyan medical tactical visor
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillRect(33, 37, 30, 6);
+      ctx.fillStyle = '#ccfbf1';
+      ctx.fillRect(36, 39, 24, 2);
+    } else if (who === 'hammerhead') {
+      // Piercing holographic tracking eyes + scanline sheen
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(38, 38, 7, 3);
+      ctx.fillRect(51, 38, 7, 3);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+      for (let sy = 20; sy < 86; sy += 6) {
+        ctx.fillRect(16, sy, 64, 1.5);
+      }
+    } else if (who === 'android_clerk') {
+      // Slightly too-wide uncanny synth eyes
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(36, 37, 9, 5);
+      ctx.fillRect(51, 37, 9, 5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(39, 38, 4, 3);
+      ctx.fillRect(53, 38, 4, 3);
+    } else if (who === 'c208_poncho') {
+      // Subtle cyan-magenta rim glint under hood; face obscured
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.5)';
+      ctx.fillRect(39, 40, 5, 2);
+      ctx.fillRect(52, 40, 5, 2);
     } else if (who === 'eu_soldier') {
       // Glowing cyan tactical visor
       ctx.fillStyle = '#00f0ff';

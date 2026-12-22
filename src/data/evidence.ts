@@ -134,6 +134,48 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'Using the "No-week Special" / "Caesar" passphrase broke shopkeeper Zhan Ping’s cover. He revealed ENS casts the EU as modern Rome and France as Gaul, relies on Shroud psychics, worships Gallic Old Gods Toutatis and Dis Pater, and funnels recruits through Bituitus at La Pitt.',
     loreUnlocks: ['vercingetorix_gallic', 'old_gods_shroud', 'la_pitt_combat_zone'],
   },
+
+  // ================= EP. 4 — STATE OF EMERGENCY & EASTERN COMBAT ZONE =================
+  {
+    id: 'ep4_state_of_emergency',
+    levelId: 'act1_combat_zone',
+    order: 1,
+    shortTitle: 'State of Emergency — 10 PM Curfew & ENS Link',
+    title: '1. State of Emergency — Mayor Delanoë’s 10 PM Curfew & ENS Link',
+    detail:
+      'Emergency feeds linked the blue-haired psychic suspect in the Carolina Herrera / Eden Club attack directly to the ENS. Paris Mayor Jean Delanoë declared a Metropolitan State of Emergency, handed security control to the EU Military Garrison, enacted a strict 10:00 PM curfew, and opened the National Security Hotline.',
+    loreUnlocks: ['state_of_emergency_2083'],
+  },
+  {
+    id: 'ep4_nomad_visas',
+    levelId: 'act1_combat_zone',
+    order: 2,
+    shortTitle: 'Shelter Paris East — Fake VISAs & ENS Displacement',
+    title: '2. Shelter Paris East — Fake VISAs, Passports & ENS Refugee Logs',
+    detail:
+      'Forged EU VISAs, counterfeit passports, and encrypted instant messages recovered inside Shelter Paris East reveal the Nomads were driven out of their outlands home by Vercingetorix’s ENS into a losing war—desperate for quick cash from luxury nano-augs to buy passage out of France.',
+    loreUnlocks: ['outlands_nomads'],
+  },
+  {
+    id: 'ep4_jade_vip_card',
+    levelId: 'act1_combat_zone',
+    order: 3,
+    shortTitle: 'Jade Parker — Platinum Extraction & VIP Contact',
+    title: '3. Jade Parker — Trauma Team Platinum Extraction & Backstage VIP Card',
+    detail:
+      'Stripping the neck signal blocker from A-list popstar Jade Parker (daughter of Petrochem CEO Trenton Parker) triggered an immediate Trauma Team Platinum breach. Before their medics secured the perimeter, Jade slipped Pliskin a backstage VIP contact card and a hint toward the alley gates past Hammerhead Square.',
+    loreUnlocks: ['jade_parker', 'trauma_team_2083'],
+  },
+  {
+    id: 'ep4_c208_coordinates',
+    levelId: 'act1_combat_zone',
+    order: 4,
+    shortTitle: 'Hammerhead Square — Grey-Poncho Disarm & La Pitt Coords',
+    title: '4. Hammerhead Square — Silent Grey-Poncho Figure & La Pitt Coordinates',
+    detail:
+      'Beneath Mr. Duncan Hammerhead’s towering 3–4 story hologram, an unidentified figure in a grey rain poncho disarmed Pliskin in a blur of silent CQC, beamed La Pitt’s exact alleyway coordinates directly into his optics, kicked his pistol back, and vanished into the rain without speaking a word.',
+    loreUnlocks: ['duncan_hammerhead', 'poncho_assassin_mystery'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -297,6 +339,48 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Maria (Mitch’s Late Wife)',
     summary:
       'Detective Mitch’s late wife Maria died alongside their unborn son in an alleged subway train suicide while working a secretive AI research contract tied to PROJECT: Athena. Mitch never believed the official ruling—and suspects ENS’s mysterious protector is connected.',
+  },
+  {
+    id: 'state_of_emergency_2083',
+    category: 'location',
+    title: 'Paris State of Emergency & 10 PM Curfew',
+    summary:
+      'Declared by Mayor Jean Delanoë after authorities tied the blue-haired Eden Club attacker (Carolina Herrera case) to the ENS. Places Paris under EU Military Garrison command from 10:00 PM onward and activates the National Security Hotline—polarizing citizens between fear of psychics and distrust of EU authoritarianism.',
+  },
+  {
+    id: 'outlands_nomads',
+    category: 'faction',
+    title: 'Outlands Nomads (Displaced Tribes)',
+    summary:
+      'Augmentation-obsessed scavengers pushed out of the neighboring outlands by Vercingetorix’s ENS expansion. Sporting mismatched cyberware, they barter forged VISAs and passports or harvest black-market nano-augs inside abandoned Combat Zone hotels just to afford escape.',
+  },
+  {
+    id: 'jade_parker',
+    category: 'person',
+    title: 'Jade Parker (A-List Popstar)',
+    summary:
+      'Chart-topping A-list popstar and daughter of Petrochem CEO Trenton Parker. Kidnapped by Outlands Nomads at Shelter Paris East for her luxury nano-augmentations until Pliskin’s crew purged the neck signal blocker restricting her Trauma Team Platinum link.',
+  },
+  {
+    id: 'trauma_team_2083',
+    category: 'faction',
+    title: 'Trauma Team International (Platinum Coverage)',
+    summary:
+      'Elite corporate armed medical extraction service. When a Platinum client’s flatline or biosig blocker clears, heavily armed Trauma Team medics breach the perimeter by AV within seconds—neutralizing hostiles and treating everyone else inside the zone as a threat.',
+  },
+  {
+    id: 'duncan_hammerhead',
+    category: 'person',
+    title: 'Mr. Duncan Hammerhead (NanoDigital CEO)',
+    summary:
+      'Slicked-back, blue-trench-coated CEO of NanoDigital and grandson of the megacorp’s founder. His 3–4 story interactive hologram dominates Hammerhead Square in the Eastern Combat Zone, tracking passersby as it preaches technological solutionism over ecological collapse.',
+  },
+  {
+    id: 'poncho_assassin_mystery',
+    category: 'person',
+    title: 'Silent Figure in the Grey Rain Poncho',
+    summary:
+      'A mysterious individual encountered beneath Mr. Hammerhead’s hologram. Obscured beneath a full-body grey rain poncho, she disarmed Pliskin without firing a shot, pushed La Pitt’s exact coordinates straight into his optics, and disappeared into the downpour without a single spoken word.',
   },
 ];
 

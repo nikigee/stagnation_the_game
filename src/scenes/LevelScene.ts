@@ -81,6 +81,7 @@ export class LevelScene extends Phaser.Scene {
 
   // Screen-space overlays
   private rainDrops: RainDrop[] = [];
+  private rainOverride: number | null = null;
   private rainGfx!: Phaser.GameObjects.Graphics;
   private reticleGfx!: Phaser.GameObjects.Graphics;
   private minimapGfx!: Phaser.GameObjects.Graphics;
@@ -113,6 +114,7 @@ export class LevelScene extends Phaser.Scene {
     this.modalOpen = false;
     this.transitioning = false;
     this.cameraOverride = null;
+    this.rainOverride = null;
   }
 
   create(): void {
@@ -164,6 +166,9 @@ export class LevelScene extends Phaser.Scene {
       },
       clearCameraOverride: () => {
         this.cameraOverride = null;
+      },
+      setRainOverride: (intensity) => {
+        this.rainOverride = intensity;
       },
     };
 
@@ -345,6 +350,10 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private tryPlayerFire(): void {
+    if (this.controller.onPlayerFire?.(this.currentZone.id)) {
+      this.pointerDown = false;
+      return;
+    }
     const fired = this.combat.tryPlayerAttack(
       this.player,
       this.enemies,
@@ -401,6 +410,7 @@ export class LevelScene extends Phaser.Scene {
     this.combat.clearAll();
 
     this.currentZone = zone;
+    this.rainOverride = null;
     this.physics.world.setBounds(0, 0, zone.width, zone.height);
 
     // Render floor regions
@@ -635,6 +645,10 @@ export class LevelScene extends Phaser.Scene {
     this.updateReticle();
     this.drawMinimap(services.settingsManager.get().showMinimap);
 
+    if (services.dialogue.isOpen() || this.cutscene.isActive()) {
+      this.pointerDown = false;
+    }
+
     if (this.transitioning || this.modalOpen || services.dialogue.isOpen() || this.phase === 'dead') {
       this.player.stop();
       return;
@@ -740,10 +754,14 @@ export class LevelScene extends Phaser.Scene {
 
     // Interactables prompt
     const interactables = this.controller.getInteractables(this.currentZone.id);
+    const activeInteractables =
+      this.phase === 'combat'
+        ? interactables.filter((item) => Boolean(item.allowInCombat))
+        : interactables;
     this.interactions.update(
       this.player.x,
       this.player.y,
-      interactables,
+      activeInteractables,
       (x1, y1, x2, y2, throughGlass) =>
         hasClearLine(
           x1,
@@ -752,7 +770,7 @@ export class LevelScene extends Phaser.Scene {
           y2,
           throughGlass ? this.interactThroughGlassBlockRects : this.interactBlockRects,
         ),
-      this.phase !== 'combat',
+      this.phase !== 'cutscene',
       this.timeSec,
     );
 
@@ -817,7 +835,7 @@ export class LevelScene extends Phaser.Scene {
     const w = this.scale.width;
     const h = this.scale.height;
     this.rainDrops = [];
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 220; i++) {
       this.rainDrops.push({
         x: Math.random() * (w + 140),
         y: Math.random() * h,
@@ -840,12 +858,12 @@ export class LevelScene extends Phaser.Scene {
     }
 
     this.rainGfx.clear();
-    const intensity = this.currentZone?.rainIntensity ?? 0;
+    const intensity = this.rainOverride ?? (this.currentZone?.rainIntensity ?? 0);
     if (intensity <= 0) return;
 
     const w = this.scale.width;
     const h = this.scale.height;
-    const count = Math.floor(this.rainDrops.length * intensity);
+    const count = Math.min(this.rainDrops.length, Math.floor(110 * Math.max(0, intensity)));
     this.rainGfx.lineStyle(1, 0xa8d8ff, intensity >= 1 ? 0.22 : 0.13);
 
     for (let i = 0; i < count; i++) {

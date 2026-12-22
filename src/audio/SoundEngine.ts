@@ -1,5 +1,6 @@
 import type { MusicMode, SfxName, UserSettings } from '@/core/Types';
 import menuThemeUrl from '@/assets/soundtrack/menu_theme.mp3';
+import riteOfPassageUrl from '@/assets/soundtrack/Rite Of Passage.mp3';
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -11,6 +12,10 @@ export class SoundEngine {
   private menuAudio: HTMLAudioElement | null = null;
   private menuFadeTimer: number | null = null;
   private menuFadeLevel = 0;
+
+  private riteAudio: HTMLAudioElement | null = null;
+  private riteFadeTimer: number | null = null;
+  private riteFadeLevel = 0;
 
   private mode: MusicMode = 'menu';
   private rainLevel = 0.06;
@@ -29,13 +34,17 @@ export class SoundEngine {
     this.muted = settings.muted;
     this.syncGains();
     this.syncMenuAudioVolume();
+    this.syncRiteAudioVolume();
   }
 
   init(): void {
     try {
       this.ensureMenuAudio();
+      this.ensureRiteAudio();
       if (this.mode === 'menu') {
         this.startMenuTheme();
+      } else if (this.mode === 'c208_hologram') {
+        this.startRiteTheme();
       }
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
@@ -148,6 +157,89 @@ export class SoundEngine {
     this.fadeMenuAudio(0, 450, true);
   }
 
+  private ensureRiteAudio(): void {
+    if (this.riteAudio || typeof Audio === 'undefined') return;
+    try {
+      const audio = new Audio(riteOfPassageUrl);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0;
+      this.riteAudio = audio;
+    } catch {
+      // Ignore audio creation errors in non-browser environments
+    }
+  }
+
+  private getRiteTargetVolume(): number {
+    if (this.muted) return 0;
+    return Math.max(0, Math.min(1, this.masterVol * this.musicVol * 0.85));
+  }
+
+  private syncRiteAudioVolume(): void {
+    if (!this.riteAudio) return;
+    this.riteAudio.muted = this.muted;
+    this.riteAudio.volume = Math.max(0, Math.min(1, this.getRiteTargetVolume() * this.riteFadeLevel));
+  }
+
+  private fadeRiteAudio(targetLevel: number, durationMs: number, pauseOnZero = false): void {
+    if (this.riteFadeTimer !== null) {
+      window.clearInterval(this.riteFadeTimer);
+      this.riteFadeTimer = null;
+    }
+    if (!this.riteAudio) return;
+
+    const startLevel = this.riteFadeLevel;
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    let currentStep = 0;
+
+    this.riteFadeTimer = window.setInterval(() => {
+      currentStep++;
+      const t = Math.min(1, currentStep / steps);
+      this.riteFadeLevel = startLevel + (targetLevel - startLevel) * t;
+      this.syncRiteAudioVolume();
+
+      if (t >= 1) {
+        if (this.riteFadeTimer !== null) {
+          window.clearInterval(this.riteFadeTimer);
+          this.riteFadeTimer = null;
+        }
+        if (pauseOnZero && targetLevel === 0 && this.riteAudio) {
+          this.riteAudio.pause();
+        }
+      }
+    }, 40);
+  }
+
+  private startRiteTheme(): void {
+    this.ensureRiteAudio();
+    if (!this.riteAudio) return;
+    try {
+      if (this.riteAudio.paused) {
+        const playPromise = this.riteAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise
+            .then(() => {
+              if (this.mode === 'c208_hologram') {
+                this.fadeRiteAudio(1, 750);
+              }
+            })
+            .catch(() => {
+              // Autoplay blocked until first user interaction; init() will retry
+            });
+          return;
+        }
+      }
+      this.fadeRiteAudio(1, 600);
+    } catch {
+      // Ignore playback errors
+    }
+  }
+
+  private stopRiteTheme(): void {
+    if (!this.riteAudio) return;
+    this.fadeRiteAudio(0, 500, true);
+  }
+
   private syncGains(): void {
     if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
@@ -165,6 +257,11 @@ export class SoundEngine {
         this.startMenuTheme();
       } else {
         this.stopMenuTheme();
+      }
+      if (nextMode === 'c208_hologram') {
+        this.startRiteTheme();
+      } else {
+        this.stopRiteTheme();
       }
     }
   }
@@ -309,6 +406,28 @@ export class SoundEngine {
             const note = epNotes[Math.floor(this.step / 12) % epNotes.length];
             this.tone(note, 'sine', 1.1, 0.026, 650, 'music');
             this.tone(note * 0.5, 'triangle', 1.2, 0.018, 420, 'music');
+          }
+        } else if (this.mode === 'combat_zone_ambient') {
+          // Sparse, desolate Combat Zone darkwave bass + faint industrial pulse
+          if (this.step % 16 === 0) {
+            const notes = [41.2, 43.65, 36.71, 49];
+            const f = notes[Math.floor(this.step / 16) % notes.length];
+            this.tone(f, 'sawtooth', 1.8, 0.048, 220, 'music');
+            this.tone(f * 2, 'triangle', 1.4, 0.02, 380, 'music');
+          }
+          if (this.step % 8 === 4) {
+            this.noise(0.04, 1400, 0.018, 'music');
+          }
+          if (this.step % 16 === 10) {
+            const bells = [246.94, 220, 196, 261.63];
+            this.tone(bells[Math.floor(this.step / 16) % bells.length], 'sine', 0.55, 0.018, 760, 'music');
+          }
+        } else if (this.mode === 'c208_hologram') {
+          // Dedicated Rite Of Passage.mp3 track; keep procedural synth muted when available
+          if (!this.riteAudio && this.step % 16 === 0) {
+            const pads = [98, 130.81, 146.83, 196];
+            const f = pads[Math.floor(this.step / 16) % pads.length];
+            this.tone(f, 'triangle', 2.2, 0.03, 520, 'music');
           }
         }
 
@@ -511,6 +630,46 @@ export class SoundEngine {
         window.setTimeout(() => this.tone(1174.66, 'triangle', 0.08, 0.12, 2600), 70);
         window.setTimeout(() => this.tone(1318.51, 'sine', 0.09, 0.12, 2800), 140);
         window.setTimeout(() => this.tone(1760, 'sine', 0.18, 0.14, 3200), 210);
+        break;
+      case 'scream_echo':
+        this.tone(980, 'sawtooth', 0.18, 0.13, 1800);
+        window.setTimeout(() => this.tone(830, 'triangle', 0.24, 0.1, 1400), 110);
+        window.setTimeout(() => this.tone(640, 'sine', 0.3, 0.07, 1000), 230);
+        break;
+      case 'mri_hum':
+        this.tone(68, 'sawtooth', 0.42, 0.14, 240);
+        this.tone(136, 'triangle', 0.38, 0.09, 420);
+        break;
+      case 'trauma_beacon':
+        this.tone(1480, 'square', 0.07, 0.12, 2400);
+        window.setTimeout(() => this.tone(1975.53, 'sine', 0.09, 0.13, 2800), 90);
+        window.setTimeout(() => this.tone(1480, 'square', 0.07, 0.12, 2400), 200);
+        break;
+      case 'av_thrusters':
+        this.tone(54, 'sawtooth', 0.6, 0.2, 190);
+        this.noise(0.55, 220, 0.18);
+        window.setTimeout(() => this.tone(72, 'triangle', 0.45, 0.14, 260), 160);
+        break;
+      case 'cqc_disarm':
+        this.noise(0.08, 2200, 0.2);
+        this.tone(160, 'triangle', 0.09, 0.18, 680);
+        window.setTimeout(() => this.tone(980, 'sine', 0.07, 0.11, 2200), 75);
+        break;
+      case 'cyber_upload':
+        this.tone(740, 'square', 0.05, 0.09, 2400);
+        window.setTimeout(() => this.tone(1110, 'square', 0.05, 0.09, 2600), 60);
+        window.setTimeout(() => this.tone(1480, 'sine', 0.08, 0.11, 3000), 120);
+        window.setTimeout(() => this.tone(1960, 'sine', 0.14, 0.12, 3400), 185);
+        break;
+      case 'distant_gunfire':
+        this.noise(0.07, 450, 0.08);
+        window.setTimeout(() => this.noise(0.06, 520, 0.06), 110);
+        window.setTimeout(() => this.noise(0.08, 400, 0.07), 230);
+        break;
+      case 'news_alert':
+        this.tone(1046.5, 'triangle', 0.06, 0.11, 2600);
+        window.setTimeout(() => this.tone(1318.5, 'triangle', 0.06, 0.11, 2800), 70);
+        window.setTimeout(() => this.tone(1567.98, 'sine', 0.12, 0.12, 3200), 145);
         break;
     }
   }

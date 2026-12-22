@@ -14,9 +14,15 @@ import {
   type MitchDiscoveryBeat,
   type MitchDiscoveryStageId,
 } from '@/data/dialogues/mitchDiscoveryCinematicData';
+import {
+  buildStateOfEmergencyBeats,
+  flattenStateOfEmergencyNodes,
+  type StateOfEmergencyBeat,
+  type StateOfEmergencyStageId,
+} from '@/data/dialogues/stateOfEmergencyCinematicData';
 
 export interface CinematicSceneInitData {
-  cinematicId?: 'ch1_intro' | 'ep3_mitch_discovery';
+  cinematicId?: 'ch1_intro' | 'ep3_mitch_discovery' | 'ep4_state_of_emergency';
   nextLevelId?: LevelId;
   victoryData?: VictorySummaryData;
 }
@@ -39,12 +45,12 @@ interface BokehSpot {
 
 /**
  * MGS / Kojima-inspired cutscenes rendered across procedural visual stages
- * and driven by DialogueSystem beats ('ch1_intro' & 'ep3_mitch_discovery').
+ * and driven by DialogueSystem beats ('ch1_intro', 'ep3_mitch_discovery', & 'ep4_state_of_emergency').
  */
 export class CinematicScene extends Phaser.Scene {
-  private cinematicId: 'ch1_intro' | 'ep3_mitch_discovery' = 'ch1_intro';
+  private cinematicId: 'ch1_intro' | 'ep3_mitch_discovery' | 'ep4_state_of_emergency' = 'ch1_intro';
   private nextLevelId: LevelId = 'act1_halo_grotto';
-  private currentStage: CinematicStageId | MitchDiscoveryStageId = 'era_optimism_decline';
+  private currentStage: CinematicStageId | MitchDiscoveryStageId | StateOfEmergencyStageId = 'era_optimism_decline';
   private currentCue = 'optimism';
   private finished = false;
 
@@ -69,6 +75,13 @@ export class CinematicScene extends Phaser.Scene {
   private ep3AthenaTagText!: Phaser.GameObjects.Text;
   private ep3TransferBadgeText!: Phaser.GameObjects.Text;
 
+  // Episode 4 State of Emergency stage labels
+  private ep4MediaHeaderText!: Phaser.GameObjects.Text;
+  private ep4MediaTickers: Phaser.GameObjects.Text[] = [];
+  private ep4MayorBannerText!: Phaser.GameObjects.Text;
+  private ep4MayorCurfewText!: Phaser.GameObjects.Text;
+  private ep4MayorHotlineText!: Phaser.GameObjects.Text;
+
   private titleKickerText!: Phaser.GameObjects.Text;
   private titleMainText!: Phaser.GameObjects.Text;
   private titleSubText!: Phaser.GameObjects.Text;
@@ -86,13 +99,23 @@ export class CinematicScene extends Phaser.Scene {
     this.cinematicId = data?.cinematicId ?? 'ch1_intro';
     this.nextLevelId =
       data?.nextLevelId ??
-      (this.cinematicId === 'ep3_mitch_discovery' ? 'act1_oxxo' : 'act1_halo_grotto');
+      (this.cinematicId === 'ep3_mitch_discovery'
+        ? 'act1_oxxo'
+        : this.cinematicId === 'ep4_state_of_emergency'
+          ? 'act1_combat_zone'
+          : 'act1_halo_grotto');
     this.currentStage =
       this.cinematicId === 'ep3_mitch_discovery'
         ? 'mitch_dgsi_mystery'
-        : 'era_optimism_decline';
+        : this.cinematicId === 'ep4_state_of_emergency'
+          ? 'ep4_media_barrage'
+          : 'era_optimism_decline';
     this.currentCue =
-      this.cinematicId === 'ep3_mitch_discovery' ? 'dgsi_mystery' : 'optimism';
+      this.cinematicId === 'ep3_mitch_discovery'
+        ? 'dgsi_mystery'
+        : this.cinematicId === 'ep4_state_of_emergency'
+          ? 'media_barrage'
+          : 'optimism';
     this.finished = false;
     this.totalTime = 0;
     this.stageTime = 0;
@@ -107,7 +130,11 @@ export class CinematicScene extends Phaser.Scene {
     eventBus.emit('cutscene:active', { active: true });
     eventBus.emit('audio:mode', { mode: 'cinematic' });
     eventBus.emit('audio:rain', {
-      level: this.cinematicId === 'ep3_mitch_discovery' ? 0.055 : 0.03,
+      level:
+        this.cinematicId === 'ep3_mitch_discovery' ||
+        this.cinematicId === 'ep4_state_of_emergency'
+          ? 0.055
+          : 0.03,
     });
 
     this.cameras.main.setBackgroundColor('#03050a');
@@ -132,6 +159,13 @@ export class CinematicScene extends Phaser.Scene {
       const nodes = flattenMitchDiscoveryNodes(beats, {
         onStageChange: (beat) => this.applyBeat(beat),
         onGrantTransfer: () => this.grantMitchTransfer(),
+        onComplete: () => this.finishCinematic(),
+      });
+      services.dialogue.enqueue(nodes);
+    } else if (this.cinematicId === 'ep4_state_of_emergency') {
+      const beats = buildStateOfEmergencyBeats();
+      const nodes = flattenStateOfEmergencyNodes(beats, {
+        onStageChange: (beat) => this.applyBeat(beat),
         onComplete: () => this.finishCinematic(),
       });
       services.dialogue.enqueue(nodes);
@@ -318,6 +352,80 @@ export class CinematicScene extends Phaser.Scene {
       .setDepth(28)
       .setVisible(false);
 
+    // Episode 4: State of Emergency stage labels
+    this.ep4MediaHeaderText = this.add
+      .text(0, 0, 'PARIS NET-FEED // EMERGENCY PUSH [14 UNREAD]', {
+        fontFamily: mono,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#ff2a4b',
+        backgroundColor: 'rgba(18, 4, 10, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    const ep4TickerSpecs = [
+      { text: 'BREAKING // EDEN CLUB -> ENS', color: '#ff2a4b' },
+      { text: 'CAROLINA HERRERA CASE // TERROR PROBE', color: '#ffb000' },
+      { text: 'MAYOR DELANOË PRESS BRIEFING // 30M AGO', color: '#00f0ff' },
+      { text: 'EU PRIORITY ALERT // SECURITY GRID ARMED', color: '#33ff88' },
+    ];
+    this.ep4MediaTickers = ep4TickerSpecs.map((spec) =>
+      this.add
+        .text(0, 0, spec.text, {
+          fontFamily: mono,
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: spec.color,
+          backgroundColor: 'rgba(6, 9, 16, 0.86)',
+          padding: { x: 7, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(26)
+        .setVisible(false),
+    );
+
+    this.ep4MayorBannerText = this.add
+      .text(0, 0, 'HÔTEL DE VILLE // MAYOR JEAN DELANOË', {
+        fontFamily: mono,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#00f0ff',
+        backgroundColor: 'rgba(4, 12, 22, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep4MayorCurfewText = this.add
+      .text(0, 0, '10:00 PM CURFEW // MILITARY GARRISON IN CHARGE', {
+        fontFamily: mono,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#ff2a4b',
+        backgroundColor: 'rgba(18, 4, 10, 0.86)',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep4MayorHotlineText = this.add
+      .text(0, 0, 'NATIONAL SECURITY HOTLINE // ACTIVE', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ffb000',
+        backgroundColor: 'rgba(12, 10, 4, 0.84)',
+        padding: { x: 8, y: 3 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
     // Stage 6 / Ep. 3 Outro: Kojima-style Title Card
     this.titleKickerText = this.add
       .text(0, 0, 'ACT I // EPISODE 01', {
@@ -414,6 +522,18 @@ export class CinematicScene extends Phaser.Scene {
     this.ep3AthenaTagText.setPosition(cx, cy + 68);
     this.ep3TransferBadgeText.setPosition(cx, cy);
 
+    this.ep4MediaHeaderText.setPosition(cx, cy - 92);
+    if (this.ep4MediaTickers.length >= 4) {
+      const spreadX = Math.min(185, w * 0.23);
+      this.ep4MediaTickers[0].setPosition(cx - spreadX, cy - 28);
+      this.ep4MediaTickers[1].setPosition(cx + spreadX, cy - 28);
+      this.ep4MediaTickers[2].setPosition(cx - spreadX, cy + 44);
+      this.ep4MediaTickers[3].setPosition(cx + spreadX, cy + 44);
+    }
+    this.ep4MayorBannerText.setPosition(cx, cy - 92);
+    this.ep4MayorCurfewText.setPosition(cx, cy + 62);
+    this.ep4MayorHotlineText.setPosition(cx, cy + 92);
+
     this.titleKickerText.setPosition(cx, cy - 56);
     this.titleMainText.setFontSize(w < 680 ? '24px' : '38px');
     this.titleMainText.setPosition(cx, cy - 10);
@@ -462,7 +582,9 @@ export class CinematicScene extends Phaser.Scene {
     this.layoutLabels();
   }
 
-  private applyBeat(beat: CinematicBeat | MitchDiscoveryBeat): void {
+  private applyBeat(
+    beat: CinematicBeat | MitchDiscoveryBeat | StateOfEmergencyBeat,
+  ): void {
     this.currentStage = beat.stage;
     this.currentCue = beat.cue ?? '';
     this.stageTime = 0;
@@ -479,7 +601,7 @@ export class CinematicScene extends Phaser.Scene {
       }
     }
 
-    if (beat.stage === 'ep3_title_outro') {
+    if (beat.stage === 'ep3_title_outro' || beat.stage === 'ep4_title_card') {
       this.titleKickerText.setText(beat.hud.kicker);
       this.titleMainText.setText(beat.hud.title);
       this.titleSubText.setText(beat.hud.subtitle);
@@ -517,6 +639,8 @@ export class CinematicScene extends Phaser.Scene {
 
   private syncStageLabelVisibility(): void {
     const isCh1 = this.cinematicId === 'ch1_intro';
+    const isEp3 = this.cinematicId === 'ep3_mitch_discovery';
+    const isEp4 = this.cinematicId === 'ep4_state_of_emergency';
 
     const showMap = isCh1 && this.currentStage === 'era_optimism_decline';
     const isDecline = this.currentCue === 'decline';
@@ -553,16 +677,27 @@ export class CinematicScene extends Phaser.Scene {
       lbl.setVisible(showMemory && this.currentCue === 'dossier'),
     );
 
-    const showEp3Dgsi = !isCh1 && this.currentStage === 'mitch_dgsi_mystery';
+    const showEp3Dgsi = isEp3 && this.currentStage === 'mitch_dgsi_mystery';
     this.ep3DgsiLabels.forEach((lbl) => lbl.setVisible(showEp3Dgsi));
 
-    const showEp3Maria = !isCh1 && this.currentStage === 'mitch_maria_confession';
+    const showEp3Maria = isEp3 && this.currentStage === 'mitch_maria_confession';
     this.ep3MariaHeaderText.setVisible(showEp3Maria);
     this.ep3AthenaTagText.setVisible(showEp3Maria);
     this.ep3TransferBadgeText.setVisible(showEp3Maria && this.currentCue === 'transfer');
 
+    const showEp4Media = isEp4 && this.currentStage === 'ep4_media_barrage';
+    this.ep4MediaHeaderText.setVisible(showEp4Media);
+    this.ep4MediaTickers.forEach((lbl) => lbl.setVisible(showEp4Media));
+
+    const showEp4Mayor = isEp4 && this.currentStage === 'ep4_mayor_broadcast';
+    this.ep4MayorBannerText.setVisible(showEp4Mayor);
+    this.ep4MayorCurfewText.setVisible(showEp4Mayor);
+    this.ep4MayorHotlineText.setVisible(showEp4Mayor);
+
     const showTitle =
-      this.currentStage === 'title_card' || this.currentStage === 'ep3_title_outro';
+      (isCh1 && this.currentStage === 'title_card') ||
+      (isEp3 && this.currentStage === 'ep3_title_outro') ||
+      (isEp4 && this.currentStage === 'ep4_title_card');
     this.titleKickerText.setVisible(showTitle);
     this.titleMainText.setVisible(showTitle);
     this.titleSubText.setVisible(showTitle);
@@ -598,8 +733,15 @@ export class CinematicScene extends Phaser.Scene {
       case 'mitch_maria_confession':
         this.renderMitchMariaConfession(dt);
         break;
+      case 'ep4_media_barrage':
+        this.renderEp4MediaBarrage(dt);
+        break;
+      case 'ep4_mayor_broadcast':
+        this.renderEp4MayorBroadcast(dt);
+        break;
       case 'title_card':
       case 'ep3_title_outro':
+      case 'ep4_title_card':
         this.renderTitleCard();
         break;
     }
@@ -1095,6 +1237,116 @@ export class CinematicScene extends Phaser.Scene {
     }
   }
 
+  private renderEp4MediaBarrage(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    const spreadX = Math.min(185, w * 0.23);
+
+    this.stageGfx.fillStyle(0x05070e, 0.96);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Subtle rain streaks against the taxi windshield
+    this.stageGfx.lineStyle(1, 0x7dd3fc, 0.2);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.16 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.stageGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+
+    // Four flickering breaking-news hologram windows
+    const winW = Math.min(280, w * 0.34);
+    const winH = 56;
+    const windows = [
+      { x: cx - spreadX, y: cy - 28, color: 0xff2a4b, phase: 0.4 },
+      { x: cx + spreadX, y: cy - 28, color: 0xffb000, phase: 1.7 },
+      { x: cx - spreadX, y: cy + 44, color: 0x00f0ff, phase: 2.9 },
+      { x: cx + spreadX, y: cy + 44, color: 0x33ff88, phase: 4.1 },
+    ];
+
+    for (const win of windows) {
+      const flicker = Math.sin(this.totalTime * 15 + win.phase) > -0.78;
+      const borderAlpha = flicker ? 0.85 : 0.28;
+      this.stageGfx.fillStyle(0x08101c, flicker ? 0.88 : 0.55);
+      this.stageGfx.fillRect(win.x - winW * 0.5, win.y - winH * 0.5, winW, winH);
+      this.stageGfx.lineStyle(1.5, win.color, borderAlpha);
+      this.stageGfx.strokeRect(win.x - winW * 0.5, win.y - winH * 0.5, winW, winH);
+
+      // Animated live-feed waveform bar inside each window
+      const pulseW = (winW - 24) * (0.4 + 0.55 * Math.abs(Math.sin(this.totalTime * 3.4 + win.phase)));
+      this.overlayGfx.fillStyle(win.color, 0.32);
+      this.overlayGfx.fillRect(win.x - winW * 0.5 + 12, win.y + winH * 0.5 - 10, pulseW, 3);
+    }
+
+    // Center alert pulse connecting the feeds
+    const pingR = 16 + ((this.totalTime * 48) % 38);
+    this.overlayGfx.lineStyle(1.5, 0xff2a4b, Math.max(0.1, 0.8 - pingR / 56));
+    this.overlayGfx.strokeCircle(cx, cy + 8, pingR);
+  }
+
+  private renderEp4MayorBroadcast(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    const isDrop = this.currentCue === 'checkpoint_drop';
+
+    this.stageGfx.fillStyle(0x040812, 0.96);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Sweeping 10:00 PM CURFEW ring
+    const sweepR = 68 + ((this.totalTime * 52) % 86);
+    const sweepAlpha = Math.max(0.08, 0.72 - (sweepR - 68) / 100);
+    this.overlayGfx.lineStyle(2, 0xff2a4b, sweepAlpha);
+    this.overlayGfx.strokeCircle(cx, cy - 12, sweepR);
+
+    // EU 12-star crest ring behind Mayor Delanoe's holographic podium
+    const crestR = 54;
+    this.stageGfx.lineStyle(1.5, 0x00f0ff, 0.35);
+    this.stageGfx.strokeCircle(cx, cy - 16, crestR);
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + this.totalTime * 0.25;
+      const sx = cx + Math.cos(ang) * crestR;
+      const sy = cy - 16 + Math.sin(ang) * crestR;
+      this.overlayGfx.fillStyle(0xffb000, 0.85);
+      this.overlayGfx.fillCircle(sx, sy, 2.5);
+    }
+
+    // Mayor Delanoe holographic podium & figure silhouette
+    const flicker = 0.75 + 0.2 * Math.sin(this.totalTime * 22);
+    this.stageGfx.fillStyle(0x00f0ff, 0.16 * flicker);
+    this.stageGfx.fillTriangle(cx - 58, cy + 44, cx + 58, cy + 44, cx, cy - 68);
+    // Podium
+    this.stageGfx.fillStyle(0x0b1f38, 0.95);
+    this.stageGfx.fillRect(cx - 26, cy + 6, 52, 36);
+    this.stageGfx.lineStyle(1.5, 0x00f0ff, 0.85);
+    this.stageGfx.strokeRect(cx - 26, cy + 6, 52, 36);
+    // Torso & Head silhouette
+    this.stageGfx.fillStyle(0x38bdf8, 0.78 * flicker);
+    this.stageGfx.fillRect(cx - 14, cy - 22, 28, 28);
+    this.stageGfx.fillCircle(cx, cy - 34, 10);
+
+    // Rain streaks (stronger on checkpoint drop-off)
+    this.overlayGfx.lineStyle(1, 0xa8d8ff, isDrop ? 0.3 : 0.16);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.18 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+
+    if (isDrop) {
+      // Flashing EU Garrison checkpoint barricade lights along bottom edge
+      const flash = Math.sin(this.totalTime * 8) > 0;
+      this.overlayGfx.fillStyle(flash ? 0xff2a4b : 0x00f0ff, 0.75);
+      this.overlayGfx.fillCircle(cx - 130, cy + 28, 6);
+      this.overlayGfx.fillStyle(flash ? 0x00f0ff : 0xff2a4b, 0.75);
+      this.overlayGfx.fillCircle(cx + 130, cy + 28, 6);
+    }
+  }
+
   private renderTitleCard(): void {
     const { cx, cy, w } = this.getStageCenter();
     const fade = Math.min(1, this.stageTime * 1.4);
@@ -1146,6 +1398,18 @@ export class CinematicScene extends Phaser.Scene {
       document.body.classList.remove('cinematic-mode');
       document.getElementById('cinematic-hud')?.classList.add('hidden');
       this.scene.start('LevelScene', { levelId: 'act1_oxxo', fromSave: true });
+      return;
+    }
+
+    if (this.cinematicId === 'ep4_state_of_emergency') {
+      services.state.addEvidence('ep4_state_of_emergency');
+      services.saveManager.save(services.state.serialize());
+      services.dialogue.clear();
+      eventBus.emit('cinematic:hud', { visible: false });
+      eventBus.emit('cutscene:active', { active: false });
+      document.body.classList.remove('cinematic-mode');
+      document.getElementById('cinematic-hud')?.classList.add('hidden');
+      this.scene.start('LevelScene', { levelId: this.nextLevelId, fromSave: false });
       return;
     }
 

@@ -351,6 +351,47 @@ export class TextureFactory {
       ctx.fillRect(14, 18, 6, 4);
       ctx.fillRect(42, 44, 5, 5);
     });
+
+    // Eastern Combat Zone rain-slick cracked asphalt
+    createCanvasTex(scene, 'tile_combat_asphalt', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#0d1018';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 42; i++) {
+        const x = (i * 31) % w;
+        const y = (i * 53) % h;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0, 240, 255, 0.045)' : 'rgba(0, 0, 0, 0.3)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+      // Faint asphalt cracks & wet neon sheen
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(6, 14);
+      ctx.lineTo(24, 22);
+      ctx.lineTo(38, 18);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(217, 70, 239, 0.035)';
+      ctx.fillRect(10, 42, 26, 3);
+    });
+
+    // Shelter Paris East: 1920s-meets-industrial mouldy concrete tile grid
+    createCanvasTex(scene, 'tile_hotel_grunge', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#1d2026';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+      ctx.fillRect(0, 0, 32, 32);
+      ctx.fillRect(32, 32, 32, 32);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, 31, 31);
+      ctx.strokeRect(32.5, 0.5, 31, 31);
+      ctx.strokeRect(0.5, 32.5, 31, 31);
+      ctx.strokeRect(32.5, 32.5, 31, 31);
+      // Grime / damp concrete stains
+      ctx.fillStyle = 'rgba(20, 40, 28, 0.22)';
+      ctx.fillRect(10, 12, 9, 7);
+      ctx.fillRect(40, 44, 11, 8);
+    });
   }
 
   private static generateCharacters(scene: Phaser.Scene): void {
@@ -646,6 +687,157 @@ export class TextureFactory {
       ctx.fillRect(16, 7, 6, 3);
       ctx.fillStyle = '#f43f5e';
       ctx.fillRect(16, 30, 6, 3);
+    });
+
+    // Nomad NVG Guard: mismatched scrappy armor + protruding red night-vision lenses
+    createCanvasTex(scene, 'char_nomad_nvg', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#44403c',
+        accent: '#ff2a4b',
+        skin: '#b88b6d',
+        hair: '#27272a',
+        weapon: 'rifle',
+      });
+      // Protruding red NVG lenses
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(24, 14, 6, 5);
+      ctx.fillRect(24, 21, 6, 5);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(28, 15, 3, 3);
+      ctx.fillRect(28, 22, 3, 3);
+    });
+
+    // Nomad Scrapper: bulky asymmetric chrome & rusted pauldrons
+    createCanvasTex(scene, 'char_nomad_scrapper', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#3f3f46',
+        accent: '#ffb000',
+        skin: '#a87d60',
+        hair: '#18181b',
+        weapon: 'shotgun',
+        visor: true,
+        bulky: true,
+      });
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(12, 6, 10, 4);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(13, 30, 10, 4);
+    });
+
+    // Nomad MRI Tech: violet-accented lab/scrap rig & magnetic disruptor
+    createCanvasTex(scene, 'char_nomad_tech', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#2e1065',
+        accent: '#c84bff',
+        skin: '#cbd5e1',
+        hair: '#1e1b4b',
+        weapon: 'shroud',
+        visor: true,
+      });
+    });
+
+    // Jade Parker: A-list popstar with luxury magenta/pink trim
+    createCanvasTex(scene, 'char_jade_parker', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#be185d',
+        accent: '#f9a8d4',
+        skin: '#ecd0c2',
+        hair: '#f472b6',
+        weapon: 'none',
+      });
+    });
+
+    // Trauma Team Combat Medic: crisp white/teal armor + red cross shoulder badge
+    createCanvasTex(scene, 'char_trauma_medic', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#e2e8f0',
+        accent: '#2dd4bf',
+        skin: '#0f172a',
+        hair: '#0f172a',
+        weapon: 'rifle',
+        visor: true,
+        bulky: true,
+      });
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(16, 10, 6, 2);
+      ctx.fillRect(18, 8, 2, 6);
+    });
+
+    // Uncanny-Valley Android Clerk
+    createCanvasTex(scene, 'char_android_clerk', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#94a3b8',
+        skin: '#e2e8f0',
+        hair: '#334155',
+        weapon: 'none',
+      });
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(24, 16, 2, 2);
+      ctx.fillRect(24, 22, 2, 2);
+    });
+
+    // Combat Zone Vagrant
+    createCanvasTex(scene, 'char_vagrant', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#3f3f46',
+        accent: '#78716c',
+        skin: '#b8947a',
+        hair: '#27272a',
+        weapon: 'none',
+      });
+    });
+
+    // C208 in charcoal-grey hooded rain poncho with cyan/magenta rim accents
+    createCanvasTex(scene, 'char_c208_poncho', 44, 44, (ctx) => {
+      const cx = 22;
+      const cy = 22;
+      // Rain shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 1, cy + 2, 13, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Charcoal-grey poncho drape
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 12, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Magenta rim highlight on poncho folds
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11.5, Math.PI * 0.75, Math.PI * 1.45);
+      ctx.stroke();
+
+      // Deep hood obscuring face
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx + 1, cy, 7.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(cx + 1, cy, 7.6, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+    });
+
+    // Rooftop Cyberpsycho silhouette
+    createCanvasTex(scene, 'char_psycho_rooftop', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#18181b',
+        accent: '#ff007f',
+        skin: '#64748b',
+        hair: '#ff007f',
+        weapon: 'knife',
+      });
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(24, 16, 3, 2);
+      ctx.fillRect(24, 22, 3, 2);
     });
   }
 
@@ -1266,6 +1458,154 @@ export class TextureFactory {
       ctx.fillRect(23, 19, 3, 2);
       ctx.fillStyle = '#ff2a4b';
       ctx.fillRect(14, 9, 3, 2);
+    });
+
+    // === EPISODE 4 — EASTERN COMBAT ZONE & SHELTER PARIS EAST PROPS ===
+    createCanvasTex(scene, 'prop_mri_machine', 96, 68, (ctx, w, h) => {
+      // Base platform
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(4, 6, w - 8, h - 12);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 6, w - 8, h - 12);
+      // Cylindrical magnet ring
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(14, 10, 42, h - 20);
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 10, 42, h - 20);
+      // Purple magnetic bore glow
+      ctx.fillStyle = '#581c87';
+      ctx.fillRect(24, 16, 22, h - 32);
+      ctx.fillStyle = '#e879f9';
+      ctx.fillRect(30, 22, 10, h - 44);
+      // Sliding patient gurney
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(46, 20, 44, 28);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(46, 20, 44, 28);
+      // Pulsing red neck signal blocker node
+      ctx.fillStyle = '#ff2a4b';
+      ctx.beginPath();
+      ctx.arc(60, 34, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_holo_pedestal', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_billboard_fl', 92, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(8, 8, 16, 18);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(30, 10, 52, 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(30, 18, 42, 4);
+    });
+
+    createCanvasTex(scene, 'prop_billboard_tt', 92, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#041a1c';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Red cross icon
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(14, 8, 5, 18);
+      ctx.fillRect(8, 14, 17, 5);
+      ctx.fillStyle = '#5eead4';
+      ctx.fillRect(31, 10, 52, 4);
+      ctx.fillStyle = '#ccfbf1';
+      ctx.fillRect(31, 18, 44, 4);
+    });
+
+    createCanvasTex(scene, 'prop_barricade_eu', 64, 24, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(2, 3, w - 4, h - 6);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 3, w - 4, h - 6);
+      // Hazard stripes
+      ctx.fillStyle = '#eab308';
+      for (let x = 8; x < w - 12; x += 14) {
+        ctx.fillRect(x, 6, 7, h - 12);
+      }
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(4, 4, 4, 4);
+      ctx.fillRect(w - 8, 4, 4, 4);
+    });
+
+    createCanvasTex(scene, 'prop_automated_kiosk', 86, 48, (ctx, w, h) => {
+      ctx.fillStyle = '#181e29';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Barred service window
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(10, 8, w - 20, 20);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      for (let bx = 18; bx < w - 14; bx += 10) {
+        ctx.beginPath();
+        ctx.moveTo(bx, 8);
+        ctx.lineTo(bx, 28);
+        ctx.stroke();
+      }
+      // Automated payment terminal glow
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(14, 33, 20, 7);
+      ctx.fillStyle = '#ffb000';
+      ctx.fillRect(44, 33, 26, 7);
+    });
+
+    createCanvasTex(scene, 'prop_visa_dossier', 56, 38, (ctx, w, h) => {
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#78716c';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Fake passports & VISA sheets
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(8, 8, 12, 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(24, 9, 14, 18);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(27, 13, 8, 3);
+      // Instant-message terminal
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(40, 8, 11, 22);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(42, 11, 7, 14);
+    });
+
+    createCanvasTex(scene, 'prop_dropped_pistol', 22, 14, (ctx) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(3, 3, 15, 5);
+      ctx.fillRect(5, 7, 5, 5);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(14, 4, 4, 2);
     });
   }
 

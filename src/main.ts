@@ -138,9 +138,20 @@ function bootstrap(): void {
     ui.modals.closeAll();
 
     const nextZoneId =
-      levelRegistry.get(nextLevelId)?.definition.defaultZoneId ?? 'grotto_bar';
+      levelRegistry.get(nextLevelId)?.definition.defaultZoneId ??
+      (nextLevelId === 'act1_combat_zone' ? 'combat_zone_streets' : 'grotto_bar');
     state.advanceToChapter(nextLevelId, nextZoneId);
     saveManager.save(state.serialize());
+
+    if (nextLevelId === 'act1_combat_zone') {
+      ui.hud.setVisible(false);
+      stopActiveScenes();
+      game.scene.start('CinematicScene', {
+        cinematicId: 'ep4_state_of_emergency',
+        nextLevelId: 'act1_combat_zone',
+      });
+      return;
+    }
 
     eventBus.emit('cutscene:active', { active: false });
     eventBus.emit('cinematic:hud', { visible: false });

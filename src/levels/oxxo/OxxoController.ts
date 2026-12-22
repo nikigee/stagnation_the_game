@@ -528,7 +528,7 @@ export class OxxoController implements LevelController {
     return {
       levelId: 'act1_oxxo',
       title: 'OXXO & MITCH’S DISCOVERY — CLEARED',
-      nextLeadTitle: 'NEXT LEAD: LA PITT — EAST SIDE COMBAT ZONE (8:53 PM)',
+      nextLeadTitle: 'NEXT LEAD: EASTERN COMBAT ZONE — STATE OF EMERGENCY (8:53 PM)',
       debriefParagraph:
         'At the OXXO Convenience Store safe house, Zhan Ping confirmed that "Vercingetorix" leads the ENS, worshipping Shroud entities as Gallic Old Gods Toutatis and Dis Pater while Bituitus recruits the disenfranchised out of La Pitt. Outside by the ZhengDrive taxi, Mitch revealed his DGSI dilemma and Maria’s murder—and transferred €2,000 Eurocredits as you swore: no mercy for the wicked, no compromise.',
       highlights: [
@@ -553,6 +553,8 @@ export class OxxoController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
+      nextLevelId: 'act1_combat_zone',
+      nextLevelLabel: 'CONTINUE TO EP. 4: EASTERN COMBAT ZONE ▶',
     };
   }
 

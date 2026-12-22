@@ -5,6 +5,8 @@ import { SUITES_LEVEL_DEFINITION } from './suites/suitesMapData';
 import { SuitesController } from './suites/SuitesController';
 import { OXXO_LEVEL_DEFINITION } from './oxxo/oxxoMapData';
 import { OxxoController } from './oxxo/OxxoController';
+import { COMBAT_ZONE_LEVEL_DEFINITION } from './combatZone/combatZoneMapData';
+import { CombatZoneController } from './combatZone/CombatZoneController';
 
 let registered = false;
 
@@ -25,5 +27,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: OXXO_LEVEL_DEFINITION,
     createController: (host) => new OxxoController(host),
+  });
+
+  levelRegistry.register({
+    definition: COMBAT_ZONE_LEVEL_DEFINITION,
+    createController: (host) => new CombatZoneController(host),
   });
 }

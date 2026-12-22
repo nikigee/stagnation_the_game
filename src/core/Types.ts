@@ -4,6 +4,7 @@ export type LevelId =
   | 'act1_halo_grotto'
   | 'act1_suites_la_rosiere'
   | 'act1_oxxo'
+  | 'act1_combat_zone'
   | 'act1_la_pitt'
   | 'act1_eiffel_tower'
   | 'act1_notre_dame'
@@ -56,7 +57,15 @@ export type SfxName =
   | 'ricochet'
   | 'convoy_rumble'
   | 'psycho_laugh'
-  | 'cash_transfer';
+  | 'cash_transfer'
+  | 'scream_echo'
+  | 'mri_hum'
+  | 'trauma_beacon'
+  | 'av_thrusters'
+  | 'cqc_disarm'
+  | 'cyber_upload'
+  | 'distant_gunfire'
+  | 'news_alert';
 
 export type MusicMode =
   | 'menu'
@@ -66,7 +75,9 @@ export type MusicMode =
   | 'apartment'
   | 'combat'
   | 'victory'
-  | 'mitch_confession';
+  | 'mitch_confession'
+  | 'combat_zone_ambient'
+  | 'c208_hologram';
 
 export interface WeaponSpec {
   id: WeaponId;
@@ -97,7 +108,10 @@ export type EnemyType =
   | 'elise_hostile'
   | 'laser_turret'
   | 'cyber_psycho'
-  | 'ens_recruit';
+  | 'ens_recruit'
+  | 'nomad_nvg'
+  | 'nomad_scrapper'
+  | 'nomad_tech';
 
 export interface EnemySpec {
   type: EnemyType;
@@ -141,7 +155,15 @@ export type PortraitId =
   | 'system'
   | 'zhan_ping'
   | 'cyber_psycho'
-  | 'eu_soldier';
+  | 'eu_soldier'
+  | 'mayor_delanoe'
+  | 'news_anchor'
+  | 'nomad_guard'
+  | 'jade_parker'
+  | 'trauma_team'
+  | 'android_clerk'
+  | 'hammerhead'
+  | 'c208_poncho';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;
@@ -324,6 +346,7 @@ export interface InteractableRuntime {
   label: string;
   badge?: string;
   throughGlass?: boolean;
+  allowInCombat?: boolean;
   highlightColor?: number;
   action: () => void;
 }
