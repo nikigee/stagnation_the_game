@@ -16,12 +16,18 @@ export interface CinematicHudPayload {
   subtitle?: string;
   telemetry?: string;
   canSkip?: boolean;
+  skipLabel?: string;
 }
 
 export interface GameEvents {
   'app:boot-ready': void;
   'scene:launch-level': { levelId: LevelId; fromSave?: boolean; carryOver?: boolean };
-  'scene:launch-cinematic': { cinematicId: 'ch1_intro'; nextLevelId: LevelId };
+  'scene:launch-cinematic': {
+    cinematicId: 'ch1_intro' | 'ep3_mitch_discovery';
+    nextLevelId?: LevelId;
+    preserveState?: boolean;
+    victoryData?: VictorySummaryData;
+  };
   'scene:continue-next-level': { nextLevelId: LevelId };
   'scene:return-menu': void;
   'scene:restart-encounter': void;

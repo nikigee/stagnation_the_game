@@ -50,7 +50,7 @@ export const PARTY_PROFILES: Record<PartyMemberId, PartyMemberProfile> = {
     accentHex: 0xc084fc,
     textureKey: 'char_skye',
     portrait: 'skye',
-    bio: 'Quiet, unflappable club DJ from the Grizzly Grotto. Moments before dying, Damian forcibly uploaded an unfinished, self-evolving anti-Athena bio-tech virus directly into Skye’s neuralware.',
+    bio: 'Quiet, unflappable club DJ from the Grizzly Grotto. Caught in the wrong place at the wrong time—Damian forcibly uploaded an unstable, unfinished bio-tech virus directly into Skye’s neuralware right before dying.',
     combatCapable: false,
   },
   kostika: {
@@ -75,7 +75,7 @@ export const DEFAULT_PARTY_STATES: Record<PartyMemberId, PartyMemberState> = {
   pliskin: {
     id: 'pliskin',
     status: 'active',
-    note: 'On point at Suites La Rosière. Mitch on Codec 140.85.',
+    note: 'Recruited off the books by war buddy Mitch. Codec 140.85 active.',
   },
   marcus: {
     id: 'marcus',

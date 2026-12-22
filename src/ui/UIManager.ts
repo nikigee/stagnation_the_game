@@ -136,6 +136,7 @@ export class UIManager {
     this.cinTitle.textContent = payload.title ?? '';
     this.cinSubtitle.textContent = payload.subtitle ?? '';
     this.cinTelemetry.textContent = payload.telemetry ?? '';
+    this.cinSkipBtn.textContent = payload.skipLabel ?? '[TAB] SKIP INTRO ▶▶';
     this.cinSkipBtn.style.display = payload.canSkip === false ? 'none' : '';
   }
 
@@ -191,7 +192,7 @@ export class UIManager {
         if (key === 'e' || key === ' ' || key === 'enter') {
           e.preventDefault();
           this.dialogueUI.handleAdvanceInput();
-        } else if (key === '1' || key === '2' || key === '3') {
+        } else if (key === '1' || key === '2' || key === '3' || key === '4') {
           e.preventDefault();
           this.dialogueUI.handleNumberChoice(Number(key) - 1);
         }

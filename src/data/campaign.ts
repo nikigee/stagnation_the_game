@@ -31,15 +31,15 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act1_oxxo',
     act: 1,
-    actTitle: 'ACT I — PARIS',
+    actTitle: 'ACT I — PARIS (2083)',
     chapterNumber: 3,
     title: 'OXXO Convenience Store',
     location: 'Quiet District // Safe House Front',
-    timestamp: 'TUESDAY, 8:02 PM',
-    status: 'coming_soon',
+    timestamp: '2083 // TUESDAY, 8:02 PM',
+    status: 'playable',
     summary:
       'Follow Bituitus’s burner lead to Zhan Ping’s neon-pink convenience store. Ask for the "No-week Special", weather a cyberpsycho stickup, and hear the truth about Mitch’s late wife Maria.',
-    tags: ['Undercover', 'ENS Safe House', 'Mitch Lore'],
+    tags: ['PLAYABLE NOW', 'Houston Trust', 'Cyber-Psycho & Passphrase'],
   },
   {
     id: 'act1_la_pitt',
@@ -81,14 +81,14 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
     tags: ['Act I Climax', 'Boss Encounter', 'C208'],
   },
 
-  // ================= ACT II — BAY STATE CITY =================
+  // ================= ACT II — BAYSTATE CITY =================
   {
     id: 'act2_kuroshita_heist',
     act: 2,
-    actTitle: 'ACT II — BAY STATE CITY',
+    actTitle: 'ACT II — BAYSTATE CITY',
     chapterNumber: 7,
     title: 'The Kuroshita Heist',
-    location: 'Bay State City // Kuroshita Hotel',
+    location: 'Baystate City // Kuroshita Hotel',
     timestamp: 'ACT II — CLASSIFIED',
     status: 'coming_soon',
     summary:
@@ -98,7 +98,7 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act2_little_china',
     act: 2,
-    actTitle: 'ACT II — BAY STATE CITY',
+    actTitle: 'ACT II — BAYSTATE CITY',
     chapterNumber: 8,
     title: 'Trouble in Little China',
     location: 'Hong Kong Market → Club Atlantis',
@@ -111,7 +111,7 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act2_nanodigital_hq',
     act: 2,
-    actTitle: 'ACT II — BAY STATE CITY',
+    actTitle: 'ACT II — BAYSTATE CITY',
     chapterNumber: 9,
     title: 'Point of No Return',
     location: 'NanoDigital Corporate Headquarters',

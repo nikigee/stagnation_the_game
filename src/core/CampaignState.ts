@@ -18,17 +18,38 @@ function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj)) as T;
 }
 
+const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
+  act1_halo_grotto: 'grotto_bar',
+  act1_suites_la_rosiere: 'floor1_street_lobby',
+  act1_oxxo: 'oxxo_street_store',
+};
+
+const KOSTIKA_ARREST_NOTE =
+  'Arrested by EU Police after the Suites La Rosière lobby shootout.';
+
+export function resolveDefaultZoneId(levelId: LevelId): string {
+  return DEFAULT_ZONES[levelId] ?? 'floor1_street_lobby';
+}
+
 export function createInitialSaveData(
   levelId: LevelId = 'act1_halo_grotto',
-  zoneId = 'grotto_bar',
+  zoneId = '',
 ): CampaignSaveData {
   const defaultLore = LORE_ENTRIES.filter((entry) => entry.unlockedByDefault).map((e) => e.id);
+  const party = deepClone(DEFAULT_PARTY_STATES);
+  if (levelId === 'act1_oxxo') {
+    party.kostika = {
+      id: 'kostika',
+      status: 'absent',
+      note: KOSTIKA_ARREST_NOTE,
+    };
+  }
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
     currentLevelId: levelId,
-    currentZoneId: zoneId,
-    unlockedLevels: ['act1_halo_grotto', 'act1_suites_la_rosiere'],
+    currentZoneId: zoneId || resolveDefaultZoneId(levelId),
+    unlockedLevels: ['act1_halo_grotto', 'act1_suites_la_rosiere', 'act1_oxxo'],
     completedLevels: [],
     flags: {},
     evidence: [],
@@ -47,7 +68,7 @@ export function createInitialSaveData(
       stims: 2,
       eurocredits: 250,
     },
-    party: deepClone(DEFAULT_PARTY_STATES),
+    party,
     stats: {
       kills: 0,
       shotsFired: 0,
@@ -70,7 +91,7 @@ export class CampaignState implements CampaignStateReader {
     if (this.data.player.ammo.smg_tech_assault === undefined) {
       this.data.player.ammo.smg_tech_assault = 0;
     }
-    for (const id of ['act1_halo_grotto', 'act1_suites_la_rosiere'] as LevelId[]) {
+    for (const id of ['act1_halo_grotto', 'act1_suites_la_rosiere', 'act1_oxxo'] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
       }
@@ -83,8 +104,7 @@ export class CampaignState implements CampaignStateReader {
   }
 
   reset(levelId: LevelId = 'act1_halo_grotto', zoneId = ''): void {
-    const resolvedZone =
-      zoneId || (levelId === 'act1_halo_grotto' ? 'grotto_bar' : 'floor1_street_lobby');
+    const resolvedZone = zoneId || resolveDefaultZoneId(levelId);
     this.data = createInitialSaveData(levelId, resolvedZone);
     this.checkpoint = null;
     eventBus.emit('state:changed');
@@ -120,6 +140,13 @@ export class CampaignState implements CampaignStateReader {
       if (member.status === 'ko' || member.status === 'injured') {
         member.status = 'active';
       }
+    }
+    if (nextLevelId === 'act1_oxxo') {
+      this.data.party.kostika = {
+        id: 'kostika',
+        status: 'absent',
+        note: KOSTIKA_ARREST_NOTE,
+      };
     }
     this.checkpoint = null;
     eventBus.emit('state:changed');

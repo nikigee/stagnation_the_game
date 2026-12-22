@@ -356,5 +356,21 @@ describe('Grizzly Grotto (Ch. 1) & Opening Cutscene Progression', () => {
     expect(combined).not.toContain('psi-human');
     expect(combined).not.toContain('artificial human');
     expect(combined).not.toContain('humans from the shroud');
+
+    // Episode 1 preserves mystery: PROJECT: Athena is not revealed until Suites La Rosière (Ep. 2)
+    const ep1MysteryCorpus = [
+      buildMitchBriefingDialogue(cb),
+      buildPostSurgeAmbushDialogue(cb),
+      buildDamianBodyDialogue(false, cb),
+      buildDamianBodyDialogue(true, cb),
+      buildMitchDebriefDialogue(cb),
+    ]
+      .map(extractDialogueText)
+      .join('\n')
+      .toLowerCase();
+    expect(ep1MysteryCorpus).not.toContain('athena');
+    expect(
+      EVIDENCE_LIST.find((e) => e.id === 'grotto_damian_upload')?.loreUnlocks ?? [],
+    ).not.toContain('project_athena');
   });
 });

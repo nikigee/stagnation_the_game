@@ -7,6 +7,7 @@ import { SoundEngine } from '@/audio/SoundEngine';
 import { DialogueSystem } from '@/systems/DialogueSystem';
 import { setAppServices, type AppServices } from '@/core/AppContext';
 import { eventBus } from '@/core/EventBus';
+import { levelRegistry } from '@/levels/LevelRegistry';
 import { UIManager } from '@/ui/UIManager';
 import { BootScene } from '@/scenes/BootScene';
 import { MenuBackdropScene } from '@/scenes/MenuBackdropScene';
@@ -108,19 +109,24 @@ function bootstrap(): void {
     game.scene.start('LevelScene', { levelId, fromSave: Boolean(fromSave) });
   });
 
-  eventBus.on('scene:launch-cinematic', ({ cinematicId, nextLevelId }) => {
-    sound.init();
-    dialogue.clear();
-    ui.mainMenu.hide();
-    ui.dossier.close();
-    ui.modals.closeAll();
-    ui.hud.setVisible(false);
+  eventBus.on(
+    'scene:launch-cinematic',
+    ({ cinematicId, nextLevelId, preserveState, victoryData }) => {
+      sound.init();
+      dialogue.clear();
+      ui.mainMenu.hide();
+      ui.dossier.close();
+      ui.modals.closeAll();
+      ui.hud.setVisible(false);
 
-    state.reset(nextLevelId);
+      if (!preserveState) {
+        state.reset(nextLevelId ?? 'act1_halo_grotto');
+      }
 
-    stopActiveScenes();
-    game.scene.start('CinematicScene', { cinematicId, nextLevelId });
-  });
+      stopActiveScenes();
+      game.scene.start('CinematicScene', { cinematicId, nextLevelId, victoryData });
+    },
+  );
 
   eventBus.on('scene:continue-next-level', ({ nextLevelId }) => {
     sound.init();
@@ -130,7 +136,7 @@ function bootstrap(): void {
     ui.modals.closeAll();
 
     const nextZoneId =
-      nextLevelId === 'act1_suites_la_rosiere' ? 'floor1_street_lobby' : 'grotto_bar';
+      levelRegistry.get(nextLevelId)?.definition.defaultZoneId ?? 'grotto_bar';
     state.advanceToChapter(nextLevelId, nextZoneId);
     saveManager.save(state.serialize());
 

@@ -41,7 +41,10 @@ export class Enemy {
     this.maxHp = this.spec.maxHp;
     this.fireCd = 0.55 + Math.random() * 0.45;
     this.strafeDir = Math.random() < 0.5 ? -1 : 1;
-    this.strafeTimer = 1.2 + Math.random() * 1.1;
+    this.strafeTimer =
+      type === 'cyber_psycho'
+        ? 0.45 + Math.random() * 0.5
+        : 1.2 + Math.random() * 1.1;
 
     this.sprite = scene.physics.add.sprite(x, y, this.spec.textureKey).setDepth(31);
     const body = this.sprite.body as Phaser.Physics.Arcade.Body;
@@ -131,7 +134,10 @@ export class Enemy {
     this.strafeTimer -= dt;
     if (this.strafeTimer <= 0) {
       this.strafeDir *= -1;
-      this.strafeTimer = 1.1 + Math.random() * 1.2;
+      this.strafeTimer =
+        this.spec.type === 'cyber_psycho'
+          ? 0.45 + Math.random() * 0.5
+          : 1.1 + Math.random() * 1.2;
     }
 
     // Active telegraph windup before releasing attack
@@ -169,9 +175,10 @@ export class Enemy {
       body.setVelocity(vx, vy);
     } else {
       const perpAngle = angle + (Math.PI / 2) * this.strafeDir;
+      const strafeScale = this.spec.type === 'cyber_psycho' ? 1.0 : 0.68;
       body.setVelocity(
-        Math.cos(perpAngle) * this.spec.speed * 0.68,
-        Math.sin(perpAngle) * this.spec.speed * 0.68,
+        Math.cos(perpAngle) * this.spec.speed * strafeScale,
+        Math.sin(perpAngle) * this.spec.speed * strafeScale,
       );
     }
 
@@ -183,6 +190,11 @@ export class Enemy {
         this.spec.type === 'ens_psymage' && this.attackCount > 0 && this.attackCount % 3 === 2;
       if (this.spec.type === 'ens_psymage') {
         eventBus.emit('audio:sfx', { name: 'psy_charge' });
+      } else if (
+        this.spec.type === 'cyber_psycho' &&
+        (this.attackCount === 0 || Math.random() < 0.45)
+      ) {
+        eventBus.emit('audio:sfx', { name: 'psycho_laugh' });
       }
     }
   }
@@ -207,6 +219,16 @@ export class Enemy {
         }
         this.telegraphGfx.fillStyle(0xc84bff, 0.25 + progress * 0.35);
         this.telegraphGfx.fillCircle(this.x, this.y, 16 + progress * 6);
+      }
+    } else if (this.spec.type === 'cyber_psycho') {
+      // Crimson 3-line pop-out wrist gun burst fan
+      this.telegraphGfx.lineStyle(1.8, 0xff2a4b, 0.32 + progress * 0.6);
+      for (const offset of [-this.spec.spreadRad, 0, this.spec.spreadRad]) {
+        const a = angle + offset;
+        this.telegraphGfx.beginPath();
+        this.telegraphGfx.moveTo(this.x, this.y);
+        this.telegraphGfx.lineTo(this.x + Math.cos(a) * 135, this.y + Math.sin(a) * 135);
+        this.telegraphGfx.strokePath();
       }
     } else if (this.spec.type === 'ens_breacher') {
       // Amber shotgun cone warning

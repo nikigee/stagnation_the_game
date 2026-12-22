@@ -114,6 +114,30 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#1e293b',
     accent: '#ffb000',
   },
+  zhan_ping: {
+    bg: '#16091e',
+    grid: 'rgba(192,132,252,0.18)',
+    skin: '#dfb895',
+    hair: '#18181b',
+    coat: '#334155',
+    accent: '#38bdf8',
+  },
+  cyber_psycho: {
+    bg: '#1f0614',
+    grid: 'rgba(255,0,127,0.2)',
+    skin: '#c89e85',
+    hair: '#ff007f',
+    coat: '#c89e85',
+    accent: '#ff2a4b',
+  },
+  eu_soldier: {
+    bg: '#061520',
+    grid: 'rgba(0,240,255,0.18)',
+    skin: '#1e293b',
+    hair: '#0f172a',
+    coat: '#1e293b',
+    accent: '#00f0ff',
+  },
 };
 
 export function drawCodecPortrait(
@@ -153,20 +177,39 @@ export function drawCodecPortrait(
     ctx.fillRect(24, 44, 28, 3);
     ctx.fillRect(24, 52, 42, 3);
   } else {
-    // Shoulders / Coat
+    // Shoulders / Coat (or shirtless scarred chest for cyber_psycho)
     ctx.fillStyle = pal.coat;
     ctx.beginPath();
     ctx.ellipse(48, 86, 34, 24, 0, Math.PI, 0);
     ctx.fill();
 
-    // Collar highlight
-    ctx.strokeStyle = pal.accent;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(32, 66);
-    ctx.lineTo(48, 78);
-    ctx.lineTo(64, 66);
-    ctx.stroke();
+    if (who === 'cyber_psycho') {
+      // Shirtless scarred chest/neck + erratic chrome cyber-seams
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(26, 70);
+      ctx.lineTo(42, 82);
+      ctx.moveTo(64, 68);
+      ctx.lineTo(54, 80);
+      ctx.stroke();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(32, 65);
+      ctx.lineTo(48, 76);
+      ctx.lineTo(64, 65);
+      ctx.stroke();
+    } else {
+      // Collar highlight
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(32, 66);
+      ctx.lineTo(48, 78);
+      ctx.lineTo(64, 66);
+      ctx.stroke();
+    }
 
     // Neck & Head
     ctx.fillStyle = pal.skin;
@@ -176,10 +219,44 @@ export function drawCodecPortrait(
     ctx.fill();
 
     // Hair / Hood / Helmet
-    ctx.fillStyle = pal.hair;
-    ctx.beginPath();
-    ctx.arc(48, 35, 18, Math.PI, 0);
-    ctx.fill();
+    if (who === 'cyber_psycho') {
+      // Spiked neon #ff007f mohawk
+      ctx.fillStyle = '#ff007f';
+      ctx.beginPath();
+      ctx.moveTo(43, 25);
+      ctx.lineTo(39, 9);
+      ctx.lineTo(46, 17);
+      ctx.lineTo(48, 5);
+      ctx.lineTo(51, 17);
+      ctx.lineTo(57, 10);
+      ctx.lineTo(53, 25);
+      ctx.closePath();
+      ctx.fill();
+      // Shaved chrome-seamed sides
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(31, 31, 4, 10);
+      ctx.fillRect(61, 31, 4, 10);
+    } else if (who === 'eu_soldier') {
+      // Dark tactical EU helmet dome + side armor plates
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(48, 37, 20, Math.PI * 0.95, Math.PI * 0.05);
+      ctx.fill();
+      ctx.fillRect(28, 34, 6, 18);
+      ctx.fillRect(62, 34, 6, 18);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(34, 48, 28, 14);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(48, 37, 19, Math.PI * 1.08, -Math.PI * 0.08);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = pal.hair;
+      ctx.beginPath();
+      ctx.arc(48, 35, 18, Math.PI, 0);
+      ctx.fill();
+    }
 
     if (who === 'elise' || who === 'skye') {
       // Side hair framing
@@ -234,12 +311,67 @@ export function drawCodecPortrait(
       // Thick beard
       ctx.fillStyle = '#451a03';
       ctx.fillRect(35, 49, 26, 11);
+    } else if (who === 'zhan_ping') {
+      // OXXO store pink apron + straps & collar
+      ctx.fillStyle = '#db2777';
+      ctx.fillRect(32, 69, 32, 18);
+      ctx.fillRect(34, 62, 5, 10);
+      ctx.fillRect(57, 62, 5, 10);
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(33, 70, 30, 16);
+      // Subtle psychic temple shimmer
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+      ctx.beginPath();
+      ctx.arc(48, 40, 20, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (who === 'cyber_psycho') {
+      // Erratic chrome face seams
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(33, 35);
+      ctx.lineTo(39, 44);
+      ctx.lineTo(36, 54);
+      ctx.moveTo(63, 36);
+      ctx.lineTo(56, 45);
+      ctx.lineTo(60, 52);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(43, 53, 10, 4);
     }
 
     // Eyes / Cyber-visor
     ctx.fillStyle = pal.accent;
     if (who === 'sav' || who === 'ens') {
       ctx.fillRect(34, 38, 28, 5);
+    } else if (who === 'eu_soldier') {
+      // Glowing cyan tactical visor
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(33, 37, 30, 6);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(36, 39, 24, 2);
+    } else if (who === 'zhan_ping') {
+      // Calm psychic cyan-violet gaze
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(37, 38, 8, 4);
+      ctx.fillRect(51, 38, 8, 4);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(39, 39, 4, 2);
+      ctx.fillRect(53, 39, 4, 2);
+    } else if (who === 'cyber_psycho') {
+      // Cracked red cyberoptics
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(36, 37, 8, 5);
+      ctx.fillRect(52, 37, 8, 5);
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(37, 36);
+      ctx.lineTo(43, 43);
+      ctx.moveTo(57, 36);
+      ctx.lineTo(53, 43);
+      ctx.stroke();
     } else if (who === 'houston') {
       ctx.fillStyle = 'rgba(226,232,240,0.65)';
       ctx.fillRect(36, 39, 9, 2);

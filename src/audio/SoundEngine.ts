@@ -189,6 +189,26 @@ export class SoundEngine {
               this.tone(f, 'triangle', 2.0, 0.028, 700, 'music');
             }
           }
+        } else if (this.mode === 'mitch_confession') {
+          // Slow, melancholy low-passed electric-piano / synth pad motif for Maria's confession
+          if (this.step % 24 === 0) {
+            const pads = [
+              [110, 164.81, 196],      // Am7 pad
+              [87.31, 130.81, 174.61], // Fmaj pad
+              [73.42, 130.81, 164.81], // Dm9 pad
+              [82.41, 123.47, 146.83], // Em7 pad
+            ];
+            const chord = pads[Math.floor(this.step / 24) % pads.length];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 3.0, 0.032, 390, 'music');
+            }
+          }
+          if (this.step % 12 === 6) {
+            const epNotes = [329.63, 293.66, 261.63, 246.94, 220, 261.63, 293.66, 246.94];
+            const note = epNotes[Math.floor(this.step / 12) % epNotes.length];
+            this.tone(note, 'sine', 1.1, 0.026, 650, 'music');
+            this.tone(note * 0.5, 'triangle', 1.2, 0.018, 420, 'music');
+          }
         }
 
         this.step++;
@@ -372,6 +392,24 @@ export class SoundEngine {
         break;
       case 'ui_click':
         this.tone(840, 'triangle', 0.035, 0.07);
+        break;
+      case 'convoy_rumble':
+        this.tone(44, 'sawtooth', 0.65, 0.22, 160);
+        this.tone(62, 'triangle', 0.55, 0.18, 210);
+        this.noise(0.5, 140, 0.14);
+        break;
+      case 'psycho_laugh':
+        this.tone(540, 'sawtooth', 0.07, 0.14, 1600);
+        window.setTimeout(() => this.tone(720, 'square', 0.06, 0.12, 1900), 75);
+        window.setTimeout(() => this.tone(480, 'sawtooth', 0.07, 0.14, 1500), 150);
+        window.setTimeout(() => this.tone(810, 'square', 0.08, 0.13, 2100), 225);
+        window.setTimeout(() => this.tone(390, 'sawtooth', 0.11, 0.12, 1200), 310);
+        break;
+      case 'cash_transfer':
+        this.tone(880, 'sine', 0.08, 0.12, 2400);
+        window.setTimeout(() => this.tone(1174.66, 'triangle', 0.08, 0.12, 2600), 70);
+        window.setTimeout(() => this.tone(1318.51, 'sine', 0.09, 0.12, 2800), 140);
+        window.setTimeout(() => this.tone(1760, 'sine', 0.18, 0.14, 3200), 210);
         break;
     }
   }

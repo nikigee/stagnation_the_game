@@ -404,7 +404,7 @@ export class GrottoController implements LevelController {
       title: 'THE GRIZZLY GROTTO — SURVIVED',
       nextLeadTitle: 'NEXT LEAD: SUITES LA ROSIÈRE (19:30)',
       debriefParagraph:
-        'Before ENS assassins gunned him down, Damian uploaded an unstable anti-Athena bio-tech virus directly into Skye’s neuralware. An encrypted SMS on the ENS burner phone from "Bituitus" directs the cleanup squad to Damian’s apartment at Suites La Rosière (opposite Arasake Noodle Soup) at 19:30.',
+        'Before ENS assassins gunned him down, Damian forcibly uploaded an unidentified, unstable bio-tech virus directly into Skye’s neuralware. With Skye carrying the payload and Verge operative Houston tagging along on the same ENS trail, an encrypted SMS from "Bituitus" directs the cleanup squad to Damian’s apartment at Suites La Rosière (opposite Arasake Noodle Soup) at 19:30.',
       highlights: [
         { label: 'TECH ASSAULT II SMG', value: smgText },
         { label: 'TECHSCANNER', value: scannerText },
@@ -629,7 +629,7 @@ export class GrottoController implements LevelController {
         {
           durationSec: 1.15,
           onStart: () => {
-            combat.spawnFloatingText(320, 455, 'DAMIAN: "DON’T LET THEM BURY ATHENA!"', '#33ff88');
+            combat.spawnFloatingText(320, 455, 'DAMIAN: "DON’T LET THEM BURY IT!"', '#33ff88');
             eventBus.emit('audio:sfx', { name: 'door' });
           },
           onUpdate: (_dt, _el, progress) => {

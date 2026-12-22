@@ -52,6 +52,20 @@ export class SuitesController implements LevelController {
     if (!fromSave && !state.getFlag('suites.introPlayed')) {
       state.setFlag('suites.introPlayed', true);
       dialogue.enqueue(buildIntroCodec());
+    } else if (fromSave && state.getFlag('suites.completed')) {
+      // Returning to a completed Episode 2 save: reopen debrief so player can advance to Ep. 3
+      eventBus.emit('modal:open', {
+        id: 'victory',
+        data: this.getVictorySummary(),
+      });
+    } else if (
+      fromSave &&
+      state.getFlag('suites.ensDefeated') &&
+      state.getFlag('suites.leaderPhoneLooted') &&
+      !state.getFlag('suites.completed')
+    ) {
+      // Returning to a save taken after looting the burner phone but before the debrief fired
+      dialogue.enqueue(buildBurnerPhoneDialogue(this.dialogueCallbacks));
     }
     this.host.saveManager.save(state.serialize());
   }
@@ -72,6 +86,9 @@ export class SuitesController implements LevelController {
         this.host.setPhase('combat');
         eventBus.emit('audio:mode', { mode: 'combat' });
       } else if (state.getFlag('suites.ensDefeated')) {
+        if (!state.getFlag('suites.leaderPhoneLooted') && !state.getFlag('suites.burnerPhoneVisible')) {
+          state.setFlag('suites.burnerPhoneVisible', true);
+        }
         this.host.setPhase(state.getFlag('suites.completed') ? 'victory' : 'postcombat');
       }
     } else if (zoneId === 'floor2_apartment') {
@@ -257,7 +274,7 @@ export class SuitesController implements LevelController {
         }
       }
 
-      // Post-combat ENS Squad Leader Burner Phone
+      // Post-combat ENS Squad Leader Burner Phone (or persistent Ep. 3 debrief/continue trigger)
       if (phase === 'postcombat' && !state.getFlag('suites.leaderPhoneLooted')) {
         list.push({
           id: 'loot_burner_phone',
@@ -275,6 +292,20 @@ export class SuitesController implements LevelController {
             this.host.refreshHUD();
             this.host.dialogue.enqueue(buildBurnerPhoneDialogue(this.dialogueCallbacks));
           },
+        });
+      } else if (
+        (phase === 'postcombat' || phase === 'victory') &&
+        state.getFlag('suites.leaderPhoneLooted')
+      ) {
+        list.push({
+          id: 'reopen_ep2_debrief',
+          x: 455,
+          y: 315,
+          radius: 64,
+          label: 'OPEN DEBRIEF // CONTINUE TO EP. 3',
+          badge: 'NEXT EPISODE',
+          highlightColor: 0x33ff88,
+          action: () => this.completeChapter(),
         });
       }
     } else if (zoneId === 'floor2_apartment') {
@@ -345,7 +376,7 @@ export class SuitesController implements LevelController {
         action: () =>
           this.collectEvidence(
             'server',
-            'Hold on—an evolving ML virus targeting PROJECT: Athena? And it’s spiking memory inside Skye’s head because it can’t traverse the Net yet? Plus an auto-wiping chat with someone called "Hades"... Pull everything.',
+            'Wait a second—PROJECT: Athena? What the hell is Athena, and what does the ENS have to do with it? The virus in Skye’s head was built to stop it, and Damian had an auto-wiping chat with someone called "Hades"... Pull everything.',
           ),
       });
 
@@ -521,6 +552,8 @@ export class SuitesController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
+      nextLevelId: 'act1_oxxo',
+      nextLevelLabel: 'CONTINUE TO EP. 3: OXXO CONVENIENCE STORE ▶',
     };
   }
 

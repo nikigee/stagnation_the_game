@@ -315,6 +315,42 @@ export class TextureFactory {
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
     });
+
+    // OXXO bright scuffed convenience-store linoleum tile
+    createCanvasTex(scene, 'tile_oxxo', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#2d3544';
+      ctx.fillRect(0, 0, w, h);
+      // Alternating subtle linoleum checkerboard
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(0, 0, 32, 32);
+      ctx.fillRect(32, 32, 32, 32);
+      ctx.strokeStyle = 'rgba(255, 79, 216, 0.1)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, 31, 31);
+      ctx.strokeRect(32.5, 32.5, 31, 31);
+      // Scuff marks
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.38)';
+      ctx.beginPath();
+      ctx.moveTo(8, 22);
+      ctx.lineTo(18, 26);
+      ctx.moveTo(42, 12);
+      ctx.lineTo(50, 15);
+      ctx.moveTo(20, 48);
+      ctx.lineTo(31, 45);
+      ctx.stroke();
+    });
+
+    // ENS back-room concrete barracks slab tile
+    createCanvasTex(scene, 'tile_barracks', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#1b1f28';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(14, 18, 6, 4);
+      ctx.fillRect(42, 44, 5, 5);
+    });
   }
 
   private static generateCharacters(scene: Phaser.Scene): void {
@@ -511,6 +547,105 @@ export class TextureFactory {
         weapon: 'shroud',
         visor: true,
       });
+    });
+
+    // Zhan Ping: OXXO pink apron + dark hair + subtle psychic cyan-violet glow
+    createCanvasTex(scene, 'char_zhan_ping', 40, 40, (ctx) => {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(20, 20, 15, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawTopDownHumanoid(ctx, {
+        coat: '#db2777',
+        accent: '#38bdf8',
+        skin: '#dfb895',
+        hair: '#18181b',
+        weapon: 'none',
+      });
+
+      // Apron tie / collar detail
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(22, 13, 4, 14);
+    });
+
+    // Cyber-Psycho: shirtless, neon pink mohawk, chrome cyberarm/cyberleg, pop-out wrist gun
+    createCanvasTex(scene, 'char_cyber_psycho', 40, 40, (ctx) => {
+      const cx = 20;
+      const cy = 20;
+      // Ground drop shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 1, cy + 2, 11, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shirtless torso
+      ctx.fillStyle = '#c89e85';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 9.5, 13.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff007f';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Chrome cyberarm (right arm) & cyberleg accent (left hip)
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(cx + 2, cy + 5, 12, 5);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 6, cy - 12, 6, 4);
+
+      // Pop-out wrist gun barrel
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(cx + 12, cy + 5, 8, 4);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(cx + 17, cy + 6, 4, 2);
+
+      // Head + shaved sides
+      ctx.fillStyle = '#c89e85';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Neon pink mohawk ridge
+      ctx.fillStyle = '#ff007f';
+      ctx.fillRect(cx - 6, cy - 2, 11, 4);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(cx - 4, cy - 1, 7, 2);
+
+      // Red cyberoptic eyes
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(cx + 4, cy - 3.5, 3, 2.5);
+      ctx.fillRect(cx + 4, cy + 1, 3, 2.5);
+    });
+
+    // EU Soldier: dark EU tactical armor + glowing cyan visor
+    createCanvasTex(scene, 'char_eu_soldier', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1e293b',
+        accent: '#00f0ff',
+        skin: '#334155',
+        hair: '#0f172a',
+        weapon: 'rifle',
+        visor: true,
+        bulky: true,
+      });
+    });
+
+    // ENS Recruit: hooded/dark jacket with crimson/violet ENS armband
+    createCanvasTex(scene, 'char_ens_recruit', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#1f1629',
+        accent: '#f43f5e',
+        skin: '#c7a48b',
+        hair: '#18181b',
+        weapon: 'pistol',
+      });
+      // Crimson/violet ENS armband
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(16, 7, 6, 3);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(16, 30, 6, 3);
     });
   }
 
@@ -913,6 +1048,224 @@ export class TextureFactory {
       ctx.fillRect(3, 4, 22, 6);
       ctx.fillStyle = '#33ff88';
       ctx.fillRect(6, 3, 10, 8);
+    });
+
+    // === OXXO & ENS BARRACKS & CONVOY PROPS ===
+    createCanvasTex(scene, 'prop_oxxo_shelf', 116, 22, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(1, 1, w - 2, h - 2);
+      ctx.strokeStyle = '#ff4fd8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      const colors = ['#f43f5e', '#38bdf8', '#fbbf24', '#33ff88', '#c084fc', '#fb923c'];
+      for (let x = 6; x < w - 10; x += 12) {
+        ctx.fillStyle = colors[(x / 6) % colors.length];
+        ctx.fillRect(x, 4, 8, 6);
+        ctx.fillStyle = colors[((x / 6) + 2) % colors.length];
+        ctx.fillRect(x, 12, 8, 6);
+      }
+    });
+
+    createCanvasTex(scene, 'prop_hot_food', 34, 44, (ctx, w, h) => {
+      ctx.fillStyle = '#29181c';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Glowing amber/red heat case ("30% FRESH MEAT" vibe)
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(6, 6, w - 12, h - 14);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(8, 9, 7, 10);
+      ctx.fillRect(19, 9, 7, 10);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(8, 23, 18, 8);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(7, 36, w - 14, 3);
+    });
+
+    createCanvasTex(scene, 'prop_coffee_machine', 30, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, 6, 18, 10);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(8, 8, 5, 3);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(16, 8, 5, 3);
+      // Coffee carafe
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.arc(15, 22, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_bunk_bed', 70, 32, (ctx, w, h) => {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(1, 1, w - 2, h - 2);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      // Mattress
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      // Pillow & crimson/violet blanket
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(6, 6, 14, h - 12);
+      ctx.fillStyle = '#4c1d95';
+      ctx.fillRect(24, 5, w - 30, h - 10);
+      ctx.fillStyle = '#9f1239';
+      ctx.fillRect(24, 5, 10, h - 10);
+    });
+
+    createCanvasTex(scene, 'prop_ens_flag', 32, 42, (ctx, w, h) => {
+      ctx.fillStyle = '#2e1065';
+      ctx.fillRect(3, 3, w - 6, h - 6);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+      // Gallic emblem diamond
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 9);
+      ctx.lineTo(w - 9, h / 2);
+      ctx.lineTo(w / 2, h - 9);
+      ctx.lineTo(9, h / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_vercingetorix_painting', 58, 28, (ctx, w, h) => {
+      // Ornate gold frame
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(1, 1, w - 2, h - 2);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      // Classical dark canvas
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(5, 5, w - 10, h - 10);
+      // Crimson cloak & bronze warrior figure
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(16, 11, 26, 12);
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(29, 12, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(39, 7);
+      ctx.lineTo(43, 21);
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_taxi', 88, 42, (ctx, w, h) => {
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(2, 4, w - 2, h - 2);
+      // Sleek cyber-yellow ZhengDrive body
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = '#0d9488';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      // Teal side racing stripe & roof
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(10, 17, w - 20, 8);
+      // Windshields
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(20, 7, 14, h - 14);
+      ctx.fillRect(54, 7, 12, h - 14);
+      // Glowing roof taxi sign
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(39, 15, 8, 12);
+      // Headlights & taillights
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(w - 6, 7, 3, 7);
+      ctx.fillRect(w - 6, h - 14, 3, 7);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(3, 7, 3, 7);
+      ctx.fillRect(3, h - 14, 3, 7);
+    });
+
+    createCanvasTex(scene, 'prop_eu_tank', 128, 66, (ctx, w, h) => {
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.fillRect(4, 6, w - 12, h - 6);
+      // Armored treads / hover skirts
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, 4, 92, 12);
+      ctx.fillRect(6, h - 16, 92, 12);
+      // Main hull
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(10, 12, 84, h - 24);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(10, 12, 84, h - 24);
+      // Cyan EU tactical stripes
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(16, 15, 16, 4);
+      ctx.fillRect(16, h - 19, 16, 4);
+      // Turret & long cannon barrel (+X)
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(32, 19, 38, h - 38);
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(32, 19, 38, h - 38);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(70, 29, 54, 8);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(118, 30, 6, 6);
+    });
+
+    createCanvasTex(scene, 'prop_eu_apc', 96, 48, (ctx, w, h) => {
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(3, 5, w - 4, h - 4);
+      // Wheels
+      ctx.fillStyle = '#09090b';
+      for (const wx of [14, 42, 70]) {
+        ctx.fillRect(wx, 2, 14, 6);
+        ctx.fillRect(wx, h - 8, 14, 6);
+      }
+      // Armored APC hull
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(6, 6, w - 12, h - 12);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(6, 6, w - 12, h - 12);
+      // Viewport slit & roof hatch
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(w - 18, 14, 5, h - 28);
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(44, h / 2, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_psycho_kia', 44, 28, (ctx) => {
+      // Downed cyber-psycho corpse with failing chrome & sparks
+      drawFallenBody(ctx, '#c89e85', '#ff007f', '#c89e85');
+      // Failing chrome arm & leg plating
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(18, 18, 12, 5);
+      ctx.fillRect(30, 8, 10, 4);
+      // Neon pink mohawk on fallen head
+      ctx.fillStyle = '#ff007f';
+      ctx.fillRect(5, 11, 7, 3);
+      // Failing sparks
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(23, 19, 3, 2);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(14, 9, 3, 2);
     });
   }
 

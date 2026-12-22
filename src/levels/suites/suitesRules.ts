@@ -14,11 +14,11 @@ export function getSuitesObjectiveText(
   phase: LevelPhase,
 ): string {
   if (phase === 'victory') {
-    return 'EPISODE COMPLETE — NEXT LEAD: OXXO CONVENIENCE STORE';
+    return 'EPISODE COMPLETE — PRESS [E] IN LOBBY TO CONTINUE TO EP. 3 (OXXO)';
   }
   if (phase === 'postcombat') {
     return state.getFlag('suites.leaderPhoneLooted')
-      ? 'DEBRIEF COMPLETE — EXPLORE OR RETURN TO MENU'
+      ? 'PRESS [E] IN LOBBY TO OPEN DEBRIEF & CONTINUE TO EP. 3'
       : 'LOOT THE ENS SQUAD LEADER’S BURNER PHONE IN THE LOBBY';
   }
   if (phase === 'combat') {

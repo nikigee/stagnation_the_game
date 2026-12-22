@@ -53,7 +53,10 @@ export type SfxName =
   | 'dash'
   | 'ui_click'
   | 'reload'
-  | 'ricochet';
+  | 'ricochet'
+  | 'convoy_rumble'
+  | 'psycho_laugh'
+  | 'cash_transfer';
 
 export type MusicMode =
   | 'menu'
@@ -62,7 +65,8 @@ export type MusicMode =
   | 'explore'
   | 'apartment'
   | 'combat'
-  | 'victory';
+  | 'victory'
+  | 'mitch_confession';
 
 export interface WeaponSpec {
   id: WeaponId;
@@ -91,7 +95,9 @@ export type EnemyType =
   | 'ens_breacher'
   | 'ens_psymage'
   | 'elise_hostile'
-  | 'laser_turret';
+  | 'laser_turret'
+  | 'cyber_psycho'
+  | 'ens_recruit';
 
 export interface EnemySpec {
   type: EnemyType;
@@ -132,7 +138,10 @@ export type PortraitId =
   | 'kostika'
   | 'elise'
   | 'ens'
-  | 'system';
+  | 'system'
+  | 'zhan_ping'
+  | 'cyber_psycho'
+  | 'eu_soldier';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;

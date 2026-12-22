@@ -3,6 +3,8 @@ import { GROTTO_LEVEL_DEFINITION } from './grotto/grottoMapData';
 import { GrottoController } from './grotto/GrottoController';
 import { SUITES_LEVEL_DEFINITION } from './suites/suitesMapData';
 import { SuitesController } from './suites/SuitesController';
+import { OXXO_LEVEL_DEFINITION } from './oxxo/oxxoMapData';
+import { OxxoController } from './oxxo/OxxoController';
 
 let registered = false;
 
@@ -18,5 +20,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: SUITES_LEVEL_DEFINITION,
     createController: (host) => new SuitesController(host),
+  });
+
+  levelRegistry.register({
+    definition: OXXO_LEVEL_DEFINITION,
+    createController: (host) => new OxxoController(host),
   });
 }

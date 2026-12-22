@@ -287,6 +287,8 @@ export class CombatSystem {
       }
     } else if (spec.type === 'ens_breacher') {
       eventBus.emit('audio:sfx', { name: 'shotgun' });
+    } else if (spec.type === 'cyber_psycho') {
+      eventBus.emit('audio:sfx', { name: 'smg' });
     } else {
       eventBus.emit('audio:sfx', { name: 'pistol' });
     }

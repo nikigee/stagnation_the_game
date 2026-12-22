@@ -510,14 +510,14 @@ export function buildMitchBriefingDialogue(cb: GrottoDialogueCallbacks): Dialogu
       portrait: 'mitch',
       mode: 'npc',
       freq: 'CORNER BOOTH',
-      text: 'I didn’t call you out of retirement for nostalgia. Back in New York, an NYPD corruption probe led me straight into a European psychic syndicate called **Equites Novi Saeculi**—ENS. They’re hunting a runaway American programmer named **Damian**.',
+      text: 'I didn’t call you, Marcus, and Kostika out here for nostalgia. I came to France off the books—NYPD won’t touch this. A hacker named **Damian** supposedly "died" back in the States, then popped right back up in Paris.',
     },
     {
       speaker: 'MITCH',
       portrait: 'mitch',
       mode: 'npc',
       freq: 'CORNER BOOTH',
-      text: 'Damian faked his death in the States and hid out here in Paris with an unfinished bio-tech weapon built to neutralize something called **Athena**. He agreed to meet me here at 6:30 to hand it over—',
+      text: 'Whatever he stumbled onto, a European psychic syndicate called **Equites Novi Saeculi**—ENS—has been sniffing around his trail in America too. I brought us to The Grizzly Grotto because I know Damian frequents this place—',
       onDone: () => cb.onStartAmbushCutscene(),
     },
   ];
@@ -553,14 +553,14 @@ export function buildDamianBodyDialogue(
       portrait: 'damian',
       mode: 'narration',
       freq: 'EVIDENCE',
-      text: 'Damian lies slumped in a dark pool beside the stage speakers, neural interface cable still dangling from his wrist. A frantic status read flashes across the DJ console: **UNFINISHED BIO-TECH VIRUS // TARGET: PROJECT ATHENA // HOST: SKYE_NEURAL_PORT**.',
+      text: 'Damian lies slumped in a dark pool beside the stage speakers, neural interface cable still dangling from his wrist. A frantic status read flashes across the DJ console: **UNFINISHED BIO-TECH VIRUS // DESIGNATION: [REDACTED] // HOST: SKYE_NEURAL_PORT**.',
     },
     {
       speaker: 'SKYE',
       portrait: 'skye',
       mode: 'npc',
       freq: 'DJ STAGE',
-      text: '*Winces sharply* "He grabbed my collar, said \'don’t let ENS bury Athena\', and forced the upload before they opened fire. I can’t purge it—it’s eating through my local memory..."',
+      text: '*Winces sharply* "He grabbed my collar, screamed \'don’t let them bury it\', and forced the upload before they opened fire. I can’t purge it—it’s eating through my local memory..."',
     },
   ];
 
@@ -572,7 +572,7 @@ export function buildDamianBodyDialogue(
       portrait: 'mitch',
       mode: 'npc',
       freq: 'MAIN BAR',
-      text: 'Damian dumped his entire anti-Athena payload straight into Skye’s skull... Check the dead ENS assassins in the lobby—one of them dropped a burner phone. Let’s see where they came from.',
+      text: 'Whatever Damian was building, he just shoved an unstable piece of it straight into Skye’s skull... Check the dead ENS assassins in the lobby—one of them dropped a burner phone. Let’s see where they came from.',
     });
   }
 
@@ -626,7 +626,7 @@ function buildMitchDebriefNodes(cb: GrottoDialogueCallbacks): DialogueNode[] {
       portrait: 'mitch',
       mode: 'npc',
       freq: 'DEBRIEF',
-      text: 'Marcus, Kostika, Skye, and our new Verge observer Houston—you’re rolling with Pliskin. I’ll coordinate over Codec 140.85 and sweep up here before the EU cops lock down the bridge. Move out!',
+      text: 'I hired you, Marcus, and Kostika—not the DJ or that Verge suit—but like it or not, Skye’s carrying whatever Damian uploaded and Houston’s chasing the same ENS lead. You’re rolling together to **Suites La Rosière**. I’ll keep Codec 140.85 open and clean up here before the EU cops lock down the bridge. Move out!',
       onDone: () => cb.onFinishChapter(),
     },
   ];

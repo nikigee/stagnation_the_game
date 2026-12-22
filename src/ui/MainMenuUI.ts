@@ -45,13 +45,13 @@ export class MainMenuUI {
       <div class="menu-shell">
         <div class="menu-hero">
           <div>
-            <div class="menu-kicker">PARIS 2083 // BAY STATE CITY // NEW YORK</div>
+            <div class="menu-kicker">What are you willing to do, renegade?</div>
             <h1 class="menu-title">CYBERPUNK: STAGNATION</h1>
-            <div class="menu-tagline">A 3-Act Cyberpunk Tactical Action-Investigation Adaptation</div>
+            <div class="menu-tagline">A Cyberpunk Adventure</div>
           </div>
           <div class="menu-nav-tabs">
             <button type="button" class="menu-tab-btn ${this.activeTab === 'home' ? 'active' : ''}" data-tab="home">DEPLOY</button>
-            <button type="button" class="menu-tab-btn ${this.activeTab === 'chapters' ? 'active' : ''}" data-tab="chapters">EPISODE SELECT</button>
+            <button type="button" class="menu-tab-btn ${this.activeTab === 'chapters' ? 'active' : ''}" data-tab="chapters">LEVEL SELECT</button>
             <button type="button" class="menu-tab-btn ${this.activeTab === 'briefing' ? 'active' : ''}" data-tab="briefing">CREW &amp; CONTROLS</button>
             <button type="button" class="menu-tab-btn ${this.activeTab === 'settings' ? 'active' : ''}" data-tab="settings">SETTINGS</button>
           </div>
@@ -91,21 +91,21 @@ export class MainMenuUI {
                    <button type="button" class="secondary-btn" id="btn-menu-new">NEW CAMPAIGN — EP. 1: THE GRIZZLY GROTTO</button>`
                 : `<button type="button" class="primary-btn" id="btn-menu-new">DEPLOY: ACT I, EP. 1 (2083)</button>`
             }
-            <button type="button" class="secondary-btn" id="btn-menu-open-chapters">VIEW 3-ACT EPISODE ROADMAP</button>
+            <button type="button" class="secondary-btn" id="btn-menu-open-chapters">LEVEL SELECT</button>
             <button type="button" class="secondary-btn" id="btn-menu-open-settings">AUDIO &amp; DISPLAY SETTINGS</button>
             ${saveInfo}
           </div>
 
           <div class="brief-card">
-            <h3>ACT I (2083) — EP. 1 &amp; EP. 2 PLAYABLE</h3>
+            <h3>ACT I (2083) — EP. 1 – EP. 3 PLAYABLE</h3>
             <p>
               Twenty years after The Incursion, technological progress has flatlined beneath neon rain and megacorp stagnation. You are <b>Iroquois Pliskin</b>—dropping 20,000ft into restricted <b>Paris 2083</b> airspace to meet war buddy Detective Mitch.
             </p>
             <p>
-              <b>Two interconnected episodes:</b> Explore <b>The Grizzly Grotto</b> beside the Seine before an <b>ENS</b> hit squad guns down hacker Damian, then carry your looted gear and clues into <b>Suites La Rosière</b> to uncover <b>PROJECT: Athena</b> and <b>Hades</b>.
+              <b>Three interconnected episodes:</b> Meet Mitch off the books at <b>The Grizzly Grotto</b> where an <b>ENS</b> hit leaves hacker Damian dead and Skye tagged with an unknown virus, follow the trail to <b>Suites La Rosière</b> to uncover what he was trying to stop, then crack <b>OXXO Convenience Store</b> &amp; hear <b>Mitch’s Discovery</b>.
             </p>
             <div class="tag-row">
-              <span class="tag-pill playable">EP. 1 &amp; EP. 2 PLAYABLE</span>
+              <span class="tag-pill playable">EP. 1 – EP. 3 PLAYABLE</span>
               <span class="tag-pill">HALO INTRO CUTSCENE</span>
               <span class="tag-pill">MGS CODEC 140.85</span>
               <span class="tag-pill">GEAR CARRYOVER</span>
@@ -145,14 +145,16 @@ export class MainMenuUI {
       const acts = [1, 2, 3] as const;
       body.innerHTML = acts
         .map((act) => {
-          const chapters = CAMPAIGN_CHAPTERS.filter((c) => c.act === act);
-          const heading = chapters[0]?.actTitle ?? `ACT ${act}`;
-          const cards = chapters
+          const episodes = CAMPAIGN_CHAPTERS.filter(
+            (c) => c.act === act && c.status === 'playable',
+          );
+          if (episodes.length === 0) return '';
+          const heading = episodes[0]?.actTitle ?? `ACT ${act}`;
+          const cards = episodes
             .map((ch) => {
-              const isPlayable = ch.status === 'playable';
               const completed = save?.completedLevels.includes(ch.id);
               return `
-                <div class="chapter-card ${isPlayable ? 'playable' : 'locked'}">
+                <div class="chapter-card playable">
                   <div>
                     <div class="chapter-meta">EP. ${String(ch.chapterNumber).padStart(2, '0')} // ${ch.timestamp}</div>
                     <h4>${ch.title}${completed ? ' ✓' : ''}</h4>
@@ -160,18 +162,14 @@ export class MainMenuUI {
                     <p class="chapter-desc">${ch.summary}</p>
                   </div>
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
-                    <span class="tag-pill ${isPlayable ? 'playable' : 'locked'}">
-                      ${isPlayable ? 'PLAYABLE NOW' : 'IN DEVELOPMENT'}
-                    </span>
+                    <span class="tag-pill playable">PLAYABLE NOW</span>
                     ${
-                      isPlayable
-                        ? ch.id === 'act1_halo_grotto'
-                          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
-                               <button type="button" class="primary-btn" style="padding:7px 12px; font-size:11px;" data-launch-cinematic="${ch.id}">LAUNCH (INTRO)</button>
-                               <button type="button" class="secondary-btn" style="padding:7px 10px; font-size:11px;" data-launch-level="${ch.id}">SKIP TO BAR</button>
-                             </div>`
-                          : `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch-level="${ch.id}">LAUNCH</button>`
-                        : ''
+                      ch.id === 'act1_halo_grotto'
+                        ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+                             <button type="button" class="primary-btn" style="padding:7px 12px; font-size:11px;" data-launch-cinematic="${ch.id}">LAUNCH (INTRO)</button>
+                             <button type="button" class="secondary-btn" style="padding:7px 10px; font-size:11px;" data-launch-level="${ch.id}">SKIP TO BAR</button>
+                           </div>`
+                        : `<button type="button" class="primary-btn" style="padding:7px 14px; font-size:11px;" data-launch-level="${ch.id}">LAUNCH</button>`
                     }
                   </div>
                 </div>

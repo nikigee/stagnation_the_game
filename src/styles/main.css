@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Ethnocentric';
+  src: url('../assets/Ethnocentric-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --neon-red: #ff2a4b;
   --neon-cyan: #00f0ff;
@@ -344,8 +352,11 @@ body.cinematic-mode #cutscene-skip {
 
 .menu-title {
   margin: 0;
-  font-size: clamp(28px, 4.8vw, 52px);
-  letter-spacing: 4px;
+  font-family: 'Ethnocentric', 'Courier New', monospace;
+  font-weight: 400;
+  font-size: clamp(22px, 3.6vw, 40px);
+  letter-spacing: 2px;
+  line-height: 1.1;
   color: #fff;
   text-shadow: 0 0 26px rgba(255, 42, 75, 0.8), 0 0 8px rgba(0, 240, 255, 0.35);
 }
@@ -1013,6 +1024,18 @@ body.cinematic-mode #cutscene-skip {
   background: rgba(255, 42, 75, 0.2);
   color: var(--neon-red);
   border: 1px solid var(--neon-red);
+}
+
+.party-status.absent {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+  border: 1px solid #64748b;
+}
+
+.party-status.injured {
+  background: rgba(255, 176, 0, 0.16);
+  color: var(--neon-amber);
+  border: 1px solid var(--neon-amber);
 }
 
 .summary-box {

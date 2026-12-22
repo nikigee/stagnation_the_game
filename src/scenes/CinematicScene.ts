@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { LevelId } from '@/core/Types';
+import type { LevelId, VictorySummaryData } from '@/core/Types';
 import { getAppServices } from '@/core/AppContext';
 import { eventBus } from '@/core/EventBus';
 import {
@@ -8,10 +8,17 @@ import {
   type CinematicBeat,
   type CinematicStageId,
 } from '@/data/dialogues/openingCinematicData';
+import {
+  buildMitchDiscoveryBeats,
+  flattenMitchDiscoveryNodes,
+  type MitchDiscoveryBeat,
+  type MitchDiscoveryStageId,
+} from '@/data/dialogues/mitchDiscoveryCinematicData';
 
 export interface CinematicSceneInitData {
-  cinematicId?: 'ch1_intro';
+  cinematicId?: 'ch1_intro' | 'ep3_mitch_discovery';
   nextLevelId?: LevelId;
+  victoryData?: VictorySummaryData;
 }
 
 interface StreakParticle {
@@ -31,12 +38,13 @@ interface BokehSpot {
 }
 
 /**
- * MGS / Kojima-inspired opening cutscene rendered across 5 procedural visual stages
- * plus a final ACT I // CHAPTER 01 title card, driven by DialogueSystem beats.
+ * MGS / Kojima-inspired cutscenes rendered across procedural visual stages
+ * and driven by DialogueSystem beats ('ch1_intro' & 'ep3_mitch_discovery').
  */
 export class CinematicScene extends Phaser.Scene {
+  private cinematicId: 'ch1_intro' | 'ep3_mitch_discovery' = 'ch1_intro';
   private nextLevelId: LevelId = 'act1_halo_grotto';
-  private currentStage: CinematicStageId = 'era_optimism_decline';
+  private currentStage: CinematicStageId | MitchDiscoveryStageId = 'era_optimism_decline';
   private currentCue = 'optimism';
   private finished = false;
 
@@ -55,6 +63,12 @@ export class CinematicScene extends Phaser.Scene {
   private memoryHeaderText!: Phaser.GameObjects.Text;
   private memoryDossierTexts: Phaser.GameObjects.Text[] = [];
 
+  // Episode 3 Mitch Discovery stage labels
+  private ep3DgsiLabels: Phaser.GameObjects.Text[] = [];
+  private ep3MariaHeaderText!: Phaser.GameObjects.Text;
+  private ep3AthenaTagText!: Phaser.GameObjects.Text;
+  private ep3TransferBadgeText!: Phaser.GameObjects.Text;
+
   private titleKickerText!: Phaser.GameObjects.Text;
   private titleMainText!: Phaser.GameObjects.Text;
   private titleSubText!: Phaser.GameObjects.Text;
@@ -69,9 +83,16 @@ export class CinematicScene extends Phaser.Scene {
   }
 
   init(data?: CinematicSceneInitData): void {
-    this.nextLevelId = data?.nextLevelId ?? 'act1_halo_grotto';
-    this.currentStage = 'era_optimism_decline';
-    this.currentCue = 'optimism';
+    this.cinematicId = data?.cinematicId ?? 'ch1_intro';
+    this.nextLevelId =
+      data?.nextLevelId ??
+      (this.cinematicId === 'ep3_mitch_discovery' ? 'act1_oxxo' : 'act1_halo_grotto');
+    this.currentStage =
+      this.cinematicId === 'ep3_mitch_discovery'
+        ? 'mitch_dgsi_mystery'
+        : 'era_optimism_decline';
+    this.currentCue =
+      this.cinematicId === 'ep3_mitch_discovery' ? 'dgsi_mystery' : 'optimism';
     this.finished = false;
     this.totalTime = 0;
     this.stageTime = 0;
@@ -85,7 +106,9 @@ export class CinematicScene extends Phaser.Scene {
     eventBus.emit('hud:visible', { visible: false });
     eventBus.emit('cutscene:active', { active: true });
     eventBus.emit('audio:mode', { mode: 'cinematic' });
-    eventBus.emit('audio:rain', { level: 0.03 });
+    eventBus.emit('audio:rain', {
+      level: this.cinematicId === 'ep3_mitch_discovery' ? 0.055 : 0.03,
+    });
 
     this.cameras.main.setBackgroundColor('#03050a');
     this.stageGfx = this.add.graphics().setDepth(10);
@@ -104,12 +127,22 @@ export class CinematicScene extends Phaser.Scene {
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
 
-    const beats = buildOpeningCinematicBeats();
-    const nodes = flattenOpeningCinematicNodes(beats, {
-      onStageChange: (beat) => this.applyBeat(beat),
-      onComplete: () => this.finishCinematic(),
-    });
-    services.dialogue.enqueue(nodes);
+    if (this.cinematicId === 'ep3_mitch_discovery') {
+      const beats = buildMitchDiscoveryBeats();
+      const nodes = flattenMitchDiscoveryNodes(beats, {
+        onStageChange: (beat) => this.applyBeat(beat),
+        onGrantTransfer: () => this.grantMitchTransfer(),
+        onComplete: () => this.finishCinematic(),
+      });
+      services.dialogue.enqueue(nodes);
+    } else {
+      const beats = buildOpeningCinematicBeats();
+      const nodes = flattenOpeningCinematicNodes(beats, {
+        onStageChange: (beat) => this.applyBeat(beat),
+        onComplete: () => this.finishCinematic(),
+      });
+      services.dialogue.enqueue(nodes);
+    }
   }
 
   private createStageLabels(): void {
@@ -224,7 +257,68 @@ export class CinematicScene extends Phaser.Scene {
         .setVisible(false),
     );
 
-    // Stage 6: Kojima-style Title Card
+    // Episode 3: Mitch's Discovery labels
+    const ep3Specs = [
+      { text: 'OXXO // 奥克索 [BACK ALLEY]', color: '#ff4fd8' },
+      { text: 'DGSI ANOMALY // UNCHECKED GROWTH', color: '#00f0ff' },
+      { text: 'ENS NETWORK [FRANCE]', color: '#ff2a4b' },
+      { text: 'PROTECTOR // [REDACTED]', color: '#ffb000' },
+    ];
+    this.ep3DgsiLabels = ep3Specs.map((spec) =>
+      this.add
+        .text(0, 0, spec.text, {
+          fontFamily: mono,
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: spec.color,
+          backgroundColor: 'rgba(6, 9, 16, 0.82)',
+          padding: { x: 6, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(26)
+        .setVisible(false),
+    );
+
+    this.ep3MariaHeaderText = this.add
+      .text(0, 0, 'NYPD ARCHIVE // MARIA & UNBORN SON', {
+        fontFamily: mono,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#c84bff',
+        backgroundColor: 'rgba(8, 10, 18, 0.84)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep3AthenaTagText = this.add
+      .text(0, 0, 'SHARED LINK // PROJECT: ATHENA', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#00f0ff',
+        backgroundColor: 'rgba(6, 12, 20, 0.82)',
+        padding: { x: 8, y: 3 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep3TransferBadgeText = this.add
+      .text(0, 0, '+€2,000 CREDITS TRANSFERRED', {
+        fontFamily: mono,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#33ff88',
+        backgroundColor: 'rgba(4, 18, 12, 0.9)',
+        padding: { x: 14, y: 6 },
+      })
+      .setOrigin(0.5)
+      .setDepth(28)
+      .setVisible(false);
+
+    // Stage 6 / Ep. 3 Outro: Kojima-style Title Card
     this.titleKickerText = this.add
       .text(0, 0, 'ACT I // EPISODE 01', {
         fontFamily: mono,
@@ -308,8 +402,20 @@ export class CinematicScene extends Phaser.Scene {
       txt.setPosition(cx + 120, cy - 26 + i * 30);
     });
 
+    if (this.ep3DgsiLabels.length >= 4) {
+      const spreadX = Math.min(200, w * 0.24);
+      this.ep3DgsiLabels[0].setPosition(cx - spreadX, cy - 72);
+      this.ep3DgsiLabels[1].setPosition(cx + spreadX * 0.65, cy - 76);
+      this.ep3DgsiLabels[2].setPosition(cx + spreadX * 0.2, cy - 6);
+      this.ep3DgsiLabels[3].setPosition(cx + spreadX * 0.78, cy + 56);
+    }
+
+    this.ep3MariaHeaderText.setPosition(cx, cy - 78);
+    this.ep3AthenaTagText.setPosition(cx, cy + 68);
+    this.ep3TransferBadgeText.setPosition(cx, cy);
+
     this.titleKickerText.setPosition(cx, cy - 56);
-    this.titleMainText.setFontSize(w < 680 ? '26px' : '40px');
+    this.titleMainText.setFontSize(w < 680 ? '24px' : '38px');
     this.titleMainText.setPosition(cx, cy - 10);
     this.titleSubText.setPosition(cx, cy + 40);
   }
@@ -356,7 +462,7 @@ export class CinematicScene extends Phaser.Scene {
     this.layoutLabels();
   }
 
-  private applyBeat(beat: CinematicBeat): void {
+  private applyBeat(beat: CinematicBeat | MitchDiscoveryBeat): void {
     this.currentStage = beat.stage;
     this.currentCue = beat.cue ?? '';
     this.stageTime = 0;
@@ -373,6 +479,19 @@ export class CinematicScene extends Phaser.Scene {
       }
     }
 
+    if (beat.stage === 'ep3_title_outro') {
+      this.titleKickerText.setText(beat.hud.kicker);
+      this.titleMainText.setText(beat.hud.title);
+      this.titleSubText.setText(beat.hud.subtitle);
+    } else if (beat.stage === 'title_card') {
+      this.titleKickerText.setText('ACT I // EPISODE 01');
+      this.titleMainText.setText('THE GRIZZLY GROTTO');
+      this.titleSubText.setText('PARIS, 2083 — TUESDAY, 6:21 PM');
+    }
+
+    if ('musicMode' in beat && beat.musicMode) {
+      eventBus.emit('audio:mode', { mode: beat.musicMode });
+    }
     if (beat.sfx) {
       eventBus.emit('audio:sfx', { name: beat.sfx });
     }
@@ -387,13 +506,19 @@ export class CinematicScene extends Phaser.Scene {
       subtitle: beat.hud.subtitle,
       telemetry: beat.hud.telemetry,
       canSkip: true,
+      skipLabel:
+        this.cinematicId === 'ep3_mitch_discovery'
+          ? '[TAB] SKIP CUTSCENE ▶▶'
+          : '[TAB] SKIP INTRO ▶▶',
     });
 
     this.syncStageLabelVisibility();
   }
 
   private syncStageLabelVisibility(): void {
-    const showMap = this.currentStage === 'era_optimism_decline';
+    const isCh1 = this.cinematicId === 'ch1_intro';
+
+    const showMap = isCh1 && this.currentStage === 'era_optimism_decline';
     const isDecline = this.currentCue === 'decline';
     this.mapLabels.forEach((lbl, idx) => {
       if (!showMap) {
@@ -408,7 +533,7 @@ export class CinematicScene extends Phaser.Scene {
       }
     });
 
-    const showCorp = this.currentStage === 'era_incursion_stagnation';
+    const showCorp = isCh1 && this.currentStage === 'era_incursion_stagnation';
     const isStagnation = this.currentCue === 'stagnation';
     this.corpLabels.forEach((lbl, idx) => {
       if (!showCorp) {
@@ -418,17 +543,26 @@ export class CinematicScene extends Phaser.Scene {
       lbl.setVisible(idx < 3 ? isStagnation : true);
     });
 
-    const showHalo = this.currentStage === 'halo_jump';
+    const showHalo = isCh1 && this.currentStage === 'halo_jump';
     this.haloAltimeterText.setVisible(showHalo);
     this.haloStatusText.setVisible(showHalo);
 
-    const showMemory = this.currentStage === 'memory_mitch';
+    const showMemory = isCh1 && this.currentStage === 'memory_mitch';
     this.memoryHeaderText.setVisible(showMemory);
     this.memoryDossierTexts.forEach((lbl) =>
       lbl.setVisible(showMemory && this.currentCue === 'dossier'),
     );
 
-    const showTitle = this.currentStage === 'title_card';
+    const showEp3Dgsi = !isCh1 && this.currentStage === 'mitch_dgsi_mystery';
+    this.ep3DgsiLabels.forEach((lbl) => lbl.setVisible(showEp3Dgsi));
+
+    const showEp3Maria = !isCh1 && this.currentStage === 'mitch_maria_confession';
+    this.ep3MariaHeaderText.setVisible(showEp3Maria);
+    this.ep3AthenaTagText.setVisible(showEp3Maria);
+    this.ep3TransferBadgeText.setVisible(showEp3Maria && this.currentCue === 'transfer');
+
+    const showTitle =
+      this.currentStage === 'title_card' || this.currentStage === 'ep3_title_outro';
     this.titleKickerText.setVisible(showTitle);
     this.titleMainText.setVisible(showTitle);
     this.titleSubText.setVisible(showTitle);
@@ -458,7 +592,14 @@ export class CinematicScene extends Phaser.Scene {
       case 'memory_mitch':
         this.renderMemoryMitch(dt);
         break;
+      case 'mitch_dgsi_mystery':
+        this.renderMitchDgsiMystery(dt);
+        break;
+      case 'mitch_maria_confession':
+        this.renderMitchMariaConfession(dt);
+        break;
       case 'title_card':
+      case 'ep3_title_outro':
         this.renderTitleCard();
         break;
     }
@@ -797,6 +938,163 @@ export class CinematicScene extends Phaser.Scene {
     this.overlayGfx.fillCircle(cx - 85, cy + 22, 6);
   }
 
+  private renderMitchDgsiMystery(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    const spreadX = Math.min(200, w * 0.24);
+
+    // Rain-drenched neon-pink back alley behind OXXO
+    this.stageGfx.fillStyle(0x07060e, 0.96);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Alley brick wall & wet puddle reflections on left
+    const wallX = cx - spreadX - 110;
+    const wallY = cy - 98;
+    const wallW = 220;
+    const wallH = 195;
+    this.stageGfx.fillStyle(0x130b1c, 0.95);
+    this.stageGfx.fillRect(wallX, wallY, wallW, wallH);
+    this.stageGfx.lineStyle(2, 0xff4fd8, 0.55);
+    this.stageGfx.strokeRect(wallX, wallY, wallW, wallH);
+
+    // Neon-pink OXXO alley spill light
+    const neonPulse = 0.22 + 0.14 * Math.sin(this.totalTime * 4.5);
+    this.stageGfx.fillStyle(0xff4fd8, neonPulse);
+    this.stageGfx.fillCircle(cx - spreadX, cy - 34, 72);
+    this.stageGfx.fillStyle(0xff4fd8, neonPulse * 0.55);
+    this.stageGfx.fillEllipse(cx - spreadX, cy + 78, 180, 32);
+
+    // Dumpster silhouette & standing silhouettes (Mitch & Pliskin)
+    this.stageGfx.fillStyle(0x1c2536, 0.95);
+    this.stageGfx.fillRect(wallX + 22, cy + 16, 68, 42);
+    this.stageGfx.lineStyle(1, 0x475569, 0.7);
+    this.stageGfx.strokeRect(wallX + 22, cy + 16, 68, 42);
+
+    this.stageGfx.fillStyle(0x94a3b8, 0.85);
+    this.stageGfx.fillCircle(cx - spreadX + 18, cy + 32, 9);
+    this.stageGfx.fillStyle(0x00f0ff, 0.85);
+    this.stageGfx.fillCircle(cx - spreadX + 52, cy + 36, 9);
+
+    // DGSI Intelligence Network Graph Overlay on right
+    const panelX = cx - 10;
+    const panelY = cy - 98;
+    const panelW = Math.min(340, w * 0.44);
+    const panelH = 195;
+    this.stageGfx.fillStyle(0x060d18, 0.88);
+    this.stageGfx.fillRect(panelX, panelY, panelW, panelH);
+    this.stageGfx.lineStyle(1.5, 0x00f0ff, 0.55);
+    this.stageGfx.strokeRect(panelX, panelY, panelW, panelH);
+
+    const ensNode = { x: cx + spreadX * 0.2, y: cy - 6 };
+    const protNode = { x: cx + spreadX * 0.78, y: cy + 56 };
+    const subNodes = [
+      { x: panelX + 42, y: cy - 42 },
+      { x: panelX + 54, y: cy + 54 },
+      { x: panelX + panelW - 56, y: cy - 38 },
+    ];
+
+    this.overlayGfx.lineStyle(1.5, 0xff2a4b, 0.7);
+    for (const sn of subNodes) {
+      this.overlayGfx.lineBetween(ensNode.x, ensNode.y, sn.x, sn.y);
+      this.overlayGfx.fillStyle(0xff2a4b, 0.75);
+      this.overlayGfx.fillCircle(sn.x, sn.y, 4);
+    }
+
+    const linkPulse = 0.45 + 0.5 * Math.abs(Math.sin(this.totalTime * 3.5));
+    this.overlayGfx.lineStyle(2, 0xffb000, linkPulse);
+    this.overlayGfx.lineBetween(ensNode.x, ensNode.y, protNode.x, protNode.y);
+
+    this.overlayGfx.fillStyle(0xff2a4b, 0.9);
+    this.overlayGfx.fillCircle(ensNode.x, ensNode.y, 8);
+    this.overlayGfx.lineStyle(2, 0xffb000, 0.9);
+    this.overlayGfx.strokeCircle(protNode.x, protNode.y, 10 + linkPulse * 10);
+
+    // Rain streaks
+    this.overlayGfx.lineStyle(1, 0xa8d8ff, 0.28);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.18 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+  }
+
+  private renderMitchMariaConfession(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    const isTransfer = this.currentCue === 'transfer';
+
+    // Subway platform memory backdrop
+    this.stageGfx.fillStyle(0x050710, 0.96);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Subway tunnel arches / platform pillars
+    this.stageGfx.lineStyle(1.5, 0x334155, 0.45);
+    for (let i = -2; i <= 2; i++) {
+      const px = cx + i * 130;
+      this.stageGfx.strokeRect(px - 14, cy - 108, 28, 176);
+    }
+
+    // Platform edge warning strip
+    this.stageGfx.fillStyle(0x0d1524, 0.95);
+    this.stageGfx.fillRect(0, cy + 44, w, 32);
+    this.stageGfx.fillStyle(0xffb000, 0.55);
+    this.stageGfx.fillRect(0, cy + 42, w, 4);
+
+    // Receding subway tracks into tunnel vanishing point
+    const vpX = cx;
+    const vpY = cy - 26;
+    this.stageGfx.lineStyle(2, 0x475569, 0.75);
+    this.stageGfx.lineBetween(vpX - 28, vpY, cx - 260, cy + 42);
+    this.stageGfx.lineBetween(vpX + 28, vpY, cx + 260, cy + 42);
+
+    // Ties across rails
+    this.stageGfx.lineStyle(1, 0x334155, 0.65);
+    for (let t = 0; t < 7; t++) {
+      const ratio = ((t / 7 + (this.totalTime * 0.45) % (1 / 7)) % 1);
+      const yPos = vpY + ratio * (cy + 40 - vpY);
+      const halfSpan = 28 + ratio * 230;
+      this.stageGfx.lineBetween(vpX - halfSpan, yPos, vpX + halfSpan, yPos);
+    }
+
+    // Oncoming train dual headlight beams sweeping forward
+    const beamPulse = 0.55 + 0.45 * Math.sin(this.totalTime * 3.1);
+    const beamSpread = 95 + Math.sin(this.totalTime * 1.4) * 14;
+    this.overlayGfx.fillStyle(0xe2e8f0, 0.14 * beamPulse);
+    this.overlayGfx.fillTriangle(vpX - 18, vpY, cx - beamSpread, cy + 56, cx - 10, cy + 56);
+    this.overlayGfx.fillTriangle(vpX + 18, vpY, cx + 10, cy + 56, cx + beamSpread, cy + 56);
+    this.overlayGfx.fillStyle(0xffffff, 0.85 * beamPulse);
+    this.overlayGfx.fillCircle(vpX - 18, vpY, 6 + beamPulse * 3);
+    this.overlayGfx.fillCircle(vpX + 18, vpY, 6 + beamPulse * 3);
+
+    // Melancholic violet memory halo
+    this.overlayGfx.lineStyle(1.5, 0xc84bff, 0.35);
+    this.overlayGfx.strokeCircle(cx, cy - 12, 74 + Math.sin(this.totalTime * 2) * 8);
+
+    // Rain streaks
+    this.overlayGfx.lineStyle(1, 0xa8d8ff, 0.22);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.18 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+
+    // +€2,000 Credits confirmation pulse during Beat 3
+    if (isTransfer) {
+      const pulseR = 46 + ((this.stageTime * 90) % 72);
+      const ringAlpha = Math.max(0.15, 0.9 - (pulseR - 46) / 80);
+      this.overlayGfx.lineStyle(2.5, 0x33ff88, ringAlpha);
+      this.overlayGfx.strokeCircle(cx, cy, pulseR);
+      this.overlayGfx.lineStyle(2, 0x33ff88, 0.85);
+      this.overlayGfx.strokeRect(cx - 170, cy - 26, 340, 52);
+    }
+  }
+
   private renderTitleCard(): void {
     const { cx, cy, w } = this.getStageCenter();
     const fade = Math.min(1, this.stageTime * 1.4);
@@ -812,6 +1110,19 @@ export class CinematicScene extends Phaser.Scene {
     this.overlayGfx.lineBetween(cx - lineW * 0.5, cy + 20, cx + lineW * 0.5, cy + 20);
   }
 
+  private grantMitchTransfer(): void {
+    const services = getAppServices();
+    if (!services.state.getFlag('oxxo.mitchTransferGranted')) {
+      services.state.setFlag('oxxo.mitchTransferGranted', true);
+      services.state.addCredits(2000);
+      services.state.unlockLore('maria_mitch_wife');
+      eventBus.emit('toast:show', {
+        text: '+€2,000 EUROCREDITS TRANSFERRED BY MITCH',
+        color: '#33ff88',
+      });
+    }
+  }
+
   private skipCinematic(): void {
     this.finishCinematic();
   }
@@ -821,6 +1132,23 @@ export class CinematicScene extends Phaser.Scene {
     this.finished = true;
 
     const services = getAppServices();
+
+    if (this.cinematicId === 'ep3_mitch_discovery') {
+      this.grantMitchTransfer();
+      services.state.setFlag('oxxo.completed', true);
+      services.state.setFlag('oxxo.pendingVictoryModal', true);
+      services.state.markLevelCompleted('act1_oxxo');
+      services.saveManager.save(services.state.serialize());
+
+      services.dialogue.clear();
+      eventBus.emit('cinematic:hud', { visible: false });
+      eventBus.emit('cutscene:active', { active: false });
+      document.body.classList.remove('cinematic-mode');
+      document.getElementById('cinematic-hud')?.classList.add('hidden');
+      this.scene.start('LevelScene', { levelId: 'act1_oxxo', fromSave: true });
+      return;
+    }
+
     services.dialogue.clear();
     eventBus.emit('cinematic:hud', { visible: false });
     eventBus.emit('cutscene:active', { active: false });

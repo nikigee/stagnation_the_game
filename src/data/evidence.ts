@@ -1,7 +1,7 @@
 import type { EvidenceItem, LoreEntry } from '@/core/Types';
 
 export const EVIDENCE_LIST: EvidenceItem[] = [
-  // ================= CH. 1 — THE GRIZZLY GROTTO =================
+  // ================= EP. 1 — THE GRIZZLY GROTTO =================
   {
     id: 'grotto_cctv',
     levelId: 'act1_halo_grotto',
@@ -27,10 +27,10 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     levelId: 'act1_halo_grotto',
     order: 3,
     shortTitle: 'Damian’s Emergency Upload',
-    title: '3. Damian’s Corpse — Unfinished Bio-Tech Virus Transfer',
+    title: '3. Damian’s Corpse — Unidentified Bio-Tech Virus Transfer',
     detail:
-      'Before ENS assassins gunned him down beside the DJ stage, runaway programmer Damian forcibly jacked his cable into Skye’s neural port—dumping an unstable, unfinished bio-tech virus built against something called "Athena".',
-    loreUnlocks: ['damian_hacker', 'project_athena'],
+      'Before ENS assassins gunned him down beside the DJ stage, runaway programmer Damian forcibly jacked his cable into Skye’s neural port—dumping an unstable, unfinished bio-tech virus whose purpose remains unknown.',
+    loreUnlocks: ['damian_hacker'],
   },
   {
     id: 'grotto_ens_phone',
@@ -43,7 +43,7 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     loreUnlocks: ['suites_la_rosiere', 'ens'],
   },
 
-  // ================= CH. 2 — SUITES LA ROSIÈRE =================
+  // ================= EP. 2 — SUITES LA ROSIÈRE =================
   {
     id: 'server',
     levelId: 'act1_suites_la_rosiere',
@@ -92,6 +92,47 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     detail:
       'Hand-scribbled margin notes: the virus cannot be deleted or forcefully purged externally. It will only execute its internal self-destruct code once it finds a direct path to PROJECT: Athena and terminates the process.',
     loreUnlocks: ['project_athena'],
+  },
+
+  // ================= EP. 3 — OXXO CONVENIENCE STORE =================
+  {
+    id: 'oxxo_houston_stance',
+    levelId: 'act1_oxxo',
+    order: 1,
+    shortTitle: 'Verge Interrogation — Houston’s Stance',
+    title: '1. Verge Interrogation — Houston’s Stance',
+    detail:
+      'After Kostika’s arrest outside Suites La Rosière, Pliskin pressed Verge operative Houston on his motives. Houston admitted Verge has been tracking ENS anomalies independently—leaving his standing with the Renegades defined by Pliskin’s judgment.',
+  },
+  {
+    id: 'oxxo_psycho_chrome',
+    levelId: 'act1_oxxo',
+    order: 2,
+    shortTitle: 'Cyber-Psycho — Failing Augments & Wrist Gun',
+    title: '2. Cyber-Psycho — Failing Augments & Wrist Gun',
+    detail:
+      'Neutralized inside OXXO after an EU Military convoy stopped for free coffee. Post-combat diagnostics reveal cascading humanity loss across mismatched chrome: Cyberarm, Cyberleg, Techhair, cracked Cyberoptic Eyes, and a military-grade pop-out wrist gun.',
+    loreUnlocks: ['cyberpsychosis_2083'],
+  },
+  {
+    id: 'oxxo_vercingetorix_painting',
+    levelId: 'act1_oxxo',
+    order: 3,
+    shortTitle: 'ENS Barracks — Vercingetorix Painting & La Pitt Flyers',
+    title: '3. ENS Barracks — Vercingetorix Painting & La Pitt Flyers',
+    detail:
+      'Inside the hidden ENS safe house behind OXXO: a towering oil painting of Gallic chieftain Vercingetorix hangs above metal bunks beside stacks of flyers recruiting disenfranchised French citizens to "La Pitt" in the East Side Combat Zone.',
+    loreUnlocks: ['vercingetorix_gallic', 'la_pitt_combat_zone'],
+  },
+  {
+    id: 'oxxo_ping_intel',
+    levelId: 'act1_oxxo',
+    order: 4,
+    shortTitle: 'Zhan Ping’s Confession — ENS Structure & Old Gods',
+    title: '4. Zhan Ping’s Confession — ENS Structure & Old Gods',
+    detail:
+      'Using the "No-week Special" / "Caesar" passphrase broke shopkeeper Zhan Ping’s cover. He revealed ENS casts the EU as modern Rome and France as Gaul, relies on Shroud psychics, worships Gallic Old Gods Toutatis and Dis Pater, and funnels recruits through Bituitus at La Pitt.',
+    loreUnlocks: ['vercingetorix_gallic', 'old_gods_shroud', 'la_pitt_combat_zone'],
   },
 ];
 
@@ -185,7 +226,7 @@ export const LORE_ENTRIES: LoreEntry[] = [
     category: 'tech',
     title: 'PROJECT: Athena',
     summary:
-      'A classified superweapon or AI that obsessed Damian in hiding. Sparse notes hint it was "his mistake"—and that the virus lodged in Skye’s head is the only weapon built to neutralize it.',
+      'A name pulled from Damian’s Suite La Rosière terminal. What Athena actually is—a weapon, a black project, something worse—and why the ENS wants it buried remain complete mysteries.',
   },
   {
     id: 'hades',
@@ -221,6 +262,41 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Techscanner & Kibble',
     summary:
       'Techscanners are handheld diagnostic microcomps capable of probing electronics and schematics. Kibble is the mass-produced nutrient paste that looks, smells, and tastes suspiciously like dry pet food.',
+  },
+  {
+    id: 'vercingetorix_gallic',
+    category: 'person',
+    title: 'Vercingetorix & The New Gaul Doctrine',
+    summary:
+      'Ancient Gallic chieftain Vercingetorix united warring tribes against Julius Caesar’s Roman legions. Equites Novi Saeculi (ENS) casts the federalized European Union as modern Rome and France as occupied Gaul—rallying behind a new masked leader bearing Vercingetorix’s name.',
+  },
+  {
+    id: 'old_gods_shroud',
+    category: 'faction',
+    title: 'Old Gods of The Shroud (Toutatis & Dis Pater)',
+    summary:
+      'ENS initiates believe psychic entities dwelling within The Shroud are the ancient Gallic gods reborn—chiefly Toutatis, protector of the tribe, and Dis Pater, lord of the underworld. ENS psy-mages channel these manifestations directly into combat.',
+  },
+  {
+    id: 'la_pitt_combat_zone',
+    category: 'location',
+    title: 'La Pitt (East Side Combat Zone)',
+    summary:
+      'A lawless underworld market inside Paris’s East Side Combat Zone beyond the EU military curfew perimeter. According to Zhan Ping, ENS lieutenant Bituitus operates out of La Pitt, recruiting economically disenfranchised French citizens into the cult.',
+  },
+  {
+    id: 'cyberpsychosis_2083',
+    category: 'tech',
+    title: 'Cyberpsychosis (2083 Augments & Humanity Loss)',
+    summary:
+      'Severe dissociative psychosis triggered by stacking incompatible or poorly maintained neuralware and chrome—such as Cyberarms, Cyberlegs, Techhair, Cyberoptic Eyes, and concealed pop-out wrist guns—until empathy collapses into violent rampage.',
+  },
+  {
+    id: 'maria_mitch_wife',
+    category: 'person',
+    title: 'Maria (Mitch’s Late Wife)',
+    summary:
+      'Detective Mitch’s late wife Maria died alongside their unborn son in an alleged subway train suicide while working a secretive AI research contract tied to PROJECT: Athena. Mitch never believed the official ruling—and suspects ENS’s mysterious protector is connected.',
   },
 ];
 
