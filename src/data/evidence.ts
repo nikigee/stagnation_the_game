@@ -160,20 +160,20 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     id: 'ep4_jade_vip_card',
     levelId: 'act1_combat_zone',
     order: 3,
-    shortTitle: 'Jade Parker — Platinum Extraction & VIP Contact',
-    title: '3. Jade Parker — Trauma Team Platinum Extraction & Backstage VIP Card',
+    shortTitle: 'Jade Parker — 90s Holdout & Extraction',
+    title: '3. Jade Parker — 90-Second Trauma Team Holdout & Extraction',
     detail:
-      'Stripping the neck signal blocker from A-list popstar Jade Parker (daughter of Petrochem CEO Trenton Parker) triggered an immediate Trauma Team Platinum breach. Before their medics secured the perimeter, Jade slipped Pliskin a backstage VIP contact card and a hint toward the alley gates past Hammerhead Square.',
+      'Stripping the neck signal blocker from A-list popstar Jade Parker (daughter of Petrochem CEO Trenton Parker) restored her Platinum biosig—triggering a 90-second wave holdout against swarming Outlands Nomads until a Trauma Team AV-4 breached the skylights, neutralized every remaining attacker, and extracted her from Shelter Paris East.',
     loreUnlocks: ['jade_parker', 'trauma_team_2083'],
   },
   {
     id: 'ep4_c208_coordinates',
     levelId: 'act1_combat_zone',
     order: 4,
-    shortTitle: 'Hammerhead Square — Grey-Poncho Disarm & La Pitt Coords',
-    title: '4. Hammerhead Square — Silent Grey-Poncho Figure & La Pitt Coordinates',
+    shortTitle: 'Place de l’Est — Grey-Poncho Disarm & La Pitt Coords',
+    title: '4. Place de l’Est — Silent Grey-Poncho Figure & La Pitt Coordinates',
     detail:
-      'Beneath Mr. Duncan Hammerhead’s towering 3–4 story hologram, an unidentified figure in a grey rain poncho disarmed Pliskin in a blur of silent CQC, beamed La Pitt’s exact alleyway coordinates directly into his optics, kicked his pistol back, and vanished into the rain without speaking a word.',
+      'Beneath Mr. Duncan Hammerhead’s towering 3–4 story hologram in Place de l’Est, an unidentified woman in a grey rain poncho effortlessly disarmed Pliskin in a blur of silent CQC, beamed La Pitt’s exact alleyway coordinates directly into his optics, kicked his pistol back, and vanished into the rain without speaking a word.',
     loreUnlocks: ['duncan_hammerhead', 'poncho_assassin_mystery'],
   },
 ];

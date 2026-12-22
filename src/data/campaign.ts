@@ -47,12 +47,12 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
     actTitle: 'ACT I — PARIS (2083)',
     chapterNumber: 4,
     title: 'State of Emergency & Eastern Combat Zone',
-    location: 'Eastern Combat Zone // Shelter Paris East → Hammerhead Square',
+    location: 'Eastern Combat Zone // Shelter Paris East → Place de l’Est',
     timestamp: '2083 // TUESDAY, 8:53 PM',
     status: 'playable',
     summary:
-      'Paris locks down under a 10 PM military curfew as ENS leads draw the crew past EU checkpoints into the neon-lit Eastern Combat Zone. Rescue A-list popstar Jade Parker from augmentation-hunting Nomads at Shelter Paris East and cross paths with a silent grey-poncho figure beneath Mr. Hammerhead’s hologram before reaching the gates of La Pitt.',
-    tags: ['PLAYABLE NOW', 'State of Emergency', 'Trauma Team Rescue'],
+      'Paris locks down under a 10 PM military curfew as ENS leads draw the crew past EU checkpoints into the sprawling, neon-lit Eastern Combat Zone. Investigate a desperate scream echoing from an abandoned boutique hotel and cross the rain-soaked blocks toward La Pitt.',
+    tags: ['PLAYABLE NOW', 'State of Emergency', 'Trauma Team Holdout'],
   },
   {
     id: 'act1_la_pitt',

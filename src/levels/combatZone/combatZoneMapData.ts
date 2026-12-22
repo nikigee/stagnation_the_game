@@ -8,99 +8,96 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
   defaultZoneId: 'combat_zone_streets',
   zones: {
     // =========================================================================
-    // ZONE 1: EASTERN COMBAT ZONE STREETS (1520 x 980)
-    // West EU Checkpoint -> Central Neon Avenue & Shelter Paris East -> Hammerhead Square
+    // ZONE 1: EASTERN COMBAT ZONE STREETS (3200 x 1560)
+    // Expansive multi-block Paris wasteland:
+    //   Block 1 (x 24..560):    West EU Military Checkpoint & Taxi Drop-off
+    //   Block 2 (x 560..1460):  Desolate Neon Avenue, Automated Kiosk, Vagrants, Rooftop Scare
+    //   Block 3 (x 1460..2260): Rue de Bagnolet & Shelter Paris East (117 Rue de Bagnolet)
+    //   Block 4 (x 2260..2520): Rain-Drenched East Connector & Sector Security Gate
+    //   Block 5 (x 2520..3176): Old Town Square, Hologram Pedestal & V-Shaped Street Fork
     // =========================================================================
     combat_zone_streets: {
       id: 'combat_zone_streets',
       name: 'Eastern Combat Zone',
       hudLabel: 'PARIS // EASTERN COMBAT ZONE',
-      width: 1520,
-      height: 980,
+      width: 3200,
+      height: 1560,
       rainIntensity: 0.9,
       rainAudioLevel: 0.065,
       musicMode: 'combat_zone_ambient',
-      defaultSpawn: { x: 130, y: 690, angle: 0 },
-      exteriorRects: [
-        { x: 24, y: 24, w: 1472, h: 932 },
-      ],
+      defaultSpawn: { x: 165, y: 1140, angle: 0 },
+      exteriorRects: [{ x: 24, y: 24, w: 3152, h: 1512 }],
       floors: [
-        // Rain-slick Combat Zone asphalt base
-        { x: 24, y: 24, w: 1472, h: 932, textureKey: 'tile_combat_asphalt', area: 'outdoor' },
-        // West EU Checkpoint concrete apron
-        { x: 24, y: 470, w: 268, h: 420, textureKey: 'tile_sidewalk', area: 'outdoor' },
-        // North Avenue sidewalk & Automated Kiosk pad
-        { x: 292, y: 430, w: 690, h: 52, textureKey: 'tile_sidewalk', area: 'outdoor' },
-        // South Avenue sidewalk & vagrant alcove
-        { x: 292, y: 810, w: 690, h: 146, textureKey: 'tile_sidewalk', area: 'outdoor' },
-        // Shelter Paris East 6-car west parking lot
-        { x: 495, y: 110, w: 130, h: 320, textureKey: 'tile_asphalt', area: 'outdoor' },
-        // Shelter Paris East ground-floor interior threshold preview
-        { x: 647, y: 92, w: 291, h: 306, textureKey: 'tile_hotel_grunge', area: 'indoor' },
-        // Hammerhead Square East plaza
-        { x: 1019, y: 120, w: 477, h: 740, textureKey: 'tile_sidewalk', area: 'outdoor' },
-        // Hammerhead Square central asphalt intersection fork
-        { x: 1019, y: 435, w: 477, h: 165, textureKey: 'tile_combat_asphalt', area: 'outdoor' },
+        // Base rain-slick Combat Zone asphalt across the whole district
+        { x: 24, y: 24, w: 3152, h: 1512, textureKey: 'tile_combat_asphalt', area: 'outdoor' },
+
+        // Block 1: West EU Checkpoint concrete apron
+        { x: 24, y: 800, w: 460, h: 660, textureKey: 'tile_sidewalk', area: 'outdoor' },
+
+        // Block 2: North Avenue sidewalk & Automated Kiosk pad
+        { x: 484, y: 760, w: 980, h: 120, textureKey: 'tile_sidewalk', area: 'outdoor' },
+        // Block 2: South Avenue sidewalk, ForeignLegion ad & Vagrant underpass alcove
+        { x: 484, y: 1280, w: 1780, h: 256, textureKey: 'tile_sidewalk', area: 'outdoor' },
+
+        // Block 3: Rue de Bagnolet cross-street & 6-car west parking lot
+        { x: 1464, y: 120, w: 236, h: 760, textureKey: 'tile_asphalt', area: 'outdoor' },
+        // Block 3: Shelter Paris East front sidewalk apron
+        { x: 1464, y: 620, w: 780, h: 220, textureKey: 'tile_sidewalk', area: 'outdoor' },
+        // Block 3: Shelter Paris East ground-floor interior threshold preview
+        { x: 1722, y: 142, w: 416, h: 456, textureKey: 'tile_hotel_grunge', area: 'indoor' },
+
+        // Block 4: East connector corridor sidewalks
+        { x: 2244, y: 760, w: 280, h: 60, textureKey: 'tile_sidewalk', area: 'outdoor' },
+        { x: 2244, y: 1110, w: 280, h: 60, textureKey: 'tile_sidewalk', area: 'outdoor' },
+
+        // Block 5: Vast Old Town Square cobblestone/sidewalk plaza
+        { x: 2524, y: 160, w: 652, h: 1240, textureKey: 'tile_sidewalk', area: 'outdoor' },
+        // Block 5: Square central wet asphalt intersection & east street fork
+        { x: 2524, y: 660, w: 652, h: 260, textureKey: 'tile_combat_asphalt', area: 'outdoor' },
       ],
       walls: [
-        // World boundary (24px)
-        { x: 0, y: 0, w: 1520, h: 24, kind: 'wall' },
-        { x: 0, y: 956, w: 1520, h: 24, kind: 'wall' },
-        { x: 0, y: 0, w: 24, h: 980, kind: 'wall' },
-        { x: 1496, y: 0, w: 24, h: 980, kind: 'wall' },
+        // Outer world boundary (24px)
+        { x: 0, y: 0, w: 3200, h: 24, kind: 'wall' },
+        { x: 0, y: 1536, w: 3200, h: 24, kind: 'wall' },
+        { x: 0, y: 0, w: 24, h: 1560, kind: 'wall' },
+        { x: 3176, y: 0, w: 24, h: 1560, kind: 'wall' },
 
-        // West EU Military Checkpoint barricades (150px open lane y: 610..760)
-        { x: 270, y: 490, w: 24, h: 120, kind: 'cover', blocksBullets: true, blocksSight: false },
-        { x: 270, y: 760, w: 24, h: 120, kind: 'cover', blocksBullets: true, blocksSight: false },
+        // ---- BLOCK 1: EU CHECKPOINT & WEST TENEMENTS ----
+        // Sealed abandoned tenement block north of the EU checkpoint
+        { x: 24, y: 24, w: 540, h: 736, kind: 'wall' },
+        // EU Military Checkpoint barricades (190px open lane y: 1050..1240)
+        { x: 420, y: 810, w: 26, h: 240, kind: 'cover', blocksBullets: true, blocksSight: false },
+        { x: 420, y: 1240, w: 26, h: 220, kind: 'cover', blocksBullets: true, blocksSight: false },
 
-        // Automated Robotic Kiosk booth (x: 360..470, y: 342..445)
-        { x: 360, y: 342, w: 110, h: 18, kind: 'wall' },
-        { x: 360, y: 342, w: 18, h: 103, kind: 'wall' },
-        { x: 452, y: 342, w: 18, h: 103, kind: 'wall' },
+        // ---- BLOCK 2: WEST-CENTRAL AVENUE, AUTOMATED MART & RUINS ----
+        // Derelict north block behind the Automated Mart (x: 564..1440, y: 24..640)
+        { x: 564, y: 24, w: 876, h: 616, kind: 'wall' },
+
+        // 24H Automated Robotic Kiosk booth (x: 780..910, y: 690..804)
+        { x: 780, y: 690, w: 130, h: 18, kind: 'wall' },
+        { x: 780, y: 690, w: 18, h: 114, kind: 'wall' },
+        { x: 892, y: 690, w: 18, h: 114, kind: 'wall' },
         {
           id: 'automated_kiosk_glass',
-          x: 378,
-          y: 427,
-          w: 74,
+          x: 798,
+          y: 786,
+          w: 94,
           h: 18,
           kind: 'glass',
           blocksBullets: true,
           blocksSight: false,
         },
 
-        // Shelter Paris East exterior shell (x: 625..960, y: 70..420)
-        { x: 625, y: 70, w: 335, h: 22, kind: 'wall' },
-        { x: 938, y: 70, w: 22, h: 350, kind: 'wall' },
-        // West wall with 68px Garage Door (y: 230..298)
-        { x: 625, y: 92, w: 22, h: 138, kind: 'wall' },
-        {
-          id: 'hotel_garage_door',
-          x: 625,
-          y: 230,
-          w: 22,
-          h: 68,
-          kind: 'door',
-          doorFlag: 'combatZone.garageUnlocked',
-        },
-        { x: 625, y: 298, w: 22, h: 122, kind: 'wall' },
-        // South facade with 84px Front Double Doors (x: 752..836)
-        { x: 647, y: 398, w: 105, h: 22, kind: 'wall' },
-        {
-          id: 'hotel_front_door',
-          x: 752,
-          y: 398,
-          w: 84,
-          h: 22,
-          kind: 'door',
-          doorFlag: 'combatZone.frontDoorUnlocked',
-        },
-        { x: 836, y: 398, w: 102, h: 22, kind: 'wall' },
+        // Avenue concrete median cover islands (creating atmospheric street lanes)
+        { x: 740, y: 1060, w: 140, h: 22, kind: 'cover', blocksBullets: true, blocksSight: false },
+        { x: 1180, y: 1060, w: 160, h: 22, kind: 'cover', blocksBullets: true, blocksSight: false },
+        { x: 1660, y: 1060, w: 150, h: 22, kind: 'cover', blocksBullets: true, blocksSight: false },
 
-        // South Avenue Billboard frames (cover, player approaches from north)
+        // South Avenue Billboard frames
         {
           id: 'billboard_fl_frame',
-          x: 424,
-          y: 904,
+          x: 794,
+          y: 1420,
           w: 92,
           h: 16,
           kind: 'cover',
@@ -109,8 +106,8 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
         },
         {
           id: 'billboard_tt_frame',
-          x: 784,
-          y: 904,
+          x: 1814,
+          y: 1420,
           w: 92,
           h: 16,
           kind: 'cover',
@@ -118,51 +115,99 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
           blocksSight: false,
         },
 
-        // East Perimeter Wall & Hammerhead Square Gate (120px wide y: 500..620)
-        { x: 995, y: 24, w: 24, h: 476, kind: 'wall' },
+        // Vagrant Overpass Alcove side walls (open on north side facing street)
+        { x: 1120, y: 1330, w: 18, h: 190, kind: 'wall' },
+        { x: 1360, y: 1330, w: 18, h: 190, kind: 'wall' },
+
+        // ---- BLOCK 3: SHELTER PARIS EAST (117 RUE DE BAGNOLET) ----
+        // Exterior shell (x: 1700..2160, y: 120..620)
+        { x: 1700, y: 120, w: 460, h: 22, kind: 'wall' },
+        { x: 2138, y: 120, w: 22, h: 500, kind: 'wall' },
+        // West wall with 76px Garage Door (y: 360..436)
+        { x: 1700, y: 142, w: 22, h: 218, kind: 'wall' },
+        {
+          id: 'hotel_garage_door',
+          x: 1700,
+          y: 360,
+          w: 22,
+          h: 76,
+          kind: 'door',
+          doorFlag: 'combatZone.garageUnlocked',
+        },
+        { x: 1700, y: 436, w: 22, h: 184, kind: 'wall' },
+        // South facade with 96px Front Double Doors (x: 1882..1978)
+        { x: 1722, y: 598, w: 160, h: 22, kind: 'wall' },
+        {
+          id: 'hotel_front_door',
+          x: 1882,
+          y: 598,
+          w: 96,
+          h: 22,
+          kind: 'door',
+          doorFlag: 'combatZone.frontDoorUnlocked',
+        },
+        { x: 1978, y: 598, w: 160, h: 22, kind: 'wall' },
+
+        // ---- BLOCK 4: EAST CONNECTOR CORRIDOR & SECTOR SECURITY SHUTTER ----
+        // Heavy tenement dividers separating Shelter Paris East from the Old Town Square
+        { x: 2250, y: 24, w: 250, h: 776, kind: 'wall' },
+        { x: 2250, y: 1120, w: 250, h: 416, kind: 'wall' },
+        // East Sector Security Shutter across the connector avenue (160px wide y: 880..1040)
+        { x: 2340, y: 800, w: 26, h: 80, kind: 'wall' },
         {
           id: 'hammerhead_square_gate',
-          x: 995,
-          y: 500,
-          w: 24,
-          h: 120,
+          x: 2340,
+          y: 880,
+          w: 26,
+          h: 160,
           kind: 'door',
           doorFlag: 'combatZone.jadeRescued',
         },
-        { x: 995, y: 620, w: 24, h: 336, kind: 'wall' },
+        { x: 2340, y: 1040, w: 26, h: 80, kind: 'wall' },
 
-        // Hammerhead Square V-shaped building fork framing the east street split
-        { x: 1320, y: 110, w: 176, h: 90, kind: 'wall' },
-        { x: 1320, y: 770, w: 176, h: 90, kind: 'wall' },
+        // ---- BLOCK 5: OLD TOWN SQUARE & V-SHAPED BUILDING FORK ----
+        { x: 2940, y: 180, w: 236, h: 190, kind: 'wall' },
+        { x: 2940, y: 1190, w: 236, h: 190, kind: 'wall' },
+        // V-shaped wedge building behind the hologram splitting the eastern road
+        { x: 3020, y: 660, w: 156, h: 240, kind: 'wall' },
       ],
       lights: [
-        // EU Checkpoint floodlights
-        { x: 175, y: 625, radius: 185, color: 0x38bdf8, alpha: 0.24 },
-        { x: 255, y: 745, radius: 145, color: 0x00f0ff, alpha: 0.18 },
-        // Automated Kiosk harsh fluorescent glow
-        { x: 415, y: 405, radius: 120, color: 0x33ff88, alpha: 0.2, pulseSpeed: 2.1, pulseAmount: 0.04 },
-        // Shelter Paris East flickering multi-color hotel facade lights
-        { x: 705, y: 392, radius: 105, color: 0xff4fd8, alpha: 0.22, flicker: true },
-        { x: 794, y: 412, radius: 135, color: 0xffb000, alpha: 0.22, pulseSpeed: 2.4, pulseAmount: 0.05 },
-        { x: 875, y: 392, radius: 95, color: 0x00f0ff, alpha: 0.18, flicker: true },
-        // Prominent pulsing purple light in 2nd-floor far-right window
-        { x: 908, y: 155, radius: 165, color: 0xc84bff, alpha: 0.52, pulseSpeed: 2.9, pulseAmount: 0.15 },
-        // Garage terminal glow
-        { x: 604, y: 264, radius: 85, color: 0x33ff88, alpha: 0.22, pulseSpeed: 3.3, pulseAmount: 0.05 },
-        // South Avenue Electronic Billboards
-        { x: 470, y: 880, radius: 145, color: 0xffb000, alpha: 0.24, pulseSpeed: 1.9, pulseAmount: 0.05 },
-        { x: 830, y: 880, radius: 155, color: 0x2dd4bf, alpha: 0.26, pulseSpeed: 2.2, pulseAmount: 0.05 },
-        // Hammerhead Square towering hologram projection wash
-        { x: 1260, y: 490, radius: 260, color: 0x00f0ff, alpha: 0.34, pulseSpeed: 2.5, pulseAmount: 0.07 },
-        { x: 1185, y: 245, radius: 130, color: 0xffb000, alpha: 0.2 },
-        { x: 1185, y: 805, radius: 130, color: 0x2dd4bf, alpha: 0.2 },
+        // Block 1: EU Checkpoint floodlights
+        { x: 240, y: 1020, radius: 220, color: 0x38bdf8, alpha: 0.25 },
+        { x: 390, y: 1180, radius: 180, color: 0x00f0ff, alpha: 0.18 },
+
+        // Block 2: Automated Kiosk harsh fluorescent green glow
+        { x: 845, y: 760, radius: 150, color: 0x33ff88, alpha: 0.22, pulseSpeed: 2.1, pulseAmount: 0.04 },
+        // Block 2: ForeignLegion billboard amber wash
+        { x: 840, y: 1390, radius: 190, color: 0xffb000, alpha: 0.24, pulseSpeed: 1.9, pulseAmount: 0.05 },
+        // Block 2: Dim vagrant underpass glow
+        { x: 1240, y: 1410, radius: 140, color: 0x38bdf8, alpha: 0.14, flicker: true },
+
+        // Block 3: Shelter Paris East flickering multi-color facade lights
+        { x: 1810, y: 590, radius: 125, color: 0xff4fd8, alpha: 0.24, flicker: true },
+        { x: 1930, y: 615, radius: 155, color: 0xffb000, alpha: 0.24, pulseSpeed: 2.4, pulseAmount: 0.05 },
+        { x: 2045, y: 590, radius: 115, color: 0x00f0ff, alpha: 0.2, flicker: true },
+        // Prominent pulsing purple light in the 2nd-floor far-right window
+        { x: 2095, y: 220, radius: 200, color: 0xc84bff, alpha: 0.56, pulseSpeed: 2.9, pulseAmount: 0.15 },
+        // West Garage keylock glow
+        { x: 1676, y: 398, radius: 95, color: 0x33ff88, alpha: 0.24, pulseSpeed: 3.3, pulseAmount: 0.05 },
+        // Block 3: Trauma Team billboard cyan-teal wash
+        { x: 1860, y: 1390, radius: 200, color: 0x2dd4bf, alpha: 0.26, pulseSpeed: 2.2, pulseAmount: 0.05 },
+
+        // Block 4: Connector corridor sodium streetlamp
+        { x: 2350, y: 960, radius: 165, color: 0xffb000, alpha: 0.18, flicker: true },
+
+        // Block 5: Old Town Square towering hologram projection wash & ad billboards
+        { x: 2860, y: 740, radius: 330, color: 0x00f0ff, alpha: 0.36, pulseSpeed: 2.5, pulseAmount: 0.08 },
+        { x: 2670, y: 360, radius: 185, color: 0xffb000, alpha: 0.22 },
+        { x: 2670, y: 1210, radius: 185, color: 0x2dd4bf, alpha: 0.24 },
       ],
       props: [
-        // West EU Checkpoint props
+        // Block 1: West EU Checkpoint props
         {
           id: 'prop_cz_taxi',
-          x: 115,
-          y: 775,
+          x: 130,
+          y: 1270,
           textureKey: 'prop_taxi',
           depth: 22,
           label: 'ZHENGDRIVE TAXI',
@@ -170,8 +215,8 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
         },
         {
           id: 'prop_cz_eu_apc',
-          x: 195,
-          y: 575,
+          x: 265,
+          y: 980,
           textureKey: 'prop_eu_apc',
           depth: 22,
           label: 'EU GARRISON APC',
@@ -179,109 +224,113 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
         },
         {
           id: 'prop_cz_barricade_n',
-          x: 282,
-          y: 550,
+          x: 433,
+          y: 930,
           textureKey: 'prop_barricade_eu',
           rotation: Math.PI / 2,
           depth: 21,
         },
         {
           id: 'prop_cz_barricade_s',
-          x: 282,
-          y: 820,
+          x: 433,
+          y: 1350,
           textureKey: 'prop_barricade_eu',
           rotation: Math.PI / 2,
           depth: 21,
         },
         {
           id: 'prop_curfew_terminal',
-          x: 240,
-          y: 515,
+          x: 355,
+          y: 915,
           textureKey: 'prop_kiosk',
-          scale: 0.78,
+          scale: 0.82,
           depth: 21,
           label: 'CURFEW TERMINAL',
           labelColor: '#00f0ff',
         },
 
-        // Automated Robotic Kiosk
+        // Block 2: Automated Robotic Kiosk
         {
           id: 'prop_cz_kiosk',
-          x: 415,
-          y: 412,
+          x: 845,
+          y: 770,
           textureKey: 'prop_automated_kiosk',
           depth: 20,
           label: 'AUTOMATED KIOSK',
           labelColor: '#33ff88',
         },
 
-        // South Avenue Electronic Billboards
+        // Block 2: ForeignLegion Billboard
         {
           id: 'prop_cz_billboard_fl',
-          x: 470,
-          y: 885,
+          x: 840,
+          y: 1396,
           textureKey: 'prop_billboard_fl',
           depth: 21,
           label: 'FOREIGNLEGION AD',
           labelColor: '#ffb000',
         },
+
+        // Block 3: Shelter Paris East Garage Hack Console
+        {
+          id: 'prop_hotel_garage_console',
+          x: 1676,
+          y: 398,
+          textureKey: 'prop_kiosk',
+          rotation: Math.PI / 2,
+          scale: 0.7,
+          depth: 20,
+          label: 'GARAGE KEYLOCK',
+          labelColor: '#33ff88',
+        },
+
+        // Block 3: Trauma Team Billboard
         {
           id: 'prop_cz_billboard_tt',
-          x: 830,
-          y: 885,
+          x: 1860,
+          y: 1396,
           textureKey: 'prop_billboard_tt',
           depth: 21,
           label: 'TRAUMA TEAM AD',
           labelColor: '#2dd4bf',
         },
 
-        // Shelter Paris East Garage Hack Console
-        {
-          id: 'prop_hotel_garage_console',
-          x: 604,
-          y: 264,
-          textureKey: 'prop_kiosk',
-          rotation: Math.PI / 2,
-          scale: 0.68,
-          depth: 20,
-          label: 'GARAGE KEYLOCK',
-          labelColor: '#33ff88',
-        },
-
-        // Hammerhead Square props
+        // Block 5: Old Town Square street emitter & billboards (no premature Hammerhead name!)
         {
           id: 'prop_hs_pedestal',
-          x: 1260,
-          y: 490,
+          x: 2860,
+          y: 740,
           textureKey: 'prop_holo_pedestal',
           depth: 19,
-          label: 'HOLOGRAM PROJECTOR',
+          label: 'STREET HOLO-EMITTER',
           labelColor: '#00f0ff',
         },
         {
           id: 'prop_hs_billboard_n',
-          x: 1185,
-          y: 245,
+          x: 2670,
+          y: 360,
           textureKey: 'prop_billboard_fl',
           depth: 20,
         },
         {
           id: 'prop_hs_billboard_s',
-          x: 1185,
-          y: 805,
+          x: 2670,
+          y: 1210,
           textureKey: 'prop_billboard_tt',
           depth: 20,
         },
       ],
       signs: [
-        { x: 185, y: 492, text: 'EU GARRISON // 10:00 PM CURFEW CHECKPOINT', color: '#38bdf8', fontSize: 10 },
-        { x: 415, y: 332, text: '24H AUTOMATED MART', color: '#33ff88', fontSize: 9 },
-        { x: 558, y: 150, text: '6-CAR PARKING', color: '#64748b', fontSize: 9 },
-        { x: 794, y: 382, text: 'SHELTER PARIS EAST\n117 RUE DE BAGNOLET', color: '#ff4fd8', fontSize: 11 },
-        { x: 908, y: 155, text: '2F WINDOW', color: '#e879f9', fontSize: 8 },
-        { x: 470, y: 856, text: 'FOREIGNLEGION — "JOIN THE FUTURE"', color: '#ffb000', fontSize: 9 },
-        { x: 830, y: 856, text: 'DON’T LEAVE IT TO CHANCE. TRAUMA TEAM.', color: '#2dd4bf', fontSize: 9 },
-        { x: 1260, y: 448, text: 'HAMMERHEAD SQUARE', color: '#00f0ff', fontSize: 11 },
+        { x: 255, y: 845, text: 'EU GARRISON // 10:00 PM CURFEW CHECKPOINT', color: '#38bdf8', fontSize: 10 },
+        { x: 845, y: 678, text: '24H AUTOMATED MART', color: '#33ff88', fontSize: 10 },
+        { x: 840, y: 1362, text: 'FOREIGNLEGION — "JOIN THE FUTURE"', color: '#ffb000', fontSize: 10 },
+        { x: 1240, y: 1322, text: 'UNDERPASS SHELTER', color: '#64748b', fontSize: 9 },
+        { x: 1580, y: 210, text: '6-CAR PARKING', color: '#64748b', fontSize: 10 },
+        { x: 1930, y: 580, text: 'SHELTER PARIS EAST\n117 RUE DE BAGNOLET', color: '#ff4fd8', fontSize: 12 },
+        { x: 2095, y: 220, text: '2F WINDOW', color: '#e879f9', fontSize: 9 },
+        { x: 1860, y: 1362, text: 'DON’T LEAVE IT TO CHANCE. TRAUMA TEAM.', color: '#2dd4bf', fontSize: 10 },
+        { x: 2353, y: 842, text: 'EAST SECTOR // LA PITT APPROACH', color: '#ffb000', fontSize: 9 },
+        { x: 2860, y: 696, text: 'PLACE DE L’EST // SECTOR 20', color: '#38bdf8', fontSize: 11 },
       ],
     },
 
@@ -292,16 +341,14 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
     shelter_paris_east: {
       id: 'shelter_paris_east',
       name: 'Shelter Paris East',
-      hudLabel: '117 RUE DE BAGNOLET // SHELTER PARIS EAST',
+      hudLabel: 'SHELTER PARIS EAST // INTERIOR',
       width: 1120,
       height: 820,
       rainIntensity: 0.15,
       rainAudioLevel: 0.025,
       musicMode: 'apartment',
       defaultSpawn: { x: 560, y: 705, angle: -Math.PI / 2 },
-      exteriorRects: [
-        { x: 24, y: 24, w: 1072, h: 772 },
-      ],
+      exteriorRects: [{ x: 24, y: 24, w: 1072, h: 772 }],
       floors: [
         // Surrounding exterior border void
         { x: 24, y: 24, w: 1072, h: 772, textureKey: 'tile_alley', area: 'outdoor' },
@@ -377,7 +424,7 @@ export const COMBAT_ZONE_LEVEL_DEFINITION: LevelDefinition = {
       lights: [
         // North MRI Extraction Chamber intense purple magnetic glow
         { x: 560, y: 128, radius: 210, color: 0xc84bff, alpha: 0.44, pulseSpeed: 2.6, pulseAmount: 0.1 },
-        // Pulsing red Trauma Team neck blocker glow
+        // Pulsing red neck blocker glow
         { x: 602, y: 132, radius: 58, color: 0xff2a4b, alpha: 0.4, pulseSpeed: 5.5, pulseAmount: 0.2 },
         // Central Hall flickering work lights
         { x: 560, y: 390, radius: 195, color: 0x38bdf8, alpha: 0.14, flicker: true },
