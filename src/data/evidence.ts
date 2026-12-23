@@ -228,6 +228,47 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'Seconds after revealing Vercingetorix’s midnight terror attack at Notre Dame, Bituitus was obliterated when the grey-poncho woman—standing impossibly on top of the Seine River—fired an RPG through the penthouse glass, hurling the Renegades into the river right into ForeignLegion’s Rayner.',
     loreUnlocks: ['notre_dame_threat', 'foreignlegion_rayner'],
   },
+  // ================= ACT I, EPISODE 6 — FOREIGNLEGION: EIFFEL TOWER =================
+  {
+    id: 'ep6_foreignlegion_bounty',
+    levelId: 'act1_eiffel_tower',
+    order: 1,
+    shortTitle: 'ForeignLegion’s Contract — Peacetime Profiteering',
+    title: '1. VP Enora — Why ForeignLegion & the EU Let the ENS Grow',
+    detail:
+      'Atop the Eiffel Tower, ForeignLegion Vice President Enora admitted her PMC tracked Bituitus and the ENS for months without moving—deliberately waiting for the EU to raise the bounty before intervening, furious that outsiders undercut what she calls ForeignLegion’s exclusive contract.',
+    loreUnlocks: ['vp_enora_foreignlegion', 'peacetime_pmc_economy'],
+  },
+  {
+    id: 'ep6_kostika_leverage',
+    levelId: 'act1_eiffel_tower',
+    order: 2,
+    shortTitle: 'Kostika Leverage & Notre Dame Cordon Clearance',
+    title: '2. Bionic Compliance Chip — ForeignLegion’s Leash on Kostika',
+    detail:
+      'Enora flashed a live holding-bay feed of Kostika—pulled from EU police custody via "clerical errors" and implanted with a bionic compliance chip—forcing the Renegades to accept ForeignLegion’s off-the-books contract and perimeter pass into Notre Dame before midnight.',
+    loreUnlocks: ['vp_enora_foreignlegion'],
+  },
+  {
+    id: 'ep6_conspiracy_web',
+    levelId: 'act1_eiffel_tower',
+    order: 3,
+    shortTitle: 'Eiffel Roundtable — NanoDigital, Verge & The Phantom',
+    title: '3. Unfolding Conspiracy — Megacorp Turf War & Unanswered Questions',
+    detail:
+      'Alone over the Paris skyline, the crew pieced the web together: NanoDigital arming anti-EU psychics with super AI PROJECT: Athena, ForeignLegion profiting off the escalation, Enora’s military-intel blind spot on Verge fixer Houston, and the true agenda of the silent grey-poncho woman.',
+    loreUnlocks: ['verge_shadow_interest'],
+  },
+  {
+    id: 'ep6_mitch_ny_flight',
+    levelId: 'act1_eiffel_tower',
+    order: 4,
+    shortTitle: 'Mitch’s Red-Eye Flight — Damian’s Server Data to NYPD',
+    title: '4. Mitch’s Departure — Taking Damian’s Server Files to the Commissioner',
+    detail:
+      'With Damian’s server data from Suites La Rosière backed up by Bituitus’s NanoDigital confession and ForeignLegion’s complicity, Detective Mitch decided to catch the late flight back to New York to bring the case straight to the NYPD Commissioner while staying live on Codec 140.85.',
+    loreUnlocks: ['damian_server_commissioner'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -482,6 +523,34 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Rayner (ForeignLegion District Operations)',
     summary:
       'A towering 6’5" ForeignLegion enforcer heavily enhanced with nano-augmentations and twin red optical cameras that shift in and out of his skull. Intercepted the drenched Renegades on the Seine riverbed to haul them before his boss at the Eiffel Tower.',
+  },
+  {
+    id: 'vp_enora_foreignlegion',
+    category: 'person',
+    title: 'Enora (Vice President of ForeignLegion)',
+    summary:
+      'Cold, sharp-tongued Vice President of ForeignLegion sporting a sleek blonde ponytail, metallic facial cyberware seams, icy blue optics, and an utter disregard for non-smoking signs. Views every terror crisis in Europe through margins, contracts, and leverage.',
+  },
+  {
+    id: 'peacetime_pmc_economy',
+    category: 'faction',
+    title: 'Soldiers of Peacetime (PMC War Economics)',
+    summary:
+      'In stagnant 2083, private military megacorps like ForeignLegion thrive when instability simmers just hot enough to keep government bounties rising. Waiting for the EU’s State of Emergency before moving on the ENS maximized ForeignLegion’s payout—at Paris’s expense.',
+  },
+  {
+    id: 'verge_shadow_interest',
+    category: 'faction',
+    title: 'Verge & Houston’s Clean Cover',
+    summary:
+      'Even ForeignLegion’s military intelligence files came up strangely empty on Verge operative Houston—raising sharp questions about how Verge got entangled between NanoDigital’s funding of the ENS, the Eden Club incident, and Europe’s sudden lockdown.',
+  },
+  {
+    id: 'damian_server_commissioner',
+    category: 'person',
+    title: 'Damian’s Server Archive (NYPD Evidence Package)',
+    summary:
+      'Encrypted server logs pulled from Damian’s Suites La Rosière terminal linking U.S.-side corruption, PROJECT: Athena, and the ENS. Detective Mitch carried the complete dossier onto a late-night flight to New York to present directly to the NYPD Commissioner.',
   },
 ];
 

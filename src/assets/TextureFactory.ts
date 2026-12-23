@@ -1853,6 +1853,121 @@ export class TextureFactory {
       ctx.fillStyle = '#c084fc';
       ctx.fillRect(80, 14, 16, 14);
     });
+
+    // ================= EPISODE 6: EIFFEL TOWER RESTAURANT ASSETS =================
+    createCanvasTex(scene, 'tile_eiffel_parquet', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#14111d';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < h; y += 16) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.1)';
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+    });
+
+    createCanvasTex(scene, 'tile_paris_night_sky', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fillRect(12, 18, 4, 4);
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.08)';
+      ctx.fillRect(44, 42, 3, 3);
+    });
+
+    makeTopDownUnit('char_enora', '#09090b', '#fbbf24', '#e6c97a');
+    makeTopDownUnit('char_fl_guard', '#0f172a', '#ff2a4b', '#1e293b', '#94a3b8', 14);
+    makeTopDownUnit('char_affluent_diner', '#1e1b4b', '#94a3b8', '#cbd5e1');
+
+    createCanvasTex(scene, 'prop_dining_table', 112, 92, (ctx, w, h) => {
+      // Crisp white linen tablecloth trimmed with warm brass
+      ctx.fillStyle = '#1e2436';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      // Subtle center runner
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.fillRect(16, h / 2 - 8, w - 32, 16);
+    });
+
+    createCanvasTex(scene, 'prop_seafood_platter', 46, 36, (ctx, w, h) => {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, 20, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Fresh ice bed & crimson/amber seafood accents
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, 15, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      ctx.fillRect(14, 13, 8, 5);
+      ctx.fillRect(24, 18, 9, 5);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(20, 21, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_no_smoking_sign', 34, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      // Cigarette bar inside circle
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(10, 16, 13, 3);
+      ctx.fillStyle = '#ff5a1f';
+      ctx.fillRect(22, 16, 3, 3);
+      // Red prohibition slash
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(9, 9);
+      ctx.lineTo(25, 25);
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_elevator_doors', 38, 126, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Glass & brass twin sliding panels
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fillRect(8, 8, w - 16, h / 2 - 11);
+      ctx.fillRect(8, h / 2 + 3, w - 16, h / 2 - 11);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(6, h / 2);
+      ctx.lineTo(w - 6, h / 2);
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'prop_holo_tablet', 26, 20, (ctx, w, h) => {
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = 'rgba(255, 42, 75, 0.45)';
+      ctx.fillRect(5, 5, w - 10, h - 10);
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

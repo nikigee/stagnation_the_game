@@ -9,6 +9,8 @@ import { COMBAT_ZONE_LEVEL_DEFINITION } from './combatZone/combatZoneMapData';
 import { CombatZoneController } from './combatZone/CombatZoneController';
 import { LA_PITT_LEVEL_DEFINITION } from './laPitt/laPittMapData';
 import { LaPittController } from './laPitt/LaPittController';
+import { EIFFEL_LEVEL_DEFINITION } from './eiffelTower/eiffelMapData';
+import { EiffelTowerController } from './eiffelTower/EiffelTowerController';
 
 let registered = false;
 
@@ -39,5 +41,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: LA_PITT_LEVEL_DEFINITION,
     createController: (host) => new LaPittController(host),
+  });
+
+  levelRegistry.register({
+    definition: EIFFEL_LEVEL_DEFINITION,
+    createController: (host) => new EiffelTowerController(host),
   });
 }

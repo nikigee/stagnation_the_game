@@ -842,7 +842,8 @@ export class LaPittController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'NEXT LEAD: FOREIGNLEGION — EIFFEL TOWER (COMING IN EPISODE 6)',
+      nextLevelId: 'act1_eiffel_tower',
+      nextLevelLabel: 'CONTINUE TO EP. 6: EIFFEL TOWER ▶',
     };
   }
 

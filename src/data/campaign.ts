@@ -70,15 +70,15 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act1_eiffel_tower',
     act: 1,
-    actTitle: 'ACT I — PARIS',
+    actTitle: 'ACT I — PARIS (2083)',
     chapterNumber: 6,
     title: 'ForeignLegion: Eiffel Tower',
-    location: 'Corporate Zone de Paris // Military Camp',
-    timestamp: 'TUESDAY, 10:30 PM',
-    status: 'coming_soon',
+    location: 'Eiffel Tower // Le Sommet Observation Restaurant',
+    timestamp: '2083 // TUESDAY, 10:30 PM',
+    status: 'playable',
     summary:
-      'Intercepted by ForeignLegion’s Rayner and dragged before Vice President Enora above the city. Bargain for Kostika’s life and take the contract to stop Vercingetorix at midnight.',
-    tags: ['Corporate', 'High Stakes', 'ForeignLegion'],
+      'Haul up the glass lift to a quiet luxury restaurant five hundred feet above curfewed Paris for a tense dinner standoff with ForeignLegion Vice President Enora—then dissect the unfolding megacorp conspiracy with the crew and Mitch before midnight.',
+    tags: ['PLAYABLE NOW', 'Visual Novel', 'ForeignLegion & Conspiracy'],
   },
   {
     id: 'act1_notre_dame',

@@ -24,10 +24,13 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_oxxo: 'oxxo_street_store',
   act1_combat_zone: 'combat_zone_streets',
   act1_la_pitt: 'la_pitt_surface',
+  act1_eiffel_tower: 'eiffel_restaurant',
 };
 
 const KOSTIKA_ARREST_NOTE =
   'Arrested by EU Police after the Suites La Rosière lobby shootout.';
+const KOSTIKA_FOREIGNLEGION_NOTE =
+  'Pulled from EU holding by ForeignLegion under "clerical errors" and fitted with a bionic compliance chip as leverage.';
 
 export function resolveDefaultZoneId(levelId: LevelId): string {
   return DEFAULT_ZONES[levelId] ?? 'floor1_street_lobby';
@@ -49,6 +52,12 @@ export function createInitialSaveData(
       status: 'absent',
       note: KOSTIKA_ARREST_NOTE,
     };
+  } else if (levelId === 'act1_eiffel_tower') {
+    party.kostika = {
+      id: 'kostika',
+      status: 'absent',
+      note: KOSTIKA_FOREIGNLEGION_NOTE,
+    };
   }
   return {
     schemaVersion: 1,
@@ -61,6 +70,7 @@ export function createInitialSaveData(
       'act1_oxxo',
       'act1_combat_zone',
       'act1_la_pitt',
+      'act1_eiffel_tower',
     ],
     completedLevels: [],
     flags: {},
@@ -113,6 +123,7 @@ export class CampaignState implements CampaignStateReader {
       'act1_oxxo',
       'act1_combat_zone',
       'act1_la_pitt',
+      'act1_eiffel_tower',
     ] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
@@ -178,6 +189,12 @@ export class CampaignState implements CampaignStateReader {
         id: 'kostika',
         status: 'absent',
         note: KOSTIKA_ARREST_NOTE,
+      };
+    } else if (nextLevelId === 'act1_eiffel_tower') {
+      this.data.party.kostika = {
+        id: 'kostika',
+        status: 'absent',
+        note: KOSTIKA_FOREIGNLEGION_NOTE,
       };
     }
     this.checkpoint = null;

@@ -489,7 +489,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     ].join('\n');
     expect(postRescuePreSquareText).not.toMatch(/hammerhead/i);
 
-    // Level Select hides coming_soon episodes (Ep. 1 - Ep. 5 playable; Ep. 6+ hidden)
+    // Level Select hides coming_soon episodes (Ep. 1 - Ep. 6 playable; Ep. 7+ hidden)
     const playableAct1 = CAMPAIGN_CHAPTERS.filter((c) => c.act === 1 && c.status === 'playable');
     expect(playableAct1.map((c) => c.id)).toEqual([
       'act1_halo_grotto',
@@ -497,11 +497,12 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
       'act1_oxxo',
       'act1_combat_zone',
       'act1_la_pitt',
+      'act1_eiffel_tower',
     ]);
-    expect(getChapterMeta('act1_la_pitt')?.chapterNumber).toBe(5);
-    expect(getChapterMeta('act1_la_pitt')?.status).toBe('playable');
     expect(getChapterMeta('act1_eiffel_tower')?.chapterNumber).toBe(6);
-    expect(getChapterMeta('act1_eiffel_tower')?.status).toBe('coming_soon');
+    expect(getChapterMeta('act1_eiffel_tower')?.status).toBe('playable');
+    expect(getChapterMeta('act1_notre_dame')?.chapterNumber).toBe(7);
+    expect(getChapterMeta('act1_notre_dame')?.status).toBe('coming_soon');
 
     // UI/data/level/scene strings use Episode/Ep. exclusively (never user-facing Chapter/Ch.)
     const rootDir = path.resolve(__dirname, '..');
@@ -526,7 +527,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     }
 
     const mainMenuSrc = fs.readFileSync(path.join(rootDir, 'src/ui/MainMenuUI.ts'), 'utf8');
-    expect(mainMenuSrc).toContain('EP. 1 – EP. 5 PLAYABLE');
+    expect(mainMenuSrc).toContain('EP. 1 – EP. 6 PLAYABLE');
     expect(mainMenuSrc).toContain("c.status === 'playable'");
   });
 

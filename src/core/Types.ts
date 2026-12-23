@@ -78,7 +78,10 @@ export type SfxName =
   | 'water_splash'
   | 'rave_bass'
   | 'boss_phase'
-  | 'av_landing';
+  | 'av_landing'
+  | 'elevator_ding'
+  | 'lighter_flick'
+  | 'holo_beep';
 
 export type MusicMode =
   | 'menu'
@@ -94,7 +97,9 @@ export type MusicMode =
   | 'la_pitt_market'
   | 'la_pitt_metro'
   | 'rave_club'
-  | 'boss_bituitus';
+  | 'boss_bituitus'
+  | 'eiffel_lounge'
+  | 'conspiracy_debrief';
 
 export interface WeaponSpec {
   id: WeaponId;
@@ -189,6 +194,7 @@ export type PortraitId =
   | 'madame'
   | 'bituitus'
   | 'rayner'
+  | 'enora'
   | 'black_market_dealer'
   | 'pitt_guard';
 

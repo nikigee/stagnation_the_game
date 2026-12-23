@@ -1,6 +1,7 @@
 import type { MusicMode, SfxName, UserSettings } from '@/core/Types';
 import menuThemeUrl from '@/assets/soundtrack/menu_theme.mp3';
 import riteOfPassageUrl from '@/assets/soundtrack/Rite Of Passage.mp3';
+import silentWhispersUrl from '@/assets/soundtrack/silent_whispers.mp3';
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -16,6 +17,10 @@ export class SoundEngine {
   private riteAudio: HTMLAudioElement | null = null;
   private riteFadeTimer: number | null = null;
   private riteFadeLevel = 0;
+
+  private whispersAudio: HTMLAudioElement | null = null;
+  private whispersFadeTimer: number | null = null;
+  private whispersFadeLevel = 0;
 
   private mode: MusicMode = 'menu';
   private rainLevel = 0.06;
@@ -35,6 +40,11 @@ export class SoundEngine {
     this.syncGains();
     this.syncMenuAudioVolume();
     this.syncRiteAudioVolume();
+    this.syncWhispersAudioVolume();
+  }
+
+  private isWhispersMode(mode: MusicMode): boolean {
+    return mode === 'eiffel_lounge' || mode === 'conspiracy_debrief';
   }
 
   init(): void {
@@ -45,6 +55,8 @@ export class SoundEngine {
         this.startMenuTheme();
       } else if (this.mode === 'c208_hologram') {
         this.startRiteTheme();
+      } else if (this.isWhispersMode(this.mode)) {
+        this.startWhispersTheme();
       }
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
@@ -240,6 +252,92 @@ export class SoundEngine {
     this.fadeRiteAudio(0, 500, true);
   }
 
+  private ensureWhispersAudio(): void {
+    if (this.whispersAudio || typeof Audio === 'undefined') return;
+    try {
+      const audio = new Audio(silentWhispersUrl);
+      audio.loop = true;
+      audio.preload = 'metadata';
+      audio.volume = 0;
+      this.whispersAudio = audio;
+    } catch {
+      // Ignore audio creation errors in non-browser environments
+    }
+  }
+
+  private getWhispersTargetVolume(): number {
+    if (this.muted) return 0;
+    return Math.max(0, Math.min(1, this.masterVol * this.musicVol * 0.85));
+  }
+
+  private syncWhispersAudioVolume(): void {
+    if (!this.whispersAudio) return;
+    this.whispersAudio.muted = this.muted;
+    this.whispersAudio.volume = Math.max(
+      0,
+      Math.min(1, this.getWhispersTargetVolume() * this.whispersFadeLevel),
+    );
+  }
+
+  private fadeWhispersAudio(targetLevel: number, durationMs: number, pauseOnZero = false): void {
+    if (this.whispersFadeTimer !== null) {
+      window.clearInterval(this.whispersFadeTimer);
+      this.whispersFadeTimer = null;
+    }
+    if (!this.whispersAudio) return;
+
+    const startLevel = this.whispersFadeLevel;
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    let currentStep = 0;
+
+    this.whispersFadeTimer = window.setInterval(() => {
+      currentStep++;
+      const t = Math.min(1, currentStep / steps);
+      this.whispersFadeLevel = startLevel + (targetLevel - startLevel) * t;
+      this.syncWhispersAudioVolume();
+
+      if (t >= 1) {
+        if (this.whispersFadeTimer !== null) {
+          window.clearInterval(this.whispersFadeTimer);
+          this.whispersFadeTimer = null;
+        }
+        if (pauseOnZero && targetLevel === 0 && this.whispersAudio) {
+          this.whispersAudio.pause();
+        }
+      }
+    }, 40);
+  }
+
+  private startWhispersTheme(): void {
+    this.ensureWhispersAudio();
+    if (!this.whispersAudio) return;
+    try {
+      if (this.whispersAudio.paused) {
+        const playPromise = this.whispersAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise
+            .then(() => {
+              if (this.isWhispersMode(this.mode)) {
+                this.fadeWhispersAudio(1, 800);
+              }
+            })
+            .catch(() => {
+              // Autoplay blocked until first user interaction; init() will retry
+            });
+          return;
+        }
+      }
+      this.fadeWhispersAudio(1, 600);
+    } catch {
+      // Ignore playback errors
+    }
+  }
+
+  private stopWhispersTheme(): void {
+    if (!this.whispersAudio) return;
+    this.fadeWhispersAudio(0, 550, true);
+  }
+
   private syncGains(): void {
     if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
@@ -262,6 +360,11 @@ export class SoundEngine {
         this.startRiteTheme();
       } else {
         this.stopRiteTheme();
+      }
+      if (this.isWhispersMode(nextMode)) {
+        this.startWhispersTheme();
+      } else {
+        this.stopWhispersTheme();
       }
     }
   }
@@ -491,6 +594,47 @@ export class SoundEngine {
             // Psychic Shroud harmonic swell
             this.tone(220, 'triangle', 0.28, 0.045, 1400, 'music');
             this.tone(311.13, 'sine', 0.24, 0.03, 1600, 'music');
+          }
+        } else if (this.mode === 'eiffel_lounge') {
+          // Dedicated silent_whispers.mp3 track; keep procedural synth muted when available
+          if (!this.whispersAudio) {
+            if (this.step % 24 === 0) {
+              const loungeChords = [
+                [130.81, 155.56, 196, 233.08], // Cm7
+                [116.54, 146.83, 174.61, 220], // Bbmaj7
+                [103.83, 130.81, 155.56, 196], // Abmaj7
+                [98, 123.47, 146.83, 185],     // G7#5 noir resolve
+              ];
+              const chord = loungeChords[Math.floor(this.step / 24) % loungeChords.length];
+              for (const f of chord) {
+                this.tone(f, 'triangle', 2.9, 0.026, 480, 'music');
+              }
+            }
+            if (this.step % 12 === 6) {
+              const glassLead = [392, 349.23, 311.13, 293.66, 311.13, 392, 466.16, 392];
+              const n = glassLead[Math.floor(this.step / 12) % glassLead.length];
+              this.tone(n, 'sine', 0.95, 0.022, 1050, 'music');
+            }
+            if (this.step % 12 === 0) {
+              this.noise(0.03, 5200, 0.012, 'music');
+            }
+          }
+        } else if (this.mode === 'conspiracy_debrief') {
+          // Keeps silent_whispers.mp3 flowing seamlessly across the Eiffel roundtable; fallback only if audio unavailable
+          if (!this.whispersAudio) {
+            if (this.step % 16 === 0) {
+              const bass = [49, 46.25, 43.65, 49];
+              const f = bass[Math.floor(this.step / 16) % bass.length];
+              this.tone(f, 'sawtooth', 1.9, 0.044, 240, 'music');
+              this.tone(f * 2, 'triangle', 1.6, 0.02, 420, 'music');
+            }
+            if (this.step % 8 === 4) {
+              const pings = [293.66, 329.63, 261.63, 246.94];
+              this.tone(pings[Math.floor(this.step / 8) % pings.length], 'sine', 0.32, 0.02, 920, 'music');
+            }
+            if (this.step % 16 === 12) {
+              this.noise(0.035, 3800, 0.014, 'music');
+            }
           }
         }
 
@@ -787,6 +931,24 @@ export class SoundEngine {
         // Luxury corporate AV thruster deceleration whine
         this.tone(82, 'triangle', 0.55, 0.18, 320);
         this.noise(0.5, 360, 0.16);
+        break;
+      case 'elevator_ding':
+        // Crisp high-altitude luxury brass elevator chime
+        this.tone(1046.5, 'sine', 0.22, 0.14, 3400);
+        window.setTimeout(() => this.tone(1318.51, 'sine', 0.45, 0.13, 3600), 160);
+        break;
+      case 'lighter_flick':
+        // Metallic Zippo strike & flame whoosh under NO SMOKING sign
+        this.noise(0.045, 3600, 0.16);
+        window.setTimeout(() => {
+          this.tone(920, 'triangle', 0.03, 0.09, 2600);
+          this.noise(0.14, 900, 0.1);
+        }, 55);
+        break;
+      case 'holo_beep':
+        // ForeignLegion tactical tablet live-feed activation chime
+        this.tone(880, 'square', 0.05, 0.09, 2200);
+        window.setTimeout(() => this.tone(1320, 'sine', 0.11, 0.11, 2800), 70);
         break;
     }
   }

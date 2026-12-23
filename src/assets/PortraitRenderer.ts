@@ -263,6 +263,14 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#0f172a',
     accent: '#ff2a4b',
   },
+  enora: {
+    bg: '#0c0c1c',
+    grid: 'rgba(168,85,247,0.18)',
+    skin: '#e6c6b2',
+    hair: '#e6c97a',
+    coat: '#0f172a',
+    accent: '#38bdf8',
+  },
   black_market_dealer: {
     bg: '#061914',
     grid: 'rgba(51,255,136,0.18)',
@@ -680,6 +688,45 @@ export function drawCodecPortrait(
       ctx.lineWidth = 1.6;
       ctx.strokeRect(32, 34, 14, 10);
       ctx.strokeRect(50, 34, 14, 10);
+    } else if (who === 'enora') {
+      // Short cropped men's-style blonde hair, black corporate blazer lapels, visible right cheek scar & lit cigarette
+      ctx.fillStyle = '#e6c97a';
+      ctx.beginPath();
+      ctx.arc(48, 33, 18, Math.PI * 1.04, -0.04);
+      ctx.fill();
+      ctx.fillRect(30, 31, 6, 7);
+      ctx.fillRect(60, 31, 6, 7);
+      // Black blazer lapels & gold ForeignLegion collar pin
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.moveTo(31, 65);
+      ctx.lineTo(48, 82);
+      ctx.lineTo(65, 65);
+      ctx.lineTo(65, 86);
+      ctx.lineTo(31, 86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(35, 72, 4, 3);
+      // Visible scar across right cheek
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(54, 44);
+      ctx.lineTo(60, 52);
+      ctx.stroke();
+      // Cigarette & glowing orange ember ignoring NO SMOKING sign
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(54, 54, 13, 2.5);
+      ctx.fillStyle = '#ff5a1f';
+      ctx.fillRect(66, 54, 3, 2.5);
+      // Faint rising smoke curl
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(67, 52);
+      ctx.quadraticCurveTo(70 + Math.sin(phase * 3) * 2, 45, 66, 37);
+      ctx.stroke();
     } else if (who === 'black_market_dealer') {
       // Hooded collar & green tech magnifying optic loupe
       ctx.strokeStyle = '#33ff88';
