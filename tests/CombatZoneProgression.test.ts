@@ -595,10 +595,14 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
 
     const loreText = getStateOfEmergencyLoreText();
     expect(loreText).toContain('Mayor Jean Delanoë');
-    expect(loreText).toContain('10pm curfew');
+    expect(loreText).toMatch(/10\s*pm curfew/i);
     expect(loreText).toContain('National Security Hotline');
     expect(loreText).toContain('Joy de Bolle');
     expect(loreText).toContain('Eden Club');
+    expect(loreText).toContain('There was no bombing.');
+    expect(loreText).toContain('I thought I saw you there...');
+    expect(loreText).toContain('I didn’t know detectives believe in coincidence.');
+    expect(loreText).toContain('They don’t.');
     expect(loreText).toContain('ACT I // EPISODE 04');
     expect(loreText).toContain('STATE OF EMERGENCY');
 
@@ -618,7 +622,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     );
 
     let guard = 0;
-    while (dlg.isOpen() && guard < 30) {
+    while (dlg.isOpen() && guard < 60) {
       guard++;
       const cur = dlg.getCurrent();
       if (cur?.choices?.length) {
