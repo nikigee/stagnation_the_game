@@ -10,7 +10,7 @@ MARCUS: Corpos… why did we have to work with them?
 
 
 
-HOUSTON: Without their leader, is that the end of the ENS? EU is probably going to mobilise everything they have against whatever remains. My guess is they'll be driven out of Paris by the morning.
+HOUSTON: Without their leader, is that the end of the ENS? The EU is probably going to mobilise everything they have against whatever remains. My guess is they'll be driven out of Paris by the morning.
 
 
 
@@ -18,7 +18,7 @@ PLISKIN: Who knows. Who cares. None of that matters anymore.
 
 
 
-MARCUS: ...I'm sorry for your loss, man. That shit sucks.
+MARCUS: ...I'm sorry for your loss, man. That's awful.
 
 
 
@@ -66,6 +66,10 @@ HADES: I'm a netrunner, Pliskin. And I can get you out of this. Get you \*all\* 
 
 
 
+PLISKIN: I'm sick of everyone knowing my damn name.
+
+
+
 HOUSTON: You were the one working with Damian.
 
 
@@ -90,7 +94,7 @@ HADES: The superweapon? The cyborg ninja? The ones pulling the strings here? It�
 
 
 
-HADES: PROJECT: Athena is their project. You stumbled into this, and now you’re screwed because they’ll never stop hunting you. You simply know too much. You have two choices. You either fight and burn alive or you run and never existed at all. 
+HADES: PROJECT: Athena is their project. You stumbled into this, and now you’re screwed because they’ll never stop hunting you. You simply know too much. You have two choices. You either fight and burn alive or you run and never existed at all.
 
 
 
@@ -143,6 +147,4 @@ PLISKIN: We don't have time to argue with each other. Or mourn. Like it or not, 
 
 
 PLISKIN: Lucky for us, I know a guy who can get us across the Atlantic, no questions asked.
-
-
 

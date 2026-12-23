@@ -2,6 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { CampaignState } from '@/core/CampaignState';
 import { DialogueSystem } from '@/systems/DialogueSystem';
 import { buildSavDialogue, type SuitesDialogueCallbacks } from '@/data/dialogues/suitesDialogues';
+import {
+  getMarkdownPlainLength,
+  parseDialogueMarkdown,
+  renderDialogueMarkdown,
+  renderDialogueSegmentsToHtml,
+} from '@/ui/dialogueMarkdown';
 
 function stubCallbacks(): SuitesDialogueCallbacks {
   return {
@@ -52,5 +58,39 @@ describe('DialogueSystem & Branching Choices', () => {
     expect(visible[1].disabledReason).toBe('Need €50');
     expect(dlg.choose(1)).toBe(false);
     expect(cbs.onUnlockFrontDoor).not.toHaveBeenCalled();
+  });
+
+  it('renders simple inline markdown safely with flicker-free typewriter slicing', () => {
+    expect(renderDialogueMarkdown('Get you *all* out of this.')).toBe(
+      'Get you <em>all</em> out of this.',
+    );
+    expect(renderDialogueMarkdown('Your **Techscanner** and ***Athena***')).toBe(
+      'Your <strong>Techscanner</strong> and <strong><em>Athena</em></strong>',
+    );
+    expect(
+      renderDialogueMarkdown('__underlined__, ~~crossed~~, _italic_, and `140.85`'),
+    ).toBe(
+      '<u>underlined</u>, <s>crossed</s>, <em>italic</em>, and <code class="dlg-code">140.85</code>',
+    );
+
+    // Nested formatting & escapes & snake_case protection & XSS escaping
+    expect(renderDialogueMarkdown('**bold *and italic* inside**')).toBe(
+      '<strong>bold </strong><strong><em>and italic</em></strong><strong> inside</strong>',
+    );
+    expect(renderDialogueMarkdown('act1_notre_dame and \\*literal\\*')).toBe(
+      'act1_notre_dame and *literal*',
+    );
+    expect(renderDialogueMarkdown('<script>alert("x")</script> *ok*')).toBe(
+      '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; <em>ok</em>',
+    );
+    expect(renderDialogueMarkdown('5 * 3 * 2 stays literal')).toBe(
+      '5 * 3 * 2 stays literal',
+    );
+
+    // Flicker-free typewriter slicing never leaks raw '*' tokens mid-reveal
+    const segs = parseDialogueMarkdown('Get you *all* out.');
+    expect(getMarkdownPlainLength(segs)).toBe('Get you all out.'.length);
+    expect(renderDialogueSegmentsToHtml(segs, 10)).toBe('Get you <em>al</em>');
+    expect(renderDialogueSegmentsToHtml(segs, 16)).toBe('Get you <em>all</em> out.');
   });
 });

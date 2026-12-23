@@ -2,6 +2,14 @@ import type { DialogueNode } from '@/core/Types';
 import type { DialogueSystem } from '@/systems/DialogueSystem';
 import { drawCodecPortrait } from '@/assets/PortraitRenderer';
 import { eventBus } from '@/core/EventBus';
+import {
+  escapeHtml,
+  getMarkdownPlainLength,
+  parseDialogueMarkdown,
+  renderDialogueMarkdown,
+  renderDialogueSegmentsToHtml,
+  type MarkdownSegment,
+} from './dialogueMarkdown';
 
 export class DialogueUI {
   private box: HTMLDivElement;
@@ -13,8 +21,10 @@ export class DialogueUI {
   private continueEl: HTMLElement;
   private dialogueSystem: DialogueSystem;
 
-  private fullText = '';
+  private segments: MarkdownSegment[] = [];
+  private totalVisibleChars = 0;
   private shownChars = 0;
+  private lastRenderedChars = -1;
   private currentNode: DialogueNode | null = null;
   private animFrame: number | null = null;
   private animPhase = 0;
@@ -58,8 +68,10 @@ export class DialogueUI {
 
   show(node: DialogueNode): void {
     this.currentNode = node;
-    this.fullText = node.text;
+    this.segments = parseDialogueMarkdown(node.text);
+    this.totalVisibleChars = getMarkdownPlainLength(this.segments);
     this.shownChars = 0;
+    this.lastRenderedChars = -1;
     this.box.className = 'open';
     if (node.mode !== 'codec') {
       this.box.classList.add(`mode-${node.mode}`);
@@ -76,7 +88,7 @@ export class DialogueUI {
     this.speakerEl.style.color = colorMap[node.mode];
     this.freqEl.textContent = node.freq ?? (node.mode === 'codec' ? 'FREQ 140.85' : 'LOCAL AUDIO');
     this.freqEl.style.color = colorMap[node.mode];
-    this.textEl.textContent = '';
+    this.textEl.innerHTML = '';
 
     this.renderChoices();
     this.startAnimationLoop();
@@ -93,10 +105,11 @@ export class DialogueUI {
 
   handleAdvanceInput(): void {
     if (!this.currentNode) return;
-    if (this.shownChars < this.fullText.length) {
+    if (this.shownChars < this.totalVisibleChars) {
       // Finish typewriter immediately on first press
-      this.shownChars = this.fullText.length;
-      this.textEl.textContent = this.fullText;
+      this.shownChars = this.totalVisibleChars;
+      this.lastRenderedChars = this.totalVisibleChars;
+      this.textEl.innerHTML = renderDialogueSegmentsToHtml(this.segments);
       return;
     }
     this.dialogueSystem.advance();
@@ -104,9 +117,10 @@ export class DialogueUI {
 
   handleNumberChoice(index: number): void {
     if (!this.currentNode) return;
-    if (this.shownChars < this.fullText.length) {
-      this.shownChars = this.fullText.length;
-      this.textEl.textContent = this.fullText;
+    if (this.shownChars < this.totalVisibleChars) {
+      this.shownChars = this.totalVisibleChars;
+      this.lastRenderedChars = this.totalVisibleChars;
+      this.textEl.innerHTML = renderDialogueSegmentsToHtml(this.segments);
     }
     if (this.dialogueSystem.choose(index)) {
       eventBus.emit('audio:sfx', { name: 'ui_click' });
@@ -131,12 +145,14 @@ export class DialogueUI {
       btn.disabled = Boolean(disabledReason);
 
       const num = `<span style="color:#8ea4bc; font-weight:bold;">[${idx + 1}]</span>`;
-      const badge = choice.badge ? `<span class="choice-badge">${choice.badge}</span>` : '';
+      const badge = choice.badge
+        ? `<span class="choice-badge">${escapeHtml(choice.badge)}</span>`
+        : '';
       const lockMsg = disabledReason
-        ? `<span style="margin-left:auto; color:#ff6b81; font-size:11px;">(${disabledReason})</span>`
+        ? `<span style="margin-left:auto; color:#ff6b81; font-size:11px;">(${escapeHtml(disabledReason)})</span>`
         : '';
 
-      btn.innerHTML = `${num}${badge}<span>${choice.label}</span>${lockMsg}`;
+      btn.innerHTML = `${num}${badge}<span>${renderDialogueMarkdown(choice.label)}</span>${lockMsg}`;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (this.dialogueSystem.choose(idx)) {
@@ -157,10 +173,14 @@ export class DialogueUI {
       this.lastTs = now;
       this.animPhase += dt;
 
-      const speaking = this.shownChars < this.fullText.length;
+      const speaking = this.shownChars < this.totalVisibleChars;
       if (speaking) {
-        this.shownChars = Math.min(this.fullText.length, this.shownChars + dt * 92);
-        this.textEl.textContent = this.fullText.slice(0, Math.floor(this.shownChars));
+        this.shownChars = Math.min(this.totalVisibleChars, this.shownChars + dt * 92);
+        const chars = Math.floor(this.shownChars);
+        if (chars !== this.lastRenderedChars) {
+          this.lastRenderedChars = chars;
+          this.textEl.innerHTML = renderDialogueSegmentsToHtml(this.segments, chars);
+        }
       }
 
       drawCodecPortrait(

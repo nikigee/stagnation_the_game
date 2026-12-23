@@ -99,7 +99,7 @@ export function buildAct1FinaleBeats(
           portrait: 'houston',
           mode: 'npc',
           freq: 'SEINE RIVERBANK',
-          text: "“Without their leader, is that the end of the ENS? EU is probably going to mobilise everything they have against whatever remains. My guess is they'll be driven out of Paris by the morning.”",
+          text: "“Without their leader, is that the end of the ENS? The EU is probably going to mobilise everything they have against whatever remains. My guess is they'll be driven out of Paris by the morning.”",
         },
         {
           speaker: 'PLISKIN',
@@ -113,7 +113,7 @@ export function buildAct1FinaleBeats(
           portrait: 'marcus',
           mode: 'npc',
           freq: 'SEINE RIVERBANK',
-          text: "“...I'm sorry for your loss, man. That shit sucks.”",
+          text: "“...I'm sorry for your loss, man. That's awful.”",
         },
         {
           speaker: 'HOUSTON',
@@ -213,7 +213,14 @@ export function buildAct1FinaleBeats(
           portrait: 'hades_anon',
           mode: 'codec',
           freq: 'HADES // ONLINE',
-          text: "“I'm a netrunner, Pliskin. And I can get you out of this. Get you all out of this.”",
+          text: "“I'm a netrunner, Pliskin. And I can get you out of this. Get you *all* out of this.”",
+        },
+        {
+          speaker: 'PLISKIN',
+          portrait: 'pliskin',
+          mode: 'npc',
+          freq: 'SEINE RIVERBANK',
+          text: "“I'm sick of everyone knowing my damn name.”",
         },
         {
           speaker: 'HOUSTON',
@@ -298,7 +305,7 @@ export function buildAct1FinaleBeats(
           portrait: 'system',
           mode: 'narration',
           freq: 'PARIS // 12:44 AM',
-          text: 'Silence settles over the wet stone embankment—heavier than the storm clouds overhead. NanoDigital is not a street gang or a rival PMC. They invented the nanomachines coursing through half the world’s bloodstreams; they own the orbital relays, the banks, the border scanners, and the newsfeeds. Minutes ago, they erased a transatlantic airliner out of the sky to silence one New York detective without the evening news blinking. Being hunted by the largest megacorporation on Earth means there is no hiding spot left on the grid.',
+          text: 'Silence settles over the wet stone embankment—heavier than the storm clouds overhead. NanoDigital is not some street gang. They invented the nanomachines coursing through most of the world’s bloodstreams; the ones flowing through your blood. Minutes ago, they shot a transatlantic airliner out of the sky to silence your friend. And now to cover up their illegal Super AI, they want you dead. Being hunted by the largest megacorporation on Earth means there is no hiding spot left. Anywhere.',
         },
         {
           speaker: 'MARCUS',

@@ -929,6 +929,43 @@ body.cinematic-mode #cutscene-skip {
   white-space: pre-line;
 }
 
+.dlg-text strong,
+.dlg-choice-btn strong {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.28);
+}
+
+.dlg-text em,
+.dlg-choice-btn em {
+  font-style: italic;
+  color: #dbeafe;
+}
+
+.dlg-text u,
+.dlg-choice-btn u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(56, 189, 248, 0.85);
+}
+
+.dlg-text s,
+.dlg-choice-btn s {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.dlg-text code.dlg-code,
+.dlg-choice-btn code.dlg-code {
+  font-family: inherit;
+  font-size: 0.94em;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
 .dlg-choices {
   display: flex;
   flex-direction: column;
