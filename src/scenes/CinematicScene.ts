@@ -26,13 +26,20 @@ import {
   type RiverbedEpilogueBeat,
   type RiverbedEpilogueStageId,
 } from '@/data/dialogues/riverbedEpilogueCinematicData';
+import {
+  buildAct1FinaleBeats,
+  flattenAct1FinaleNodes,
+  type Act1FinaleBeat,
+  type Act1FinaleStageId,
+} from '@/data/dialogues/act1FinaleCinematicData';
 
 export interface CinematicSceneInitData {
   cinematicId?:
     | 'ch1_intro'
     | 'ep3_mitch_discovery'
     | 'ep4_state_of_emergency'
-    | 'ep5_riverbed_rayner';
+    | 'ep5_riverbed_rayner'
+    | 'ep7_act1_finale';
   nextLevelId?: LevelId;
   victoryData?: VictorySummaryData;
 }
@@ -62,13 +69,15 @@ export class CinematicScene extends Phaser.Scene {
     | 'ch1_intro'
     | 'ep3_mitch_discovery'
     | 'ep4_state_of_emergency'
-    | 'ep5_riverbed_rayner' = 'ch1_intro';
+    | 'ep5_riverbed_rayner'
+    | 'ep7_act1_finale' = 'ch1_intro';
   private nextLevelId: LevelId = 'act1_halo_grotto';
   private currentStage:
     | CinematicStageId
     | MitchDiscoveryStageId
     | StateOfEmergencyStageId
-    | RiverbedEpilogueStageId = 'era_optimism_decline';
+    | RiverbedEpilogueStageId
+    | Act1FinaleStageId = 'era_optimism_decline';
   private currentCue = 'optimism';
   private finished = false;
 
@@ -107,6 +116,12 @@ export class CinematicScene extends Phaser.Scene {
   private ep5RaynerConvoyText!: Phaser.GameObjects.Text;
   private ep5RaynerDestText!: Phaser.GameObjects.Text;
 
+  // Episode 7 Act I Finale Epilogue stage labels
+  private ep7AftermathHeaderText!: Phaser.GameObjects.Text;
+  private ep7CodecDeadText!: Phaser.GameObjects.Text;
+  private ep7HadesHeaderText!: Phaser.GameObjects.Text;
+  private ep7HadesDestText!: Phaser.GameObjects.Text;
+
   private titleKickerText!: Phaser.GameObjects.Text;
   private titleMainText!: Phaser.GameObjects.Text;
   private titleSubText!: Phaser.GameObjects.Text;
@@ -130,7 +145,9 @@ export class CinematicScene extends Phaser.Scene {
           ? 'act1_combat_zone'
           : this.cinematicId === 'ep5_riverbed_rayner'
             ? 'act1_la_pitt'
-            : 'act1_halo_grotto');
+            : this.cinematicId === 'ep7_act1_finale'
+              ? 'act1_notre_dame'
+              : 'act1_halo_grotto');
     this.currentStage =
       this.cinematicId === 'ep3_mitch_discovery'
         ? 'mitch_dgsi_mystery'
@@ -138,7 +155,9 @@ export class CinematicScene extends Phaser.Scene {
           ? 'ep4_media_barrage'
           : this.cinematicId === 'ep5_riverbed_rayner'
             ? 'ep5_riverbed_recap'
-            : 'era_optimism_decline';
+            : this.cinematicId === 'ep7_act1_finale'
+              ? 'ep7_paris_aftermath'
+              : 'era_optimism_decline';
     this.currentCue =
       this.cinematicId === 'ep3_mitch_discovery'
         ? 'dgsi_mystery'
@@ -146,7 +165,9 @@ export class CinematicScene extends Phaser.Scene {
           ? 'media_barrage'
           : this.cinematicId === 'ep5_riverbed_rayner'
             ? 'riverbed_recap'
-            : 'optimism';
+            : this.cinematicId === 'ep7_act1_finale'
+              ? 'paris_aftermath'
+              : 'optimism';
     this.finished = false;
     this.totalTime = 0;
     this.stageTime = 0;
@@ -203,6 +224,13 @@ export class CinematicScene extends Phaser.Scene {
     } else if (this.cinematicId === 'ep5_riverbed_rayner') {
       const beats = buildRiverbedEpilogueBeats();
       const nodes = flattenRiverbedEpilogueNodes(beats, {
+        onStageChange: (beat) => this.applyBeat(beat),
+        onComplete: () => this.finishCinematic(),
+      });
+      services.dialogue.enqueue(nodes);
+    } else if (this.cinematicId === 'ep7_act1_finale') {
+      const beats = buildAct1FinaleBeats(services.state);
+      const nodes = flattenAct1FinaleNodes(beats, {
         onStageChange: (beat) => this.applyBeat(beat),
         onComplete: () => this.finishCinematic(),
       });
@@ -537,6 +565,59 @@ export class CinematicScene extends Phaser.Scene {
       .setDepth(26)
       .setVisible(false);
 
+    // Episode 7 Act I Finale Epilogue stage labels
+    this.ep7AftermathHeaderText = this.add
+      .text(0, 0, 'SEINE DOCKS // NOTRE DAME BURNING', {
+        fontFamily: mono,
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#ff5a1f',
+        backgroundColor: 'rgba(14, 6, 8, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep7CodecDeadText = this.add
+      .text(0, 0, 'CODEC 140.85 // NO CARRIER — FLIGHT 409 LOST', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ff2a4b',
+        backgroundColor: 'rgba(16, 4, 10, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep7HadesHeaderText = this.add
+      .text(0, 0, 'ENCRYPTED OVERRIDE // HADES', {
+        fontFamily: mono,
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#ff2a4b',
+        backgroundColor: 'rgba(12, 4, 14, 0.9)',
+        padding: { x: 12, y: 5 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
+    this.ep7HadesDestText = this.add
+      .text(0, 0, 'HADES [ONLINE] // DESTINATION: BAYSTATE CITY', {
+        fontFamily: mono,
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#00f0ff',
+        backgroundColor: 'rgba(4, 12, 22, 0.88)',
+        padding: { x: 10, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(26)
+      .setVisible(false);
+
     // Stage 6 / Ep. 3 Outro: Kojima-style Title Card
     this.titleKickerText = this.add
       .text(0, 0, 'ACT I // EPISODE 01', {
@@ -656,6 +737,11 @@ export class CinematicScene extends Phaser.Scene {
     this.ep5RaynerConvoyText.setPosition(cx, cy + 56);
     this.ep5RaynerDestText.setPosition(cx, cy + 88);
 
+    this.ep7AftermathHeaderText.setPosition(cx, cy - 92);
+    this.ep7CodecDeadText.setPosition(cx, cy + 78);
+    this.ep7HadesHeaderText.setPosition(cx, cy - 92);
+    this.ep7HadesDestText.setPosition(cx, cy + 78);
+
     this.titleKickerText.setPosition(cx, cy - 56);
     this.titleMainText.setFontSize(w < 680 ? '24px' : '38px');
     this.titleMainText.setPosition(cx, cy - 10);
@@ -709,7 +795,8 @@ export class CinematicScene extends Phaser.Scene {
       | CinematicBeat
       | MitchDiscoveryBeat
       | StateOfEmergencyBeat
-      | RiverbedEpilogueBeat,
+      | RiverbedEpilogueBeat
+      | Act1FinaleBeat,
   ): void {
     this.currentStage = beat.stage;
     this.currentCue = beat.cue ?? '';
@@ -730,7 +817,8 @@ export class CinematicScene extends Phaser.Scene {
     if (
       beat.stage === 'ep3_title_outro' ||
       beat.stage === 'ep4_title_card' ||
-      beat.stage === 'ep5_title_outro'
+      beat.stage === 'ep5_title_outro' ||
+      beat.stage === 'ep7_act1_end_card'
     ) {
       this.titleKickerText.setText(beat.hud.kicker);
       this.titleMainText.setText(beat.hud.title);
@@ -760,7 +848,8 @@ export class CinematicScene extends Phaser.Scene {
       canSkip: true,
       skipLabel:
         this.cinematicId === 'ep3_mitch_discovery' ||
-        this.cinematicId === 'ep5_riverbed_rayner'
+        this.cinematicId === 'ep5_riverbed_rayner' ||
+        this.cinematicId === 'ep7_act1_finale'
           ? '[TAB] SKIP CUTSCENE ▶▶'
           : '[TAB] SKIP INTRO ▶▶',
     });
@@ -773,6 +862,7 @@ export class CinematicScene extends Phaser.Scene {
     const isEp3 = this.cinematicId === 'ep3_mitch_discovery';
     const isEp4 = this.cinematicId === 'ep4_state_of_emergency';
     const isEp5 = this.cinematicId === 'ep5_riverbed_rayner';
+    const isEp7 = this.cinematicId === 'ep7_act1_finale';
 
     const showMap = isCh1 && this.currentStage === 'era_optimism_decline';
     const isDecline = this.currentCue === 'decline';
@@ -835,11 +925,20 @@ export class CinematicScene extends Phaser.Scene {
     this.ep5RaynerConvoyText.setVisible(showEp5Rayner);
     this.ep5RaynerDestText.setVisible(showEp5Rayner);
 
+    const showEp7Aftermath = isEp7 && this.currentStage === 'ep7_paris_aftermath';
+    this.ep7AftermathHeaderText.setVisible(showEp7Aftermath);
+    this.ep7CodecDeadText.setVisible(showEp7Aftermath);
+
+    const showEp7Hades = isEp7 && this.currentStage === 'ep7_hades_contact';
+    this.ep7HadesHeaderText.setVisible(showEp7Hades);
+    this.ep7HadesDestText.setVisible(showEp7Hades);
+
     const showTitle =
       (isCh1 && this.currentStage === 'title_card') ||
       (isEp3 && this.currentStage === 'ep3_title_outro') ||
       (isEp4 && this.currentStage === 'ep4_title_card') ||
-      (isEp5 && this.currentStage === 'ep5_title_outro');
+      (isEp5 && this.currentStage === 'ep5_title_outro') ||
+      (isEp7 && this.currentStage === 'ep7_act1_end_card');
     this.titleKickerText.setVisible(showTitle);
     this.titleMainText.setVisible(showTitle);
     this.titleSubText.setVisible(showTitle);
@@ -887,10 +986,17 @@ export class CinematicScene extends Phaser.Scene {
       case 'ep5_foreignlegion_rayner':
         this.renderEp5ForeignLegionRayner(dt);
         break;
+      case 'ep7_paris_aftermath':
+        this.renderEp7ParisAftermath(dt);
+        break;
+      case 'ep7_hades_contact':
+        this.renderEp7HadesContact();
+        break;
       case 'title_card':
       case 'ep3_title_outro':
       case 'ep4_title_card':
       case 'ep5_title_outro':
+      case 'ep7_act1_end_card':
         this.renderTitleCard();
         break;
     }
@@ -1610,6 +1716,93 @@ export class CinematicScene extends Phaser.Scene {
     }
   }
 
+  private renderEp7ParisAftermath(dt: number): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    this.stageGfx.fillStyle(0x04060d, 0.98);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Distant burning twin towers of Cathédrale Notre-Dame across the dark Seine
+    const ndX = cx;
+    const ndBaseY = cy + 16;
+    const fire = 0.55 + 0.35 * Math.sin(this.totalTime * 6.4);
+    this.overlayGfx.fillStyle(0xff5a1f, fire * 0.25);
+    this.overlayGfx.fillCircle(ndX, ndBaseY - 36, 76 + fire * 18);
+    this.stageGfx.fillStyle(0x110c1c, 0.98);
+    this.stageGfx.fillRect(ndX - 58, ndBaseY - 82, 34, 82); // West tower
+    this.stageGfx.fillRect(ndX + 24, ndBaseY - 82, 34, 82); // East tower
+    this.stageGfx.fillRect(ndX - 24, ndBaseY - 56, 48, 56); // Shattered rose center
+    this.stageGfx.lineStyle(1.5, 0xff5a1f, 0.72);
+    this.stageGfx.strokeRect(ndX - 58, ndBaseY - 82, 34, 82);
+    this.stageGfx.strokeRect(ndX + 24, ndBaseY - 82, 34, 82);
+
+    // Dark Seine reflection band
+    this.stageGfx.fillStyle(0x071426, 0.92);
+    this.stageGfx.fillRect(0, ndBaseY, w, 46);
+    this.overlayGfx.fillStyle(0xff5a1f, fire * 0.22);
+    this.overlayGfx.fillRect(ndX - 56, ndBaseY + 2, 112, 38);
+
+    // Flatlining dead Codec 140.85 waveform box
+    const wfW = Math.min(440, w * 0.62);
+    const wfX = cx - wfW * 0.5;
+    const wfY = cy + 44;
+    this.overlayGfx.lineStyle(2, 0xff2a4b, 0.75);
+    this.overlayGfx.beginPath();
+    this.overlayGfx.moveTo(wfX, wfY);
+    for (let x = 0; x <= wfW; x += 14) {
+      const staticNoise = (Math.sin(this.totalTime * 42 + x * 0.7) * 2.5);
+      this.overlayGfx.lineTo(wfX + x, wfY + staticNoise);
+    }
+    this.overlayGfx.strokePath();
+
+    // Heavy Parisian storm rain
+    this.overlayGfx.lineStyle(1, 0xa8d8ff, 0.3);
+    for (const r of this.rainDrops) {
+      r.y += r.speed * dt;
+      r.x -= r.speed * 0.18 * dt;
+      if (r.y > h) {
+        r.y = -24;
+        r.x = Math.random() * (w + 180);
+      }
+      this.overlayGfx.lineBetween(r.x, r.y, r.x - 4, r.y + r.len);
+    }
+  }
+
+  private renderEp7HadesContact(): void {
+    const { cx, cy, w, h } = this.getStageCenter();
+    this.stageGfx.fillStyle(0x040309, 0.99);
+    this.stageGfx.fillRect(0, 0, w, h);
+
+    // Crimson & cobalt dual-rim encrypted signal rings (matching hades_anon silhouette aesthetic)
+    for (let i = 0; i < 4; i++) {
+      const r = 34 + ((this.totalTime * 54 + i * 42) % 150);
+      const alpha = Math.max(0.05, 0.62 - r / 240);
+      this.stageGfx.lineStyle(1.8, i % 2 === 0 ? 0xff2a4b : 0x38bdf8, alpha);
+      this.stageGfx.strokeCircle(cx, cy - 6, r);
+    }
+
+    // Seven bouncing satellite relay nodes routing across the Atlantic to Baystate City
+    const relayW = Math.min(540, w * 0.72);
+    const leftX = cx - relayW * 0.5;
+    const pts = [
+      { x: leftX + relayW * 0.08, y: cy + 20 },
+      { x: leftX + relayW * 0.24, y: cy - 42 },
+      { x: leftX + relayW * 0.42, y: cy + 12 },
+      { x: leftX + relayW * 0.58, y: cy - 48 },
+      { x: leftX + relayW * 0.75, y: cy + 8 },
+      { x: leftX + relayW * 0.92, y: cy - 26 },
+    ];
+    this.overlayGfx.lineStyle(1.5, 0x00f0ff, 0.55);
+    for (let i = 0; i < pts.length - 1; i++) {
+      this.overlayGfx.lineBetween(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+    }
+    const activeIdx = Math.floor(this.totalTime * 4) % pts.length;
+    pts.forEach((pt, idx) => {
+      const active = idx === activeIdx;
+      this.overlayGfx.fillStyle(active ? 0xff2a4b : 0x00f0ff, active ? 0.95 : 0.65);
+      this.overlayGfx.fillCircle(pt.x, pt.y, active ? 6 : 3.5);
+    });
+  }
+
   private renderTitleCard(): void {
     const { cx, cy, w } = this.getStageCenter();
     const fade = Math.min(1, this.stageTime * 1.4);
@@ -1689,6 +1882,22 @@ export class CinematicScene extends Phaser.Scene {
       document.body.classList.remove('cinematic-mode');
       document.getElementById('cinematic-hud')?.classList.add('hidden');
       this.scene.start('LevelScene', { levelId: 'act1_la_pitt', fromSave: true });
+      return;
+    }
+
+    if (this.cinematicId === 'ep7_act1_finale') {
+      services.state.addEvidence('ep7_hades_lifeline');
+      services.state.setFlag('notreDame.completed', true);
+      services.state.setFlag('notreDame.pendingVictoryModal', true);
+      services.state.markLevelCompleted('act1_notre_dame');
+      services.saveManager.save(services.state.serialize());
+
+      services.dialogue.clear();
+      eventBus.emit('cinematic:hud', { visible: false });
+      eventBus.emit('cutscene:active', { active: false });
+      document.body.classList.remove('cinematic-mode');
+      document.getElementById('cinematic-hud')?.classList.add('hidden');
+      this.scene.start('LevelScene', { levelId: 'act1_notre_dame', fromSave: true });
       return;
     }
 

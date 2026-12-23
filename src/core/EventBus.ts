@@ -27,7 +27,8 @@ export interface GameEvents {
       | 'ch1_intro'
       | 'ep3_mitch_discovery'
       | 'ep4_state_of_emergency'
-      | 'ep5_riverbed_rayner';
+      | 'ep5_riverbed_rayner'
+      | 'ep7_act1_finale';
     nextLevelId?: LevelId;
     preserveState?: boolean;
     victoryData?: VictorySummaryData;

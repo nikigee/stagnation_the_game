@@ -1968,6 +1968,302 @@ export class TextureFactory {
       ctx.fillStyle = 'rgba(255, 42, 75, 0.45)';
       ctx.fillRect(5, 5, w - 10, h - 10);
     });
+
+    // ================= EPISODE 7: NOTRE DAME FINALE ASSETS =================
+    createCanvasTex(scene, 'tile_bridge_cobble', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#141824';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < h; y += 16) {
+        const offset = (y / 16) % 2 === 0 ? 0 : 12;
+        for (let x = -12; x < w; x += 24) {
+          ctx.strokeRect(x + offset, y, 24, 16);
+        }
+      }
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.fillRect(0, 0, w, 12);
+    });
+
+    createCanvasTex(scene, 'tile_cathedral_stone', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#151422';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1, 1, 30, 30);
+      ctx.strokeRect(33, 1, 30, 30);
+      ctx.strokeRect(1, 33, 30, 30);
+      ctx.strokeRect(33, 33, 30, 30);
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.055)';
+      ctx.fillRect(4, 4, 24, 24);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+      ctx.fillRect(36, 36, 24, 24);
+    });
+
+    createCanvasTex(scene, 'tile_crypt_flagstone', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#0e1018';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(2, 2, 28, 42);
+      ctx.strokeRect(32, 2, 30, 26);
+      ctx.strokeRect(32, 30, 30, 32);
+      ctx.strokeRect(2, 46, 28, 16);
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.05)';
+      ctx.fillRect(8, 8, 16, 14);
+    });
+
+    createCanvasTex(scene, 'tile_sanctuary_mosaic', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#120d20';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 4);
+      ctx.lineTo(w - 4, h / 2);
+      ctx.lineTo(w / 2, h - 4);
+      ctx.lineTo(4, h / 2);
+      ctx.closePath();
+      ctx.stroke();
+    });
+
+    // Pliskin with Slot [6] M-88 Electromagnetic Rail-Carbine
+    createCanvasTex(scene, 'char_pliskin_rail', 40, 40, (ctx) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(17, 20, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#4a3525';
+      ctx.beginPath();
+      ctx.arc(17, 20, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(11, 16, 12, 3);
+      // Twin-rail glowing cyan M-88 barrel
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(19, 16, 20, 8);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(23, 17, 15, 2);
+      ctx.fillRect(23, 21, 15, 2);
+    });
+
+    makeTopDownUnit('char_ens_zealot', '#2e1065', '#d946ef', '#18181b', '#d946ef', 13);
+
+    // Heavy Armored ENS Juggernaut
+    createCanvasTex(scene, 'char_ens_heavy', 42, 42, (ctx) => {
+      ctx.fillStyle = '#1f0b18';
+      ctx.beginPath();
+      ctx.ellipse(20, 21, 12, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(20, 21, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(23, 17, 4, 8);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(24, 18, 16, 6);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(34, 19.5, 5, 3);
+    });
+
+    // Vercingetorix — High-collared obsidian coat, glowing violet Shroud aura, auburn hair & golden circuit runes
+    createCanvasTex(scene, 'char_vercingetorix', 44, 44, (ctx) => {
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(22, 22, 19, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#181426';
+      ctx.beginPath();
+      ctx.ellipse(22, 22, 11, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // Metallic shoulder drape
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(14, 10, 12, 6);
+      // Auburn hair & glowing violet eyes / golden rune brow
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.arc(21, 22, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(25, 19, 2.5, 6);
+      // Shroud orbs channeling in both hands
+      ctx.fillStyle = '#c84bff';
+      ctx.beginPath();
+      ctx.arc(34, 15, 4, 0, Math.PI * 2);
+      ctx.arc(34, 29, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Unmasked C208 — Violet bob hair, dark cybernetic bodysuit, twin gleaming mono-katanas
+    createCanvasTex(scene, 'char_c208_unmasked', 44, 44, (ctx) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 10, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // Twin mono-katanas swept forward/back in cyan & magenta sheen
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(22, 12);
+      ctx.lineTo(41, 6);
+      ctx.moveTo(22, 32);
+      ctx.lineTo(41, 38);
+      ctx.stroke();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(24, 11);
+      ctx.lineTo(41, 6);
+      ctx.stroke();
+      ctx.strokeStyle = '#d946ef';
+      ctx.beginPath();
+      ctx.moveTo(24, 33);
+      ctx.lineTo(41, 38);
+      ctx.stroke();
+      // Pale head & violet bob hair
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(21, 22, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#9333ea';
+      ctx.beginPath();
+      ctx.arc(19.5, 22, 7, Math.PI * 0.42, Math.PI * 1.58);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_shroud_relay', 52, 52, (ctx, w, h) => {
+      ctx.fillStyle = '#140c24';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = '#581c87';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_hijack_console', 68, 44, (ctx, w, h) => {
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(8, 8, 24, 16);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(36, 8, 24, 16);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(10, 30, w - 20, 6);
+    });
+
+    createCanvasTex(scene, 'prop_gothic_altar', 160, 72, (ctx, w, h) => {
+      ctx.fillStyle = '#1e1b2e';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = '#0f0a1a';
+      ctx.fillRect(18, 14, w - 36, h - 28);
+      // Glowing Shroud-Athena neural conduit lines across the altar
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(22, h / 2);
+      ctx.lineTo(w - 22, h / 2);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 10, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_shroud_brazier', 34, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#27272a';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_gallic_banner', 30, 56, (ctx, w, h) => {
+      ctx.fillStyle = '#3b0764';
+      ctx.fillRect(3, 3, w - 6, h - 6);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 10);
+      ctx.lineTo(w - 7, h / 2);
+      ctx.lineTo(w / 2, h - 10);
+      ctx.lineTo(7, h / 2);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_armory_case', 64, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(14, 14, 36, 6);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(10, 4, 8, 4);
+      ctx.fillRect(w - 18, 4, 8, 4);
+    });
+
+    createCanvasTex(scene, 'prop_eu_cruiser', 102, 48, (ctx, w, h) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(3, 5, w - 4, h - 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, 5, w - 10, h - 10);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+      // Lightbar crimson & cyan
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(42, 9, 10, 14);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(42, 25, 10, 14);
+      // Windshield
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(66, 9, 16, h - 18);
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

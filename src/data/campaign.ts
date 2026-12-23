@@ -83,15 +83,15 @@ export const CAMPAIGN_CHAPTERS: ChapterMeta[] = [
   {
     id: 'act1_notre_dame',
     act: 1,
-    actTitle: 'ACT I — PARIS',
+    actTitle: 'ACT I — PARIS (2083)',
     chapterNumber: 7,
     title: 'Notre Dame Finale',
-    location: 'Cathédrale Notre-Dame de Paris',
-    timestamp: 'TUESDAY, 11:55 PM',
-    status: 'coming_soon',
+    location: 'Pont au Double → Cathédrale Notre-Dame de Paris',
+    timestamp: '2083 // TUESDAY, 11:55 PM',
+    status: 'playable',
     summary:
-      'Confront Vercingetorix inside the ruined cathedral as he channels PROJECT: Athena through the Shroud—until an unstoppable cybernetic assassin teleports into the crossfire and everything changes.',
-    tags: ['Act I Climax', 'Boss Encounter', 'C208'],
+      'Breach the ENS siege perimeter across Pont au Double and storm rain-lashed Cathédrale Notre-Dame de Paris before midnight. Shut down the subterranean Shroud Relays, uncover black-ops hardware in the crypt, and confront Vercingetorix at the High Altar before PROJECT: Athena ignites a European war.',
+    tags: ['PLAYABLE NOW', 'Act I Finale', '4 Zones & Boss'],
   },
 
   // ================= ACT II — BAYSTATE CITY =================

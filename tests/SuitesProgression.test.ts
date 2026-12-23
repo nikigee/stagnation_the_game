@@ -79,7 +79,7 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
     expect(combinedText).not.toContain('hercules');
   });
 
-  it('exposes Act I Ep. 1–6 (Grizzly Grotto through ForeignLegion: Eiffel Tower) as playable while scaffolding all 3 Acts', () => {
+  it('exposes Act I Ep. 1–7 (Grizzly Grotto through Notre Dame Finale) as playable while scaffolding all 3 Acts', () => {
     const playable = CAMPAIGN_CHAPTERS.filter((c) => c.status === 'playable');
     expect(playable.map((c) => c.id)).toEqual([
       'act1_halo_grotto',
@@ -88,6 +88,7 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
       'act1_combat_zone',
       'act1_la_pitt',
       'act1_eiffel_tower',
+      'act1_notre_dame',
     ]);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 2)).toBe(true);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 3)).toBe(true);

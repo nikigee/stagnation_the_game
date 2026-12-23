@@ -287,6 +287,38 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#3f1d2e',
     accent: '#f43f5e',
   },
+  c208: {
+    bg: '#09071a',
+    grid: 'rgba(0,240,255,0.2)',
+    skin: '#e2d8e4',
+    hair: '#9333ea',
+    coat: '#0f172a',
+    accent: '#00f0ff',
+  },
+  vercingetorix: {
+    bg: '#14091f',
+    grid: 'rgba(192,132,252,0.22)',
+    skin: '#dcb89e',
+    hair: '#7c2d12',
+    coat: '#18181b',
+    accent: '#c084fc',
+  },
+  hades_anon: {
+    bg: '#0b0514',
+    grid: 'rgba(255,42,75,0.2)',
+    skin: '#0f172a',
+    hair: '#09090b',
+    coat: '#09090b',
+    accent: '#ff2a4b',
+  },
+  pilot_radio: {
+    bg: '#061524',
+    grid: 'rgba(56,189,248,0.18)',
+    skin: '#cbd5e1',
+    hair: '#334155',
+    coat: '#1e3a8a',
+    accent: '#38bdf8',
+  },
 };
 
 export function drawCodecPortrait(
@@ -734,6 +766,57 @@ export function drawCodecPortrait(
       ctx.beginPath();
       ctx.arc(56, 39, 6, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (who === 'vercingetorix') {
+      // High-collared obsidian coat, auburn mustache, golden forehead circuit runes
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(37, 49, 22, 5);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(41, 31);
+      ctx.lineTo(48, 28);
+      ctx.lineTo(55, 31);
+      ctx.stroke();
+    } else if (who === 'c208') {
+      // Violet bob hair & cyan/magenta cybernetic collar
+      ctx.fillStyle = '#9333ea';
+      ctx.fillRect(29, 32, 6, 26);
+      ctx.fillRect(61, 32, 6, 26);
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(32, 68);
+      ctx.lineTo(48, 79);
+      ctx.lineTo(64, 68);
+      ctx.stroke();
+    } else if (who === 'hades_anon') {
+      // Shadowed back/side silhouette with sharp crimson & cobalt rim-lighting
+      ctx.fillStyle = '#05050a';
+      ctx.beginPath();
+      ctx.ellipse(48, 44, 18, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(48, 44, 19, Math.PI * 0.6, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(48, 44, 19, -Math.PI * 0.4, Math.PI * 0.4);
+      ctx.stroke();
+    } else if (who === 'pilot_radio') {
+      // Aviation headset & boom mic
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(48, 36, 19, Math.PI * 1.05, -0.05);
+      ctx.stroke();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(64, 42);
+      ctx.lineTo(52, 52);
+      ctx.stroke();
     }
 
     // Eyes / Cyber-visor
@@ -808,6 +891,18 @@ export function drawCodecPortrait(
       ctx.moveTo(57, 36);
       ctx.lineTo(53, 43);
       ctx.stroke();
+    } else if (who === 'vercingetorix') {
+      // Glowing violet Shroud eyes
+      ctx.fillStyle = '#c84bff';
+      ctx.fillRect(38, 38, 6, 3);
+      ctx.fillRect(52, 38, 6, 3);
+    } else if (who === 'c208') {
+      // Icy blue cyber-assassin eyes
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(38, 38, 6, 3);
+      ctx.fillRect(52, 38, 6, 3);
+    } else if (who === 'hades_anon') {
+      // Fully obscured shadowy silhouette — no facial features visible
     } else if (who === 'houston') {
       ctx.fillStyle = 'rgba(226,232,240,0.65)';
       ctx.fillRect(36, 39, 9, 2);

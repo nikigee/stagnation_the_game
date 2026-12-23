@@ -21,6 +21,8 @@ interface Projectile {
   color: number;
   life: number;
   team: 'player' | 'ally' | 'enemy';
+  pierceRemaining?: number;
+  hitIds?: Set<string>;
 }
 
 export interface WorldPickup {
@@ -214,6 +216,7 @@ export class CombatSystem {
       Math.random() * Math.PI,
     );
 
+    const isRail = p.weapon === 'rail_carbine_m88';
     const half = (spec.pellets - 1) / 2;
     for (let i = 0; i < spec.pellets; i++) {
       const offset =
@@ -226,12 +229,14 @@ export class CombatSystem {
         y: muzzleY,
         vx: Math.cos(a) * spec.projectileSpeed,
         vy: Math.sin(a) * spec.projectileSpeed,
-        radius: 3.5,
+        radius: isRail ? 4.5 : 3.5,
         damage: spec.damage,
         knockback: spec.knockback,
         color: spec.projectileColor,
         life: spec.projectileLifeSec,
         team: 'player',
+        pierceRemaining: isRail ? 2 : 0,
+        hitIds: isRail ? new Set<string>() : undefined,
       });
     }
     return true;
@@ -255,24 +260,39 @@ export class CombatSystem {
   }
 
   fireEnemyAttack(payload: EnemyAttackPayload): void {
-    const { originX, originY, angle, spec, radialBurst } = payload;
+    const { originX, originY, angle, spec, radialBurst, phase2 } = payload;
 
-    if (spec.type === 'ens_psymage' || spec.type === 'bituitus_boss') {
+    if (
+      spec.type === 'ens_psymage' ||
+      spec.type === 'bituitus_boss' ||
+      spec.type === 'vercingetorix_boss'
+    ) {
       eventBus.emit('audio:sfx', {
         name: spec.type === 'bituitus_boss' && !radialBurst ? 'rifle' : 'psy_blast',
       });
-      this.shake(spec.type === 'bituitus_boss' ? 0.008 : 0.006, 130);
+      this.shake(
+        spec.type === 'vercingetorix_boss'
+          ? 0.01
+          : spec.type === 'bituitus_boss'
+            ? 0.008
+            : 0.006,
+        140,
+      );
       if (radialBurst) {
-        // Radial Shroud shockwave! (10-bolt overload for Bituitus, 8-bolt for Psy-Mage)
-        const boltCount = spec.type === 'bituitus_boss' ? 10 : 8;
-        const ringColor = spec.type === 'bituitus_boss' ? 0xfbbf24 : 0xc84bff;
-        const ring = this.scene.add.circle(originX, originY, 16, ringColor, 0.28).setDepth(35);
+        // Radial Shroud shockwave! (12-bolt Tempest for Vercingetorix, 10 for Bituitus, 8 for Psy-Mage)
+        const boltCount =
+          spec.type === 'vercingetorix_boss' ? 12 : spec.type === 'bituitus_boss' ? 10 : 8;
+        const ringColor =
+          spec.type === 'vercingetorix_boss' || spec.type === 'bituitus_boss'
+            ? 0xfbbf24
+            : 0xc84bff;
+        const ring = this.scene.add.circle(originX, originY, 18, ringColor, 0.3).setDepth(35);
         ring.setStrokeStyle(3, 0xc84bff, 0.95);
         this.scene.tweens.add({
           targets: ring,
-          scale: 6.2,
+          scale: spec.type === 'vercingetorix_boss' ? 7.2 : 6.2,
           alpha: 0,
-          duration: 380,
+          duration: 420,
           onComplete: () => ring.destroy(),
         });
         for (let i = 0; i < boltCount; i++) {
@@ -280,32 +300,44 @@ export class CombatSystem {
           this.spawnProjectile({
             x: originX,
             y: originY,
-            vx: Math.cos(a) * spec.projectileSpeed * 0.92,
-            vy: Math.sin(a) * spec.projectileSpeed * 0.92,
+            vx: Math.cos(a) * spec.projectileSpeed * (spec.type === 'vercingetorix_boss' ? 0.96 : 0.92),
+            vy: Math.sin(a) * spec.projectileSpeed * (spec.type === 'vercingetorix_boss' ? 0.96 : 0.92),
             radius: spec.projectileRadius,
             damage: spec.damage,
-            knockback: 120,
-            color: i % 2 === 0 ? 0xc84bff : spec.projectileColor,
-            life: 1.55,
+            knockback: 130,
+            color: i % 2 === 0 ? 0xc84bff : 0xfbbf24,
+            life: 1.65,
             team: 'enemy',
           });
         }
         return;
       }
+    } else if (spec.type === 'c208_hunter') {
+      eventBus.emit('audio:sfx', { name: 'katana_slash' });
+      this.shake(0.006, 95);
     } else if (spec.type === 'ens_breacher') {
       eventBus.emit('audio:sfx', { name: 'shotgun' });
-    } else if (spec.type === 'pitt_supply_guard' || spec.type === 'bituitus_guard') {
+    } else if (
+      spec.type === 'pitt_supply_guard' ||
+      spec.type === 'bituitus_guard' ||
+      spec.type === 'ens_heavy'
+    ) {
       eventBus.emit('audio:sfx', { name: 'rifle' });
-    } else if (spec.type === 'cyber_psycho' || spec.type === 'pitt_rave_enforcer') {
+    } else if (
+      spec.type === 'cyber_psycho' ||
+      spec.type === 'pitt_rave_enforcer' ||
+      spec.type === 'ens_zealot'
+    ) {
       eventBus.emit('audio:sfx', { name: 'smg' });
     } else {
       eventBus.emit('audio:sfx', { name: 'pistol' });
     }
 
-    const half = (spec.pellets - 1) / 2;
-    for (let i = 0; i < spec.pellets; i++) {
+    const pelletCount = spec.type === 'vercingetorix_boss' && phase2 ? 5 : spec.pellets;
+    const half = (pelletCount - 1) / 2;
+    for (let i = 0; i < pelletCount; i++) {
       const offset =
-        spec.pellets > 1
+        pelletCount > 1
           ? (i - half) * spec.spreadRad
           : (Math.random() - 0.5) * spec.spreadRad;
       const a = angle + offset;
@@ -317,8 +349,11 @@ export class CombatSystem {
         radius: spec.projectileRadius,
         damage: spec.damage,
         knockback: 70,
-        color: spec.projectileColor,
-        life: 1.4,
+        color:
+          spec.type === 'c208_hunter' && i % 2 === 1
+            ? 0xd946ef
+            : spec.projectileColor,
+        life: spec.type === 'c208_hunter' ? 0.55 : 1.45,
         team: 'enemy',
       });
     }
@@ -355,6 +390,16 @@ export class CombatSystem {
     knockback: number,
     onEnemyKilled: (enemy: Enemy) => void,
   ): void {
+    // Unstoppable C208 effortlessly deflects incoming rounds & blades with twin mono-katanas!
+    if (enemy.spec.type === 'c208_hunter') {
+      eventBus.emit('audio:sfx', { name: 'ricochet' });
+      eventBus.emit('audio:sfx', { name: 'katana_slash' });
+      this.spawnSparks(enemy.x, enemy.y, 0x00f0ff, 10, 210);
+      this.spawnSparks(enemy.x, enemy.y, 0xd946ef, 6, 175);
+      this.spawnFloatingText(enemy.x, enemy.y - 30, 'DEFLECTED!', '#00f0ff');
+      return;
+    }
+
     this.hitstopTimer = Math.max(this.hitstopTimer, 0.028);
     this.shake(0.0045, 80);
     this.spawnSparks(enemy.x, enemy.y, enemy.spec.accentHex, 8, 170);
@@ -368,7 +413,9 @@ export class CombatSystem {
       this.spawnDecal(
         enemy.x,
         enemy.y,
-        enemy.spec.type === 'ens_psymage' ? 'fx_scorch' : 'fx_blood',
+        enemy.spec.type === 'ens_psymage' || enemy.spec.type === 'vercingetorix_boss'
+          ? 'fx_scorch'
+          : 'fx_blood',
       );
       if (enemy.spec.dropPickup) {
         this.spawnPickup(enemy.spec.dropPickup, enemy.x, enemy.y);
@@ -450,12 +497,17 @@ export class CombatSystem {
       if (!remove && (pr.team === 'player' || pr.team === 'ally')) {
         for (const e of [...enemies]) {
           if (!e.alive) continue;
+          if (pr.hitIds?.has(e.id)) continue;
           if (Phaser.Math.Distance.Between(pr.x, pr.y, e.x, e.y) <= e.spec.radius + pr.radius) {
             const hitAngle = Math.atan2(pr.vy, pr.vx);
             this.hitEnemy(e, pr.damage, hitAngle, pr.knockback, onEnemyKilled);
             if (this.clearGen !== startGen) return;
-            remove = true;
-            break;
+            if (e.spec.type === 'c208_hunter' || !pr.pierceRemaining || pr.pierceRemaining <= 0) {
+              remove = true;
+              break;
+            }
+            pr.hitIds?.add(e.id);
+            pr.pierceRemaining--;
           }
         }
         if (!remove && pr.team === 'player' && turret && turret.alive) {

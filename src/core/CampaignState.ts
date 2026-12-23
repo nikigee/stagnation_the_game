@@ -25,6 +25,7 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_combat_zone: 'combat_zone_streets',
   act1_la_pitt: 'la_pitt_surface',
   act1_eiffel_tower: 'eiffel_restaurant',
+  act1_notre_dame: 'notre_dame_plaza',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -52,13 +53,14 @@ export function createInitialSaveData(
       status: 'absent',
       note: KOSTIKA_ARREST_NOTE,
     };
-  } else if (levelId === 'act1_eiffel_tower') {
+  } else if (levelId === 'act1_eiffel_tower' || levelId === 'act1_notre_dame') {
     party.kostika = {
       id: 'kostika',
       status: 'absent',
       note: KOSTIKA_FOREIGNLEGION_NOTE,
     };
   }
+  const isNotreDameDirect = levelId === 'act1_notre_dame';
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
@@ -71,6 +73,7 @@ export function createInitialSaveData(
       'act1_combat_zone',
       'act1_la_pitt',
       'act1_eiffel_tower',
+      'act1_notre_dame',
     ],
     completedLevels: [],
     flags: {},
@@ -83,13 +86,16 @@ export function createInitialSaveData(
       ammo: {
         pistol_9mm: 12,
         combat_knife: 0,
-        ens_shotgun: 0,
-        smg_tech_assault: 0,
-        rifle_fn_ral: 0,
+        ens_shotgun: isNotreDameDirect ? 6 : 0,
+        smg_tech_assault: isNotreDameDirect ? 25 : 0,
+        rifle_fn_ral: isNotreDameDirect ? 20 : 0,
+        rail_carbine_m88: 0,
       },
-      unlockedWeapons: ['pistol_9mm', 'combat_knife'],
-      stims: 2,
-      eurocredits: levelId === 'act1_la_pitt' ? 2250 : 250,
+      unlockedWeapons: isNotreDameDirect
+        ? ['pistol_9mm', 'combat_knife', 'ens_shotgun', 'smg_tech_assault', 'rifle_fn_ral']
+        : ['pistol_9mm', 'combat_knife'],
+      stims: isNotreDameDirect ? 3 : 2,
+      eurocredits: levelId === 'act1_la_pitt' ? 2250 : isNotreDameDirect ? 1200 : 250,
     },
     party,
     stats: {
@@ -117,6 +123,9 @@ export class CampaignState implements CampaignStateReader {
     if (this.data.player.ammo.rifle_fn_ral === undefined) {
       this.data.player.ammo.rifle_fn_ral = 0;
     }
+    if (this.data.player.ammo.rail_carbine_m88 === undefined) {
+      this.data.player.ammo.rail_carbine_m88 = 0;
+    }
     for (const id of [
       'act1_halo_grotto',
       'act1_suites_la_rosiere',
@@ -124,6 +133,7 @@ export class CampaignState implements CampaignStateReader {
       'act1_combat_zone',
       'act1_la_pitt',
       'act1_eiffel_tower',
+      'act1_notre_dame',
     ] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
@@ -175,6 +185,12 @@ export class CampaignState implements CampaignStateReader {
     ) {
       this.data.player.ammo.rifle_fn_ral = 20;
     }
+    if (
+      this.data.player.unlockedWeapons.includes('rail_carbine_m88') &&
+      (this.data.player.ammo.rail_carbine_m88 ?? 0) < 10
+    ) {
+      this.data.player.ammo.rail_carbine_m88 = 10;
+    }
     for (const member of Object.values(this.data.party)) {
       if (member.status === 'ko' || member.status === 'injured') {
         member.status = 'active';
@@ -195,6 +211,15 @@ export class CampaignState implements CampaignStateReader {
         id: 'kostika',
         status: 'absent',
         note: KOSTIKA_FOREIGNLEGION_NOTE,
+      };
+    } else if (nextLevelId === 'act1_notre_dame') {
+      const existingNote = this.data.party.kostika?.note;
+      this.data.party.kostika = {
+        id: 'kostika',
+        status: 'absent',
+        note: existingNote && existingNote.includes('ForeignLegion')
+          ? existingNote
+          : KOSTIKA_FOREIGNLEGION_NOTE,
       };
     }
     this.checkpoint = null;

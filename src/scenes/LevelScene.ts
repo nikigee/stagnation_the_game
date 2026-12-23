@@ -333,6 +333,10 @@ export class LevelScene extends Phaser.Scene {
       const res = this.player.switchWeapon('rifle_fn_ral');
       this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#38bdf8' : '#ff2a4b');
       this.refreshHUD();
+    } else if (key === '6') {
+      const res = this.player.switchWeapon('rail_carbine_m88');
+      this.combat.spawnFloatingText(this.player.x, this.player.y - 28, res.message, res.ok ? '#00f0ff' : '#ff2a4b');
+      this.refreshHUD();
     }
   }
 

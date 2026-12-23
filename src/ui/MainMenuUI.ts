@@ -105,7 +105,7 @@ export class MainMenuUI {
               You are <b>Iroquois Pliskin</b>—a retired soldier pulled back into the dark by an unexpected phone call from your old war buddy, Detective Mitch. One quiet drop into restricted Paris airspace is all it takes to wake up the ghosts you left behind.
             </p>
             <div class="tag-row">
-              <span class="tag-pill playable">EP. 1 – EP. 6 PLAYABLE</span>
+              <span class="tag-pill playable">ACT I COMPLETE (EP. 1 – EP. 7 PLAYABLE)</span>
               <span class="tag-pill">NOIR THRILLER</span>
               <span class="tag-pill">TACTICAL ACTION</span>
               <span class="tag-pill">INVESTIGATION</span>
@@ -236,7 +236,7 @@ export class MainMenuUI {
           <div><b>WASD / ARROWS</b> — Move</div>
           <div><b>MOUSE + LMB</b> — Aim &amp; Shoot / Slash</div>
           <div><b>SPACE / RMB</b> — Tactical Dash</div>
-          <div><b>1 / 2 / 3 / 4 / 5</b> — 9mm / Knife / Shotgun / SMG / FN-RAL</div>
+          <div><b>1 / 2 / 3 / 4 / 5 / 6</b> — 9mm / Knife / Shotgun / SMG / FN-RAL / Rail-88</div>
           <div><b>E</b> — Interact / Talk / Vault</div>
           <div><b>C</b> — Mitch Codec (140.85)</div>
           <div><b>TAB</b> — Case Dossier &amp; Lore</div>

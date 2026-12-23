@@ -269,6 +269,57 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'With Damian’s server data from Suites La Rosière backed up by Bituitus’s NanoDigital confession and ForeignLegion’s complicity, Detective Mitch decided to catch the late flight back to New York to bring the case straight to the NYPD Commissioner while staying live on Codec 140.85.',
     loreUnlocks: ['damian_server_commissioner'],
   },
+
+  // ================= ACT I, EPISODE 7 — NOTRE DAME FINALE =================
+  {
+    id: 'ep7_cathedral_siege',
+    levelId: 'act1_notre_dame',
+    order: 1,
+    shortTitle: 'Notre Dame Parvis — ENS Lockdown & Shroud Relays',
+    title: '1. Cathédrale Notre-Dame — ENS Siege Perimeter & Crypt Relays',
+    detail:
+      'Behind the EU curfew perimeter, Equites Novi Saeculi converted the storm-damaged ruins of Notre Dame into a fortified psychic staging ground—sealing the High Altar behind subterranean Shroud Signal Relays and an entrenched force of Zealots, Breachers, and Psy-Mages.',
+    loreUnlocks: ['notre_dame_ruins_2083'],
+  },
+  {
+    id: 'ep7_athena_shroud_nature',
+    levelId: 'act1_notre_dame',
+    order: 2,
+    shortTitle: 'Vercingetorix — PROJECT: Athena Hosted Inside The Shroud',
+    title: '2. The Spiritual Computer — PROJECT: Athena Runs Inside The Shroud',
+    detail:
+      'Confronted at the High Altar, ENS leader Vercingetorix revealed the true nature of PROJECT: Athena: a calculation engine hosted on servers within The Shroud itself, fusing paranormal psychic signals with global network packets so he could hijack any technological structure on Earth.',
+    loreUnlocks: ['vercingetorix_prophet', 'athena_shroud_servers'],
+  },
+  {
+    id: 'ep7_airliner_saved',
+    levelId: 'act1_notre_dame',
+    order: 3,
+    shortTitle: 'Altar Hijack Consoles — German Airliner & Parliament Saved',
+    title: '3. Hijack Severed — German Civilian Airliner & France’s Parliament Saved',
+    detail:
+      'Vercingetorix hijacked a German civilian airliner via Athena and aimed it straight at France’s Parliament to force a fatal EU standoff. Slicing both Altar Hijack Consoles mid-battle broke Athena’s remote grip and restored manual control to the pilots seconds before impact.',
+  },
+  {
+    id: 'ep7_mitch_last_call',
+    levelId: 'act1_notre_dame',
+    order: 4,
+    shortTitle: 'Codec 140.85 — Unmasked Assassin & Mitch’s Final Cutoff',
+    title: '4. Plasma Breach — The Unmasked Assassin & Mitch’s Final Call ("It’s Ol—")',
+    detail:
+      'A collapsing plasma sphere deposited the unmasked cybernetic assassin directly onto the High Altar. After recognizing her over the open Codec feed, Detective Mitch screamed a warning—"I know what this is. It’s Ol—"—before a blinding explosion turned frequency 140.85 to dead static, and the assassin decapitated Vercingetorix in one stroke.',
+    loreUnlocks: ['c208_unmasked_assassin'],
+  },
+  {
+    id: 'ep7_hades_lifeline',
+    levelId: 'act1_notre_dame',
+    order: 5,
+    shortTitle: 'Hades [ONLINE] — Baystate City & NanoDigital Manhunt',
+    title: '5. Neural Chat Ping — Hades Comes Online & Summons Crew to Baystate City',
+    detail:
+      'As Notre Dame burned and ForeignLegion AVs claimed credit, the encrypted chat client inside Skye’s virus flared online. Netrunner Hades confirmed NanoDigital is behind PROJECT: Athena and the cyborg assassin—warning that the crew is now hunted forever unless they find her in Baystate City, prompting Pliskin to call Air-Rich for covert passage across the Atlantic.',
+    loreUnlocks: ['hades_extraction_pact'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -551,6 +602,41 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Damian’s Server Archive (NYPD Evidence Package)',
     summary:
       'Encrypted server logs pulled from Damian’s Suites La Rosière terminal linking U.S.-side corruption, PROJECT: Athena, and the ENS. Detective Mitch carried the complete dossier onto a late-night flight to New York to present directly to the NYPD Commissioner.',
+  },
+  {
+    id: 'notre_dame_ruins_2083',
+    category: 'location',
+    title: 'Cathédrale Notre-Dame de Paris (2083 Ruins)',
+    summary:
+      'Storm-battered gothic shell overlooking the Seine. Abandoned after years of urban decay, its hollow nave and ossuary crypts were commandeered by Equites Novi Saeculi as a heavily fortified Shroud relay site for Vercingetorix’s midnight attack.',
+  },
+  {
+    id: 'vercingetorix_prophet',
+    category: 'person',
+    title: 'Vercingetorix ("Scion of the Shroud")',
+    summary:
+      'Charismatic psychic zealot and supreme leader of the ENS. Viewing NanoDigital’s prototype machine not as a corporate leash but as a tool of rebellion, he sought to ignite a European war and carve out a spiritual "New Gaul" before being executed inside Notre Dame.',
+  },
+  {
+    id: 'athena_shroud_servers',
+    category: 'tech',
+    title: 'PROJECT: Athena — The Spiritual Computer',
+    summary:
+      'Hosted on a cluster of servers bridged directly inside The Shroud itself, PROJECT: Athena fuses paranormal psychic consciousness with global network packets—allowing a calculation engine outside normal physical law to hijack airliners, grids, and military channels.',
+  },
+  {
+    id: 'c208_unmasked_assassin',
+    category: 'person',
+    title: 'The Unmasked Cyber-Assassin',
+    summary:
+      'Pale, scarred, violet-haired cybernetic killer who stepped out of a teleportation plasma sphere inside Notre Dame with twin mono-katanas—silently decapitating Vercingetorix and effortlessly deflecting every bullet fired at her. Mitch recognized her moments before his plane was destroyed.',
+  },
+  {
+    id: 'hades_extraction_pact',
+    category: 'faction',
+    title: 'Hades [ONLINE] — Baystate City Summons',
+    summary:
+      'Breaking silence through the chat window embedded inside Skye’s virus minutes after Notre Dame burned, netrunner Hades revealed NanoDigital is behind PROJECT: Athena and challenged the hunted Renegades to find her in Baystate City—leaving Pliskin to call Air-Rich for a no-questions-asked flight across the Atlantic.',
   },
 ];
 

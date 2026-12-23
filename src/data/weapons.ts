@@ -109,6 +109,28 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     description:
       'Tax-free black-market FN-RAL 7.62mm battle rifle. High-velocity rounds that punch straight through corporate armor.',
   },
+  rail_carbine_m88: {
+    id: 'rail_carbine_m88',
+    slot: 6,
+    name: 'M-88 RAIL-CARBINE',
+    shortName: 'RAIL-88',
+    kind: 'ranged',
+    damage: 54,
+    fireRateSec: 0.34,
+    reloadSec: 1.3,
+    magSize: 10,
+    pellets: 1,
+    spreadRad: 0.01,
+    projectileSpeed: 1180,
+    projectileLifeSec: 1.0,
+    projectileColor: 0x00f0ff,
+    range: 880,
+    knockback: 160,
+    shake: 0.0095,
+    sfx: 'railgun',
+    description:
+      'ForeignLegion M-88 electromagnetic rail-carbine stashed beneath Notre Dame. Fires hyper-velocity piercing tungsten darts that tear straight through heavy ENS armor.',
+  },
 };
 
 export const WEAPON_SLOT_ORDER: WeaponId[] = [
@@ -117,4 +139,5 @@ export const WEAPON_SLOT_ORDER: WeaponId[] = [
   'ens_shotgun',
   'smg_tech_assault',
   'rifle_fn_ral',
+  'rail_carbine_m88',
 ];

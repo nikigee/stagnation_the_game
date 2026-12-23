@@ -11,6 +11,8 @@ import { LA_PITT_LEVEL_DEFINITION } from './laPitt/laPittMapData';
 import { LaPittController } from './laPitt/LaPittController';
 import { EIFFEL_LEVEL_DEFINITION } from './eiffelTower/eiffelMapData';
 import { EiffelTowerController } from './eiffelTower/EiffelTowerController';
+import { NOTRE_DAME_LEVEL_DEFINITION } from './notreDame/notreDameMapData';
+import { NotreDameController } from './notreDame/NotreDameController';
 
 let registered = false;
 
@@ -46,5 +48,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: EIFFEL_LEVEL_DEFINITION,
     createController: (host) => new EiffelTowerController(host),
+  });
+
+  levelRegistry.register({
+    definition: NOTRE_DAME_LEVEL_DEFINITION,
+    createController: (host) => new NotreDameController(host),
   });
 }

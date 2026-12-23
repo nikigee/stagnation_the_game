@@ -250,7 +250,8 @@ export class EiffelTowerController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'NEXT LEAD: NOTRE DAME FINALE (COMING IN EPISODE 7)',
+      nextLevelId: 'act1_notre_dame',
+      nextLevelLabel: 'CONTINUE TO EP. 7: NOTRE DAME FINALE ▶',
     };
   }
 

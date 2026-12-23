@@ -636,6 +636,54 @@ export class SoundEngine {
               this.noise(0.035, 3800, 0.014, 'music');
             }
           }
+        } else if (this.mode === 'notre_dame_siege') {
+          // Gothic rain-lashed Notre Dame cathedral siege: solemn minor organ + tense marching pulse
+          if (this.step % 16 === 0) {
+            const organChords = [
+              [73.42, 110, 146.83],    // Dm gothic
+              [65.41, 98, 130.81],     // C5
+              [58.27, 87.31, 116.54],  // Bb5
+              [55, 82.41, 110],        // A5 resolve
+            ];
+            const chord = organChords[Math.floor(this.step / 16) % organChords.length];
+            for (const f of chord) {
+              this.tone(f, 'sawtooth', 2.0, 0.032, 420, 'music');
+            }
+          }
+          if (this.step % 4 === 0) {
+            const bass = [73.42, 73.42, 65.41, 58.27];
+            this.tone(bass[Math.floor(this.step / 4) % bass.length], 'triangle', 0.24, 0.075, 480, 'music');
+          }
+          if (this.step % 8 === 0) this.kick(now);
+          if (this.step % 8 === 4) this.noise(0.045, 2200, 0.03, 'music');
+          if (this.step % 8 === 6) {
+            const chimes = [293.66, 329.63, 349.23, 261.63];
+            this.tone(chimes[Math.floor(this.step / 8) % chimes.length], 'sine', 0.42, 0.022, 1150, 'music');
+          }
+        } else if (this.mode === 'boss_vercingetorix') {
+          // Apocalyptic Shroud Cathedral Boss Theme: pounding octave bass + violet organ + soaring lead
+          const bass = [73.42, 146.83, 73.42, 146.83, 58.27, 116.54, 65.41, 130.81];
+          this.tone(bass[this.step % bass.length], 'sawtooth', 0.11, 0.14, 1100, 'music');
+          if (this.step % 2 === 0) {
+            const lead = [293.66, 349.23, 440, 523.25, 440, 392, 349.23, 329.63];
+            this.tone(lead[(this.step / 2) % lead.length], 'square', 0.095, 0.056, 2100, 'music');
+          }
+          if (this.step % 16 === 0) {
+            this.tone(146.83, 'sawtooth', 1.8, 0.038, 640, 'music');
+            this.tone(220, 'triangle', 1.7, 0.03, 920, 'music');
+          }
+          if (this.step % 4 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.075, 1650, 0.09, 'music');
+          if (this.step % 2 === 1) this.noise(0.025, 5200, 0.028, 'music');
+        } else if (this.mode === 'c208_pursuit') {
+          // High-adrenaline unstoppable cyber-assassin escape: slicing breakbeat + urgent synth pulse
+          const sub = [49, 49, 98, 49, 55, 55, 110, 49];
+          this.tone(sub[this.step % sub.length], 'sawtooth', 0.09, 0.15, 1300, 'music');
+          if (this.step % 2 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.06, 2600, 0.1, 'music');
+          if (this.step % 2 === 1) this.noise(0.03, 6200, 0.045, 'music');
+          const bladeArp = [392, 415.3, 587.33, 415.3, 392, 622.25, 587.33, 415.3];
+          this.tone(bladeArp[this.step % bladeArp.length], 'square', 0.065, 0.05, 2800, 'music');
         }
 
         this.step++;
@@ -949,6 +997,48 @@ export class SoundEngine {
         // ForeignLegion tactical tablet live-feed activation chime
         this.tone(880, 'square', 0.05, 0.09, 2200);
         window.setTimeout(() => this.tone(1320, 'sine', 0.11, 0.11, 2800), 70);
+        break;
+      case 'railgun':
+        // Hyper-velocity M-88 electromagnetic tungsten discharge
+        this.tone(920, 'sawtooth', 0.06, 0.16, 3600);
+        this.noise(0.14, 1400, 0.34);
+        this.tone(76, 'sawtooth', 0.22, 0.3, 420);
+        window.setTimeout(() => this.tone(1850, 'sine', 0.09, 0.1, 4000), 40);
+        break;
+      case 'plasma_teleport':
+        // C208 plasma-sphere dimensional arrival distortion
+        this.tone(140, 'sawtooth', 0.45, 0.24, 900);
+        this.tone(560, 'sine', 0.32, 0.2, 2400);
+        this.noise(0.32, 1600, 0.24);
+        window.setTimeout(() => {
+          this.tone(980, 'triangle', 0.22, 0.22, 3200);
+          this.tone(58, 'sawtooth', 0.42, 0.32, 260);
+          this.noise(0.26, 480, 0.3);
+        }, 160);
+        break;
+      case 'katana_slash':
+        // Razor-sharp mono-katana metallic cleave & shimmer
+        this.noise(0.09, 3400, 0.26);
+        this.tone(1280, 'triangle', 0.08, 0.16, 3600);
+        window.setTimeout(() => this.tone(2150, 'sine', 0.09, 0.12, 4200), 35);
+        break;
+      case 'codec_static':
+        // Dead frequency white-noise burst & flatline drop after Mitch's plane explodes
+        this.noise(0.55, 700, 0.32);
+        this.tone(440, 'sine', 0.42, 0.14, 1200);
+        window.setTimeout(() => this.noise(0.4, 1200, 0.2), 180);
+        break;
+      case 'jet_flyby':
+        // Low-altitude airliner & EU fighter jet afterburner roar
+        this.noise(0.75, 240, 0.3);
+        this.tone(95, 'sawtooth', 0.65, 0.22, 460);
+        window.setTimeout(() => this.tone(62, 'triangle', 0.55, 0.2, 300), 210);
+        break;
+      case 'console_hack':
+        // Hijack relay severed confirmation chime
+        this.tone(784, 'square', 0.055, 0.11, 2400);
+        window.setTimeout(() => this.tone(1046.5, 'square', 0.055, 0.11, 2600), 65);
+        window.setTimeout(() => this.tone(1567.98, 'triangle', 0.14, 0.14, 3400), 130);
         break;
     }
   }

@@ -35,7 +35,8 @@ export type WeaponId =
   | 'combat_knife'
   | 'ens_shotgun'
   | 'smg_tech_assault'
-  | 'rifle_fn_ral';
+  | 'rifle_fn_ral'
+  | 'rail_carbine_m88';
 
 export type SfxName =
   | 'codec'
@@ -81,7 +82,13 @@ export type SfxName =
   | 'av_landing'
   | 'elevator_ding'
   | 'lighter_flick'
-  | 'holo_beep';
+  | 'holo_beep'
+  | 'railgun'
+  | 'plasma_teleport'
+  | 'katana_slash'
+  | 'codec_static'
+  | 'jet_flyby'
+  | 'console_hack';
 
 export type MusicMode =
   | 'menu'
@@ -99,11 +106,14 @@ export type MusicMode =
   | 'rave_club'
   | 'boss_bituitus'
   | 'eiffel_lounge'
-  | 'conspiracy_debrief';
+  | 'conspiracy_debrief'
+  | 'notre_dame_siege'
+  | 'boss_vercingetorix'
+  | 'c208_pursuit';
 
 export interface WeaponSpec {
   id: WeaponId;
-  slot: 1 | 2 | 3 | 4 | 5;
+  slot: 1 | 2 | 3 | 4 | 5 | 6;
   name: string;
   shortName: string;
   kind: 'ranged' | 'melee';
@@ -137,7 +147,11 @@ export type EnemyType =
   | 'pitt_rave_enforcer'
   | 'pitt_supply_guard'
   | 'bituitus_guard'
-  | 'bituitus_boss';
+  | 'bituitus_boss'
+  | 'ens_zealot'
+  | 'ens_heavy'
+  | 'vercingetorix_boss'
+  | 'c208_hunter';
 
 export interface EnemySpec {
   type: EnemyType;
@@ -196,7 +210,11 @@ export type PortraitId =
   | 'rayner'
   | 'enora'
   | 'black_market_dealer'
-  | 'pitt_guard';
+  | 'pitt_guard'
+  | 'c208'
+  | 'vercingetorix'
+  | 'hades_anon'
+  | 'pilot_radio';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;

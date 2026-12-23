@@ -76,6 +76,7 @@ export class Player {
     if (weapon === 'ens_shotgun') return 'char_pliskin_shotgun';
     if (weapon === 'smg_tech_assault') return 'char_pliskin_smg';
     if (weapon === 'rifle_fn_ral') return 'char_pliskin_rifle';
+    if (weapon === 'rail_carbine_m88') return 'char_pliskin_rail';
     return 'char_pliskin';
   }
 

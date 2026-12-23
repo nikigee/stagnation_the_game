@@ -70,7 +70,7 @@ export class HUDUI {
       </div>
 
       <div id="controls-hint">
-        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1–5: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
+        WASD: Move | Mouse+LMB: Attack | SPACE/RMB: Dash | 1–6: Weapons | E: Interact | C: Mitch | TAB: Dossier | R: Reload | Q: Stim | ESC: Menu
       </div>
     `;
 
