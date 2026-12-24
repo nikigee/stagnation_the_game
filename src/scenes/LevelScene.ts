@@ -8,13 +8,14 @@ import type {
   ZoneDefinition,
 } from '@/core/Types';
 import type { RectBounds } from '@/core/Geometry';
-import { hasClearLine, isInteractionBlocker } from '@/core/Geometry';
+import { hasClearLine, hasClearShot, isInteractionBlocker } from '@/core/Geometry';
 import { getAppServices } from '@/core/AppContext';
 import { eventBus } from '@/core/EventBus';
 import { WEAPONS } from '@/data/weapons';
 import { CombatSystem } from '@/systems/CombatSystem';
 import { InteractionSystem } from '@/systems/InteractionSystem';
 import { CutsceneSystem } from '@/systems/CutsceneSystem';
+import { NavigationGrid } from '@/systems/NavigationGrid';
 import { Player } from '@/entities/Player';
 import { Enemy } from '@/entities/Enemy';
 import type { Turret } from '@/entities/Turret';
@@ -77,6 +78,7 @@ export class LevelScene extends Phaser.Scene {
   private interactBlockRects: RectBounds[] = [];
   private interactThroughGlassBlockRects: RectBounds[] = [];
   private solidWallRects: RectBounds[] = [];
+  private navGrid: NavigationGrid | null = null;
   private glows: GlowEntry[] = [];
 
   // Screen-space overlays
@@ -567,10 +569,18 @@ export class LevelScene extends Phaser.Scene {
       }
     }
 
-    // Re-bind physics colliders
+    // Rebuild A* NavigationGrid for current zone walls & open/closed door state
+    this.navGrid = new NavigationGrid(
+      this.currentZone.width,
+      this.currentZone.height,
+      this.solidWallRects,
+    );
+
+    // Re-bind physics colliders & invalidate cached enemy paths so newly opened doors route immediately
     this.playerWallCollider = this.physics.add.collider(this.player.sprite, this.wallGroup);
     for (const e of this.enemies) {
       if (e.alive) {
+        e.invalidatePath();
         this.enemyWallColliders.push(this.physics.add.collider(e.sprite, this.wallGroup));
       }
     }
@@ -704,20 +714,22 @@ export class LevelScene extends Phaser.Scene {
     this.controller.onUpdate(dt, this.currentZone.id);
     if (!this.cameras?.main || !this.scene?.isActive()) return;
 
-    // Turret AI
+    // Turret AI (bullet-aware clear-shot check so turrets respect waist-high cover)
     if (this.turret && this.turret.alive) {
-      const los = hasClearLine(
+      const clearShot = hasClearShot(
         this.turret.x,
         this.turret.y,
         this.player.x,
         this.player.y,
-        this.sightBlockRects,
+        14,
+        4,
+        this.bulletBlockRects,
       );
       this.turret.update(
         dt,
         this.player.x,
         this.player.y,
-        los,
+        clearShot,
         () => {
           this.combat.spawnFloatingText(this.turret!.x, this.turret!.y - 24, '*CLICK* TURRET ACTIVE!', '#ff2a4b');
         },
@@ -725,16 +737,48 @@ export class LevelScene extends Phaser.Scene {
       );
     }
 
-    // Enemies AI
+    // Enemies Tactical AI (A* pathfinding + bullet-aware clear-shot validation + squad separation)
+    const livingAllies = this.enemies
+      .filter((e) => e.alive)
+      .map((e) => ({ id: e.id, x: e.x, y: e.y }));
+
     for (const enemy of this.enemies) {
       if (!enemy.alive) continue;
-      const los = hasClearLine(enemy.x, enemy.y, this.player.x, this.player.y, this.sightBlockRects);
-      enemy.update(dt, this.player.x, this.player.y, los, (payload) => {
-        this.combat.fireEnemyAttack(payload);
-      });
+      const hasSight = hasClearLine(
+        enemy.x,
+        enemy.y,
+        this.player.x,
+        this.player.y,
+        this.sightBlockRects,
+      );
+      const clearShot = hasClearShot(
+        enemy.x,
+        enemy.y,
+        this.player.x,
+        this.player.y,
+        14,
+        enemy.spec.projectileRadius,
+        this.bulletBlockRects,
+      );
+      enemy.update(
+        dt,
+        {
+          targetX: this.player.x,
+          targetY: this.player.y,
+          hasSight,
+          hasClearShot: clearShot,
+          navGrid: this.navGrid,
+          solidWalls: this.solidWallRects,
+          bulletBlockRects: this.bulletBlockRects,
+          allies: livingAllies,
+        },
+        (payload) => {
+          this.combat.fireEnemyAttack(payload);
+        },
+      );
     }
 
-    // Persistent party allies light suppressive support during active firefights
+    // Persistent party allies light suppressive support (respects waist-high cover & glass)
     if (this.phase === 'combat' && this.enemies.length > 0) {
       for (const ally of this.partyAllies.values()) {
         let nearestEnemy: Enemy | null = null;
@@ -748,14 +792,16 @@ export class LevelScene extends Phaser.Scene {
           }
         }
         if (nearestEnemy) {
-          const los = hasClearLine(
+          const clearShot = hasClearShot(
             ally.x,
             ally.y,
             nearestEnemy.x,
             nearestEnemy.y,
-            this.sightBlockRects,
+            14,
+            3,
+            this.bulletBlockRects,
           );
-          ally.updateCombatSupport(dt, nearestEnemy, los, (x, y, angle, color, dmg) => {
+          ally.updateCombatSupport(dt, nearestEnemy, clearShot, (x, y, angle, color, dmg) => {
             this.combat.fireAllySupportShot(x, y, angle, color, dmg);
           });
         }

@@ -153,8 +153,18 @@ export type EnemyType =
   | 'vercingetorix_boss'
   | 'c208_hunter';
 
+export type EnemyAIRole =
+  | 'rifleman'
+  | 'flanker'
+  | 'heavy'
+  | 'kiter'
+  | 'boss'
+  | 'hunter'
+  | 'static';
+
 export interface EnemySpec {
   type: EnemyType;
+  aiRole: EnemyAIRole;
   name: string;
   textureKey: string;
   maxHp: number;

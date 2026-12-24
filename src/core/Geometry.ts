@@ -71,3 +71,79 @@ export function hasClearLine(
   }
   return true;
 }
+
+export function inflateRect(r: RectBounds, pad: number): RectBounds {
+  return {
+    x: r.x - pad,
+    y: r.y - pad,
+    w: r.w + pad * 2,
+    h: r.h + pad * 2,
+  };
+}
+
+/**
+ * Tests whether a circle of `radius` can travel cleanly from (x1, y1) to (x2, y2)
+ * without intersecting any obstacle rect (center ray + two parallel offset edge rays,
+ * plus endpoint clearance checks so corners cannot be clipped).
+ */
+export function hasClearCorridor(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  radius: number,
+  rects: RectBounds[],
+): boolean {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 0.001) {
+    if (radius <= 0) return true;
+    for (const r of rects) {
+      if (pointInRect(x1, y1, inflateRect(r, radius))) return false;
+    }
+    return true;
+  }
+
+  if (!hasClearLine(x1, y1, x2, y2, rects)) return false;
+  if (radius <= 0) return true;
+
+  const nx = (-dy / len) * radius;
+  const ny = (dx / len) * radius;
+  return (
+    hasClearLine(x1 + nx, y1 + ny, x2 + nx, y2 + ny, rects) &&
+    hasClearLine(x1 - nx, y1 - ny, x2 - nx, y2 - ny, rects)
+  );
+}
+
+/**
+ * Verifies a ranged projectile fired from an actor's muzzle won't immediately impact
+ * waist-high cover, counters, bulletproof glass, or wall corners.
+ */
+export function hasClearShot(
+  originX: number,
+  originY: number,
+  targetX: number,
+  targetY: number,
+  muzzleOffset: number,
+  projectileRadius: number,
+  bulletBlockRects: RectBounds[],
+): boolean {
+  const dx = targetX - originX;
+  const dy = targetY - originY;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1) return true;
+
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const muzzleDist = Math.min(muzzleOffset, Math.max(0, dist - 2));
+  const mx = originX + ux * muzzleDist;
+  const my = originY + uy * muzzleDist;
+
+  for (const r of bulletBlockRects) {
+    if (pointInRect(mx, my, r)) return false;
+  }
+
+  const clearance = Math.max(2, projectileRadius - 1);
+  return hasClearCorridor(originX, originY, targetX, targetY, clearance, bulletBlockRects);
+}

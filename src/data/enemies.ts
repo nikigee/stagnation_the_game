@@ -3,6 +3,7 @@ import type { EnemySpec, EnemyType } from '@/core/Types';
 export const ENEMIES: Record<EnemyType, EnemySpec> = {
   ens_rifle: {
     type: 'ens_rifle',
+    aiRole: 'rifleman',
     name: 'ENS Rifleman',
     textureKey: 'char_ens_rifle',
     maxHp: 58,
@@ -23,6 +24,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   ens_breacher: {
     type: 'ens_breacher',
+    aiRole: 'flanker',
     name: 'ENS Breacher',
     textureKey: 'char_ens_breacher',
     maxHp: 74,
@@ -44,6 +46,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   ens_psymage: {
     type: 'ens_psymage',
+    aiRole: 'kiter',
     name: 'ENS Psy-Mage',
     textureKey: 'char_ens_psymage',
     maxHp: 105,
@@ -64,6 +67,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   elise_hostile: {
     type: 'elise_hostile',
+    aiRole: 'rifleman',
     name: 'Elise',
     textureKey: 'char_elise',
     maxHp: 48,
@@ -84,6 +88,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   laser_turret: {
     type: 'laser_turret',
+    aiRole: 'static',
     name: 'Laser Defence Turret',
     textureKey: 'prop_turret_base',
     maxHp: 56,
@@ -104,6 +109,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   cyber_psycho: {
     type: 'cyber_psycho',
+    aiRole: 'flanker',
     name: 'Cyber-Psycho',
     textureKey: 'char_cyber_psycho',
     maxHp: 115,
@@ -125,6 +131,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   ens_recruit: {
     type: 'ens_recruit',
+    aiRole: 'rifleman',
     name: 'ENS Recruit',
     textureKey: 'char_ens_recruit',
     maxHp: 46,
@@ -145,6 +152,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   nomad_nvg: {
     type: 'nomad_nvg',
+    aiRole: 'rifleman',
     name: 'Outlands Guard',
     textureKey: 'char_nomad_nvg',
     maxHp: 64,
@@ -165,6 +173,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   nomad_scrapper: {
     type: 'nomad_scrapper',
+    aiRole: 'flanker',
     name: 'Nomad Scrapper',
     textureKey: 'char_nomad_scrapper',
     maxHp: 82,
@@ -185,6 +194,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   nomad_tech: {
     type: 'nomad_tech',
+    aiRole: 'kiter',
     name: 'Nomad MRI Tech',
     textureKey: 'char_nomad_tech',
     maxHp: 94,
@@ -206,6 +216,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   pitt_rave_enforcer: {
     type: 'pitt_rave_enforcer',
+    aiRole: 'flanker',
     name: 'Rave Enforcer',
     textureKey: 'char_rave_enforcer',
     maxHp: 78,
@@ -226,6 +237,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   pitt_supply_guard: {
     type: 'pitt_supply_guard',
+    aiRole: 'rifleman',
     name: 'ENS Supply Guard',
     textureKey: 'char_ens_rifle',
     maxHp: 70,
@@ -246,6 +258,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   bituitus_guard: {
     type: 'bituitus_guard',
+    aiRole: 'rifleman',
     name: 'Penthouse Bodyguard',
     textureKey: 'char_bituitus_guard',
     maxHp: 96,
@@ -267,6 +280,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   bituitus_boss: {
     type: 'bituitus_boss',
+    aiRole: 'boss',
     name: 'Bituitus',
     textureKey: 'char_bituitus',
     maxHp: 340,
@@ -287,6 +301,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   ens_zealot: {
     type: 'ens_zealot',
+    aiRole: 'flanker',
     name: 'ENS Zealot',
     textureKey: 'char_ens_zealot',
     maxHp: 68,
@@ -307,6 +322,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   ens_heavy: {
     type: 'ens_heavy',
+    aiRole: 'heavy',
     name: 'ENS Heavy',
     textureKey: 'char_ens_heavy',
     maxHp: 132,
@@ -328,6 +344,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   vercingetorix_boss: {
     type: 'vercingetorix_boss',
+    aiRole: 'boss',
     name: 'Vercingetorix',
     textureKey: 'char_vercingetorix',
     maxHp: 520,
@@ -348,6 +365,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   },
   c208_hunter: {
     type: 'c208_hunter',
+    aiRole: 'hunter',
     name: '???',
     textureKey: 'char_c208_unmasked',
     maxHp: 999,
