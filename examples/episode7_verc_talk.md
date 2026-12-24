@@ -107,6 +107,7 @@ VERCINGETORIX: What if we were searching in the wrong place? Our consciousness l
 PLISKIN: You can control people?
 
 
+
 VERCINGETORIX: If I must. I only use this gift of the Shroud out of necessity. I value the free will of others greatly. Regardless, no scientist, no corporation has thus far been able to understand this. They focus too much on the material; they refuse to consider the spiritual. This building. There’s nothing spiritual about the place we stand. It’s a ruin of a very material organisation – the original Megacorporation. A stone cathedral for a stone mind.
 
 
@@ -121,6 +122,8 @@ MITCH: Are you getting any of this? Because I’m right the hell lost. Is this a
 
 MARCUS: Enough talking. What are you actually planning here?
 
+
+
 VERCINGETORIX: I've used the machine to hijack a civilian airliner; with access to it, no technological structure is outside my reach. From there I will rain fire onto France's parliament. Caesar's empire can react however it wishes. They could scramble jets and bring it down. But it's a German craft carrying German passengers. French fighters bringing down a German civilian airliner -- A bad look for the empire. It could let it happen, and more people will die. Then the French would be upset that their empire did nothing to help them. Regardless of what happens, it'll be a declaration of war.
 
 
@@ -134,4 +137,134 @@ VERCINGETORIX: All kingdoms are forged in blood, soldier. You have plenty staini
 
 
 // wrap things up, trigger a fight
+
+
+
+
+
+// after the fight
+
+
+
+VERCINGETORIX: (Cough) Ugh. You think... you think you've won here?
+
+
+
+PLISKIN: Yeah. Now give up.
+
+
+
+VERCINGETORIX: And NanoDigital, think they're just going to let you go after you found out about their little conspiracy? They're going to cover you up and bury you. Even now, you're doing exactly what the powers that be want: Eliminating me because I threaten their power. 
+
+
+
+VERCINGETORIX: You may not realise it now, but I was the only one with a chance of changing the world. There is no changing it anymore. It's stuck. You doomed all of us. 
+
+
+
+VERCINGETORIX: I thought I'd be that Scion that could shift history. I suppose... we'll have to wait for the next one now.
+
+
+
+HOUSTON: You really enjoy listening to yourself speak, don't you?
+
+
+
+VERCINGETORIX: Puppet... do you enjoy your strings?
+
+
+
+PLISKIN: NanoDigital is out of our hands now. My partner's got more than enough evidence to expose the megacorp for everything it's done -- including funding you. They're screwed.
+
+
+
+VERCINGETORIX: Hah... you're such a fool. Relying on the system that \*they\* control to stop them... Hahahaha... defeated. By such small-minded fools. 
+
+
+
+VERCINGETORIX: Well. It'll make it easier to control your minds, then. I really hoped it wouldn't have to come to this.
+
+
+
+He stands up, his eyes glowing with a bright, purple energy.
+
+
+
+MITCH: Don't let him touch you!
+
+
+
+A stream of plasma abruptly builds in the middle of the chamber. Forming a ball. And from it, a figure kneels on one knee. Purplish hair. Unnaturally pale skin. Black and grey bodysuit. Two mono-katanas form in her hands. Vercingetorix doesn’t let the process complete before he lunges, grabbing her head. Eyes glowing with psionic energy.
+
+
+
+VERCINGETORIX: And you... who are you? Answer me.
+
+
+
+He steps back, as energy shifts in the room. The breeze hits the back of your neck.
+
+
+
+MITCH: Wait. What in the hell… I – I know her…
+
+
+
+She stands facing him directly in the eyes with a cold stare. Vercingetorix is speechless.
+
+
+
+MITCH: Listen, you gotta run, get the hell outta there. This aint just terrorists anymore; megacorps don’t cut it. This is bigger, you hear?
+
+
+
+She locks her blades between Vercingetorix’s neck in a cross shape. Decapitating him instantly.
+
+
+
+MITCH: Listen. I know what this is. It’s Ol-
+
+
+
+// note: describe the fireball and him suddenly disconnecting
+
+
+
+// note: describe all of the characters' reactions to his sudden, unexpected death.
+
+
+
+The cyborg turns her attention towards you and your friends. Her face drops, her stare intense. Her intent... hostile. You shift on your feet. You raise your X-9mm...
+
+
+
+PLSIKIN: We don't have to fight.
+
+
+
+C208: I know.
+
+
+
+She eyes you up, as if you were a plaything...
+
+
+
+// note: have a brief fight here, unwinnable, deflecting all of the bullets. after 30 or so seconds, trigger a cutscene
+
+
+
+// note: in this cutscene, she skewers Houston like a kebab, leaving him bleeding out on the floor. Pliskin rushes over to him while Marcus and Skye distract her. Pliskin stimpacks Houston and revives him, barely -- he almost dies.
+
+
+
+// note: have the chase scene here, with Pliskin dragging Houston toward the exit, the same way the players entered the notre dame. have pliskin's speed halved as he has to drag Houston away.
+
+
+
+
+
+
+
+
 

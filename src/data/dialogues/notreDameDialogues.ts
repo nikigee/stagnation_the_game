@@ -14,10 +14,15 @@ export interface NotreDameDialogueCallbacks {
   onDestroyRelay: (which: 'alpha' | 'beta') => void;
   onStartVercingetorixFight: () => void;
   onSeverHijackConsole: (which: 'west' | 'east') => void;
-  onMitchPlaneExplode: () => void;
+  onVercStandUpGlowing: () => void;
+  onC208PlasmaArrive: () => void;
   onC208ExecuteVercingetorix: () => void;
-  onBeginC208Escape: () => void;
-  onFinishEscapeBreach: () => void;
+  onMitchPlaneExplode: () => void;
+  onBeginC208Duel: () => void;
+  onC208SkewerHouston: () => void;
+  onPliskinStimHouston: () => void;
+  onBeginHoustonDragEscape: () => void;
+  onFinishBridgeEscape: () => void;
 }
 
 /**
@@ -722,42 +727,94 @@ export function buildAirlinerSavedDialogue(): DialogueNode[] {
 }
 
 /**
- * Unmasked C208 Plasma Teleportation, Vercingetorix's final scream,
- * Mitch's iconic "It's Ol—" cutoff & plane explosion, and C208 turning on the crew!
- * Uses custom unmasked 'c208' portrait (c208.png) — strictly silent ("...").
+ * Revamped Post-Vercingetorix Climax (verbatim from examples/episode7_verc_talk.md):
+ *   1) Vercingetorix's post-fight defeat monologue -> stands up with glowing violet eyes
+ *   2) Plasma sphere builds -> unmasked C208 kneels -> Verc grabs her head -> Mitch recognizes her
+ *   3) Cross-blade decapitation -> Mitch's "It's Ol—" cutoff fireball & crew grief reactions
+ *   4) Standoff: Pliskin ("We don't have to fight.") -> C208's first words ("I know.") -> 30s unwinnable duel!
  */
-export function buildC208TeleportClimaxDialogue(
+export function buildPostVercingetorixClimaxDialogue(
   cb: NotreDameDialogueCallbacks,
 ): DialogueNode[] {
   return [
     {
-      speaker: 'NARRATOR',
-      portrait: 'system',
-      mode: 'alert',
-      freq: 'ANOMALY DETECTED',
-      sfx: 'plasma_teleport',
-      text: 'The storm air inside the ruined choir rips inward with an ozone shriek! A crackling sphere of blue-white plasma ignites twenty feet in front of the High Altar—collapsing into rain and ash around a single kneeling figure.',
-    },
-    {
-      speaker: 'NARRATOR',
-      portrait: 'system',
-      mode: 'narration',
-      freq: 'HIGH ALTAR',
-      text: 'No grey rain poncho this time. Pale scarred cheeks frame icy blue optics beneath violet hair, encased in a matte cybernetic bodysuit humming with cyan and magenta arcs. She rises smoothly and draws twin mono-katanas without making a sound.',
-    },
-    {
-      speaker: '???',
-      portrait: 'c208',
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '...',
+      text: "“*Cough* Ugh. You think... you think you've won here?”",
+    },
+    {
+      speaker: 'PLISKIN',
+      portrait: 'pliskin',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“Yeah. Now give up.”',
     },
     {
       speaker: 'VERCINGETORIX',
       portrait: 'vercingetorix',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '“And who the fuck are you? ANSWER. ME.”',
+      text: "“And NanoDigital, think they're just going to let you go after you found about their little conspiracy? They're going to cover you up and bury you. Even now, you're doing exactly what the powers that be want: Eliminating me because I threaten their power.”",
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“You may not realise it now, but I was the only one with a chance of changing the world. There is no changing it anymore. It's stuck. You doomed all of us.”",
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“I thought I'd be that Scion that could shift history. I suppose... we'll have to wait for the next one now.”",
+    },
+    {
+      speaker: 'HOUSTON',
+      portrait: 'houston',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“You really enjoy listening to yourself speak, don't you?”",
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“Puppet... do you enjoy your strings?”',
+    },
+    {
+      speaker: 'PLISKIN',
+      portrait: 'pliskin',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“NanoDigital is out of our hands now. My partner's got more than enough evidence to expose the megacorp for everything it's done -- including funding you. They're screwed.”",
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“Hah... you're such a fool. Relying on the system that *they* control to stop them... Hahahaha.. defeated. By such small-minded fools.”",
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“Well. It'll make it easier to control your minds, then. I really hoped it wouldn't have to come to this.”",
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'alert',
+      freq: 'SHROUD SURGE',
+      sfx: 'psy_charge',
+      text: 'He stands up, his eyes glowing with a bright, purple energy.',
+      onEnter: () => cb.onVercStandUpGlowing(),
     },
     {
       speaker: 'MITCH [CODEC]',
@@ -765,7 +822,68 @@ export function buildC208TeleportClimaxDialogue(
       mode: 'codec',
       freq: '140.85',
       sfx: 'alarm',
-      text: '“Wait. What in the hell… I – I know her… Listen, you gotta run, get the hell outta there. This ain’t just terrorists anymore, megacorps don’t cut it, this is bigger, you hear? Listen. I know what this is. It’s Ol—”',
+      text: "“Don't let him touch you!”",
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'alert',
+      freq: 'ANOMALY DETECTED',
+      sfx: 'plasma_teleport',
+      text: 'A stream of plasma abruptly builds in the middle of the chamber. Forming a ball. And from it, a figure kneels on one knee. Purplish hair. Unnaturally pale skin. Black and grey bodysuit. Two mono-katanas form in her hands. Vercingetorix doesn’t let the process complete before he lunges, grabbing her head. Eyes glowing with psionic energy.',
+      onEnter: () => cb.onC208PlasmaArrive(),
+    },
+    {
+      speaker: 'VERCINGETORIX',
+      portrait: 'vercingetorix',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“And you... who are you? Answer me.”',
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'narration',
+      freq: 'HIGH ALTAR',
+      text: 'He steps back, as an energy shifts in the room. The breeze hits the back of your neck.',
+    },
+    {
+      speaker: 'MITCH [CODEC]',
+      portrait: 'mitch',
+      mode: 'codec',
+      freq: '140.85',
+      text: '“Wait. What in the hell… I – I know her…”',
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'narration',
+      freq: 'HIGH ALTAR',
+      text: 'She stands facing him directly in the eyes with a cold stare. Vercingetorix is speechless.',
+    },
+    {
+      speaker: 'MITCH [CODEC]',
+      portrait: 'mitch',
+      mode: 'codec',
+      freq: '140.85',
+      sfx: 'alarm',
+      text: "“Listen, you gotta run, get the hell outta there. This ain't just terrorists anymore, megacorps don’t cut it. This is bigger, you hear?”",
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'alert',
+      freq: 'HIGH ALTAR',
+      sfx: 'katana_slash',
+      text: 'She locks her blades between Vercingetorix’s neck in a cross shape. Decapitating him instantly.',
+      onEnter: () => cb.onC208ExecuteVercingetorix(),
+    },
+    {
+      speaker: 'MITCH [CODEC]',
+      portrait: 'mitch',
+      mode: 'codec',
+      freq: '140.85',
+      text: '“Listen. I know what this is. It’s Ol—”',
     },
     {
       speaker: 'CODEC 140.85 // LOST CARRIER',
@@ -773,7 +891,7 @@ export function buildC208TeleportClimaxDialogue(
       mode: 'alert',
       freq: '140.85 // DEAD',
       sfx: 'explosion_massive',
-      text: 'A deafening supersonic fireball rips straight through Mitch’s microphone—shredding his voice into screaming fuselage metal, then flat, lifeless white noise.',
+      text: 'A blinding roar tears straight through Mitch’s open microphone—a fireball ripping through pressurized cabin steel at thirty-five thousand feet, shredding his last syllable into screaming wind before frequency 140.85 snaps into flat, lifeless static.',
       onEnter: () => cb.onMitchPlaneExplode(),
     },
     {
@@ -782,54 +900,156 @@ export function buildC208TeleportClimaxDialogue(
       mode: 'npc',
       freq: 'HIGH ALTAR',
       sfx: 'codec_static',
-      text: '“MITCH?! MITCH, COME IN—GODDAMN IT, MITCH!”',
+      text: '“Mitch...? Mitch! Come in—*goddamn it*, Mitch, talk to me!”',
     },
     {
-      speaker: 'NARRATOR',
-      portrait: 'system',
-      mode: 'alert',
-      freq: 'HIGH ALTAR',
-      sfx: 'katana_slash',
-      text: 'Vercingetorix lunges forward in a blinding surge of violet Shroud energy—and never even finishes his swing. A cyan-magenta blur crosses the altar. In a single silent stroke, the unmasked assassin takes his head clean off his shoulders.',
-      onEnter: () => cb.onC208ExecuteVercingetorix(),
-    },
-    {
-      speaker: '???',
-      portrait: 'c208',
+      speaker: 'MARCUS',
+      portrait: 'marcus',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '...',
+      text: '“Wait—did his plane just...? No... no *fucking* way. He was over the Atlantic—they took down an entire airliner just to shut him up?!”',
+    },
+    {
+      speaker: 'SKYE',
+      portrait: 'skye',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“The carrier signal is completely flat... *nothing* coming back on 140.85. Pliskin... he’s gone...”',
     },
     {
       speaker: 'HOUSTON',
       portrait: 'houston',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '“She’s turning on us—DO NOT TRY TO FIGHT HER! South wall’s blown open! RUN FOR THE SOUTH ESCAPE BREACH!”',
-      onDone: () => cb.onBeginC208Escape(),
-    },
-  ];
-}
-
-export function buildEscapeBreachDialogue(
-  cb: NotreDameDialogueCallbacks,
-): DialogueNode[] {
-  return [
-    {
-      speaker: 'SKYE',
-      portrait: 'skye',
-      mode: 'npc',
-      freq: 'SOUTH BREACH',
-      sfx: 'explosion_massive',
-      text: '“PLISKIN, JUMP! HOUSTON, BLOW THE FLASH-SMOKE!”',
+      text: "“...Eyes front. Grief can wait—she's not done.”",
     },
     {
       speaker: 'NARRATOR',
       portrait: 'system',
       mode: 'narration',
-      freq: 'ESCAPE BREACH',
-      text: 'Houston slams the detonator as twin mono-katanas hiss through the smoke inches behind Pliskin’s coat. Masonry collapses across the breach in a blinding curtain of magnesium fire—cutting off the silent assassin long enough for the Renegades to vanish into the rain-drenched Seine docks.',
-      onDone: () => cb.onFinishEscapeBreach(),
+      freq: 'HIGH ALTAR',
+      text: 'The cyborg turns her attention towards you and your friends. Her face drops, her stare intense. Her intent... hostile. You shift on your feet. You raise your X-9mm...',
+    },
+    {
+      speaker: 'PLISKIN',
+      portrait: 'pliskin',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“We don't have to fight.”",
+    },
+    {
+      speaker: '???',
+      portrait: 'c208',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“I know.”',
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'alert',
+      freq: 'HIGH ALTAR',
+      text: 'She eyes you up, as if you were a plaything...',
+      onDone: () => cb.onBeginC208Duel(),
+    },
+  ];
+}
+
+/**
+ * Post-30s Unwinnable Duel Cutscene:
+ * C208 skewers Houston, Marcus & Skye draw her attention, Pliskin stimpacks Houston
+ * and drags him back out the exact way they entered Notre Dame!
+ */
+export function buildHoustonSkewerRescueDialogue(
+  cb: NotreDameDialogueCallbacks,
+): DialogueNode[] {
+  return [
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'alert',
+      freq: 'CRITICAL WOUND',
+      sfx: 'katana_slash',
+      text: 'In a blinding cyan-magenta blur, the assassin slips straight past your gunfire and skewers Houston clean through the torso—ripping her mono-katana free and leaving him bleeding out across the shattered mosaic.',
+      onEnter: () => cb.onC208SkewerHouston(),
+    },
+    {
+      speaker: 'HOUSTON',
+      portrait: 'houston',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      sfx: 'impact',
+      text: '“Ghk—!*cough*”',
+    },
+    {
+      speaker: 'PLISKIN',
+      portrait: 'pliskin',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“HOUSTON!”',
+    },
+    {
+      speaker: 'MARCUS',
+      portrait: 'marcus',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      sfx: 'smg',
+      text: '“HEY! OVER HERE, YOU CHROME PSYCHO! Pliskin, get to Houston—Skye and I will pull her off you!”',
+    },
+    {
+      speaker: 'SKYE',
+      portrait: 'skye',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      sfx: 'psy_blast',
+      text: '“Hit him with a stim—*NOW*, Pliskin! We can only hold her for a few seconds!”',
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'narration',
+      freq: 'EMERGENCY STIM',
+      sfx: 'stim',
+      text: 'While Marcus lays down wild suppressive fire and Skye flashes optic interference across the altar, you slide onto your knees beside Houston and slam an emergency Nano-Stim straight into his chest. His vitals spike violently back from the edge of flatline—barely alive.',
+      onEnter: () => cb.onPliskinStimHouston(),
+    },
+    {
+      speaker: 'HOUSTON',
+      portrait: 'houston',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“*Gasp*—agh... almost went dark... can't... feel my legs...”",
+    },
+    {
+      speaker: 'PLISKIN',
+      portrait: 'pliskin',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: "“Hold on to my shoulder—I'm dragging you out of here. Back through the Choir Gate, straight out the way we came! MOVE!”",
+      onDone: () => cb.onBeginHoustonDragEscape(),
+    },
+  ];
+}
+
+export function buildBridgeEscapeDialogue(
+  cb: NotreDameDialogueCallbacks,
+): DialogueNode[] {
+  return [
+    {
+      speaker: 'MARCUS',
+      portrait: 'marcus',
+      mode: 'npc',
+      freq: 'PONT AU DOUBLE',
+      sfx: 'explosion_massive',
+      text: '“PONT AU DOUBLE! PLISKIN, HAUL HIM OVER THE PARAPET—BLOWING THE FLASH-SMOKE NOW!”',
+    },
+    {
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'narration',
+      freq: 'SEINE CROSSING',
+      text: 'Magnesium flash-smoke detonates across the bridge blockade in a blinding wall of fire and ash—breaking contact with the silent assassin as you drag bleeding Houston across the Seine beneath the burning silhouette of Notre Dame.',
+      onDone: () => cb.onFinishBridgeEscape(),
     },
   ];
 }
@@ -847,7 +1067,7 @@ export function buildPartyBanterDialogue(
         mode: 'npc',
         freq: 'NOTRE DAME',
         text: mitchDead
-          ? '“Keep moving! Don’t look back—just sprint for the South Breach!”'
+          ? '“Keep dragging Houston west! Skye and I have your back!”'
           : state.getFlag('notreDame.choirGateOpen')
             ? '“Choir Gate’s wide open. Whatever Vercingetorix is about to pull at midnight, let’s drop him before the bells strike.”'
             : '“I grew up staring at Notre Dame from the other side of the Seine. Never thought I’d be kicking down its doors to fight psychic cultists.”',
@@ -862,7 +1082,7 @@ export function buildPartyBanterDialogue(
         mode: 'npc',
         freq: 'NOTRE DAME',
         text: mitchDead
-          ? '“She’s deflecting every bullet! Run, Pliskin!”'
+          ? '“She’s deflecting every bullet—keep moving west to Pont au Double!”'
           : state.getFlag('notreDame.choirGateOpen')
             ? '“The virus in my head is screaming now—Athena’s link is right on the other side of that Choir Gate.”'
             : '“Stay sharp. Every time a Psy-Mage fires up the Shroud in here, Damian’s code spikes across my vision.”',
@@ -876,7 +1096,7 @@ export function buildPartyBanterDialogue(
       mode: 'npc',
       freq: 'NOTRE DAME',
       text: mitchDead
-        ? '“South Breach! Move, Pliskin—now!”'
+        ? '“*Cough*... keep moving... don’t stop...”'
         : state.getFlag('notreDame.choirGateOpen')
           ? '“Reload and check your stims before we step past the Choir Gate. Vercingetorix won’t be alone at the High Altar.”'
           : '“Two relays in the Crypt below, one prophet upstairs. Clean sweep—don’t leave our flanks exposed.”',

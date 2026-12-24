@@ -86,6 +86,10 @@ HADES: Nope. I am annoyed, though. Without him, that virus can never be finished
 
 
 
+PLISKIN: We?
+
+
+
 HOUSTON: Get us out of what?
 
 

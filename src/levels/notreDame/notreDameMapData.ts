@@ -148,10 +148,20 @@ export const NOTRE_DAME_LEVEL_DEFINITION: LevelDefinition = {
         { x: 1460, y: 86, w: 320, h: 220, textureKey: 'tile_crypt_flagstone', area: 'indoor' },
       ],
       walls: [
-        // Cathedral outer nave walls
+        // Cathedral outer nave walls (with openable West Grand Portal during drag escape)
         { x: 0, y: 0, w: 2200, h: 64, kind: 'wall' },
         { x: 0, y: 1436, w: 2200, h: 64, kind: 'wall' },
-        { x: 0, y: 64, w: 64, h: 1372, kind: 'wall' },
+        { x: 0, y: 64, w: 64, h: 596, kind: 'wall' },
+        {
+          id: 'nave_west_portal',
+          x: 0,
+          y: 660,
+          w: 64,
+          h: 180,
+          kind: 'door',
+          doorFlag: 'notreDame.draggingHouston',
+        },
+        { x: 0, y: 840, w: 64, h: 596, kind: 'wall' },
         { x: 2136, y: 64, w: 64, h: 1372, kind: 'wall' },
 
         // Two rows of colossal gothic stone nave pillars (generous flanking corridors)
@@ -360,25 +370,23 @@ export const NOTRE_DAME_LEVEL_DEFINITION: LevelDefinition = {
         { x: 64, y: 64, w: 1472, h: 1032, textureKey: 'tile_sanctuary_mosaic', area: 'indoor' },
         // Raised High Altar stone platform
         { x: 960, y: 310, w: 460, h: 540, textureKey: 'tile_cathedral_stone', area: 'indoor' },
-        // South Escape Breach corridor leading out toward the Seine embankments
-        { x: 710, y: 980, w: 220, h: 165, textureKey: 'tile_bridge_cobble', area: 'outdoor' },
       ],
       walls: [
-        // Sanctuary outer walls (with South Escape Breach opening during C208 chase)
+        // Sanctuary outer walls (with West Choir Gate leading back into the Grand Nave!)
         { x: 0, y: 0, w: 1600, h: 64, kind: 'wall' },
-        { x: 0, y: 64, w: 64, h: 1032, kind: 'wall' },
-        { x: 1536, y: 64, w: 64, h: 1032, kind: 'wall' },
-        { x: 0, y: 1096, w: 720, h: 64, kind: 'wall' },
+        { x: 0, y: 64, w: 64, h: 431, kind: 'wall' },
         {
-          id: 'sanctuary_escape_breach',
-          x: 720,
-          y: 1096,
-          w: 200,
-          h: 64,
+          id: 'sanctuary_west_choir_exit',
+          x: 0,
+          y: 495,
+          w: 64,
+          h: 170,
           kind: 'door',
-          doorFlag: 'notreDame.escapeBreachOpen',
+          doorFlag: 'notreDame.draggingHouston',
         },
-        { x: 920, y: 1096, w: 680, h: 64, kind: 'wall' },
+        { x: 0, y: 665, w: 64, h: 431, kind: 'wall' },
+        { x: 1536, y: 64, w: 64, h: 1032, kind: 'wall' },
+        { x: 0, y: 1096, w: 1600, h: 64, kind: 'wall' },
 
         // Four majestic tactical cover columns framing the arena
         { x: 470, y: 325, w: 68, h: 68, kind: 'wall' },
@@ -393,7 +401,7 @@ export const NOTRE_DAME_LEVEL_DEFINITION: LevelDefinition = {
         { x: 1185, y: 580, radius: 340, color: 0xc84bff, alpha: 0.38, pulseSpeed: 2.8, pulseAmount: 0.12 },
         { x: 760, y: 210, radius: 195, color: 0x00f0ff, alpha: 0.3, pulseSpeed: 3.4, pulseAmount: 0.1 },
         { x: 1140, y: 945, radius: 195, color: 0x00f0ff, alpha: 0.3, pulseSpeed: 3.4, pulseAmount: 0.1 },
-        { x: 820, y: 1055, radius: 220, color: 0xff5a1f, alpha: 0.28, pulseSpeed: 4.5, pulseAmount: 0.12 },
+        { x: 110, y: 580, radius: 210, color: 0x38bdf8, alpha: 0.25, pulseSpeed: 2.6, pulseAmount: 0.08 },
       ],
       props: [
         // Central Gothic High Altar wired with PROJECT: Athena Shroud conduits
@@ -424,7 +432,7 @@ export const NOTRE_DAME_LEVEL_DEFINITION: LevelDefinition = {
       signs: [
         { x: 760, y: 158, text: 'ATHENA UPLINK CONSOLE — WEST', color: '#00f0ff', fontSize: 11 },
         { x: 1140, y: 998, text: 'ATHENA UPLINK CONSOLE — EAST', color: '#00f0ff', fontSize: 11 },
-        { x: 820, y: 1055, text: 'SOUTH BREACH // ESCAPE ROUTE ↓', color: '#ff5a1f', fontSize: 12 },
+        { x: 195, y: 470, text: '← CHOIR GATE // GRAND NAVE', color: '#38bdf8', fontSize: 11 },
       ],
     },
   },

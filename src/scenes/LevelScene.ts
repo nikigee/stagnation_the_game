@@ -629,6 +629,16 @@ export class LevelScene extends Phaser.Scene {
 
     for (const cfg of spawns) {
       let ally = this.partyAllies.get(cfg.id);
+      if (
+        ally &&
+        cfg.customProfile &&
+        (ally.profile.name !== cfg.customProfile.name ||
+          ally.profile.textureKey !== cfg.customProfile.textureKey)
+      ) {
+        ally.destroy();
+        this.partyAllies.delete(cfg.id);
+        ally = undefined;
+      }
       if (!ally) {
         ally = new PartyAlly(this, cfg.id, cfg.x, cfg.y, cfg.angle ?? 0, cfg.customProfile);
         this.partyAllies.set(cfg.id, ally);
@@ -659,6 +669,9 @@ export class LevelScene extends Phaser.Scene {
 
     if (this.transitioning || this.modalOpen || services.dialogue.isOpen() || this.phase === 'dead') {
       this.player.stop();
+      if (services.dialogue.isOpen() && this.cameraOverride) {
+        this.updateCamera(dt, this.player.x, this.player.y);
+      }
       return;
     }
 

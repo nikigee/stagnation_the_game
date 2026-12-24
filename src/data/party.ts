@@ -36,6 +36,7 @@ export const PARTY_PROFILES: Record<PartyMemberId, PartyMemberProfile> = {
     accentColor: '#e2e8f0',
     accentHex: 0xe2e8f0,
     textureKey: 'char_houston',
+    koTextureKey: 'char_houston_ko',
     portrait: 'houston',
     bio: 'A crisp, calculating Verge operative investigating the ENS independently. Claims to be here merely to observe—yet knows far more about corporate black-ops than he lets on.',
     combatCapable: true,

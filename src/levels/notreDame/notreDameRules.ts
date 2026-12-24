@@ -1,6 +1,7 @@
 import type { CampaignStateReader, LevelPhase } from '@/core/Types';
 
 export const AIRLINER_HIJACK_DURATION_SEC = 180;
+export const C208_DUEL_DURATION_SEC = 30;
 
 export function formatAirlinerTimer(seconds: number): string {
   const clamped = Math.max(0, Math.ceil(seconds));
@@ -70,16 +71,30 @@ export function getNotreDameObjectiveText(
   zoneId: string,
   phase: LevelPhase,
   airlinerSecondsLeft = AIRLINER_HIJACK_DURATION_SEC,
+  duelSecondsLeft = C208_DUEL_DURATION_SEC,
 ): string {
   if (state.getFlag('notreDame.completed')) {
     return 'ACT I COMPLETE — PARIS FALLS BEHIND';
   }
 
-  if (state.getFlag('notreDame.c208EscapeActive')) {
-    return 'RUN! REACH SOUTH ESCAPE BREACH!';
+  if (state.getFlag('notreDame.c208DuelActive')) {
+    return `SURVIVE UNMASKED ASSASSIN [${formatAirlinerTimer(duelSecondsLeft)}]`;
+  }
+
+  if (state.getFlag('notreDame.draggingHouston')) {
+    if (zoneId === 'notre_dame_sanctuary') {
+      return 'DRAG HOUSTON WEST TO GRAND NAVE!';
+    }
+    if (zoneId === 'notre_dame_nave') {
+      return 'DRAG HOUSTON WEST OUT OF NOTRE DAME!';
+    }
+    return 'DRAG HOUSTON TO PONT AU DOUBLE!';
   }
 
   if (zoneId === 'notre_dame_sanctuary') {
+    if (state.getFlag('notreDame.vercExecuted')) {
+      return 'STABILIZE HOUSTON & RETREAT WEST!';
+    }
     if (state.getFlag('notreDame.bossActive')) {
       const consoles = getHijackConsolesSeveredCount(state);
       if (consoles < 2) {

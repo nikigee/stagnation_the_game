@@ -34,6 +34,8 @@ export class Enemy {
   private staggerTimer = 0;
   private attackCount = 0;
   private afterimageTimer = 0;
+  private speedScale = 1;
+  private cooldownScale = 1;
 
   constructor(scene: Phaser.Scene, id: string, type: EnemyType, x: number, y: number) {
     this.scene = scene;
@@ -81,6 +83,11 @@ export class Enemy {
 
   get y(): number {
     return this.sprite.y;
+  }
+
+  setPursuitTuning(speedScale: number, cooldownScale = 1): void {
+    this.speedScale = Math.max(0.1, speedScale);
+    this.cooldownScale = Math.max(0.25, cooldownScale);
   }
 
   applyDamage(dmg: number, knockAngle: number, knockForce: number): boolean {
@@ -164,7 +171,10 @@ export class Enemy {
           phase2: isVercPhase2,
         });
         this.attackCount++;
-        this.fireCd = this.spec.fireCooldownSec * (isVercPhase2 ? 0.78 : 0.88 + Math.random() * 0.25);
+        this.fireCd =
+          this.spec.fireCooldownSec *
+          this.cooldownScale *
+          (isVercPhase2 ? 0.78 : 0.88 + Math.random() * 0.25);
         this.telegraphRadial = false;
       }
       return;
@@ -172,8 +182,9 @@ export class Enemy {
 
     // C208 unstoppable pursuit: sprints relentlessly with cyan/magenta afterimages
     if (this.spec.type === 'c208_hunter') {
-      const moveX = (dx / Math.max(1, dist)) * this.spec.speed;
-      const moveY = (dy / Math.max(1, dist)) * this.spec.speed;
+      const spd = this.spec.speed * this.speedScale;
+      const moveX = (dx / Math.max(1, dist)) * spd;
+      const moveY = (dy / Math.max(1, dist)) * spd;
       body.setVelocity(moveX, moveY);
 
       this.afterimageTimer -= dt;

@@ -17,6 +17,11 @@ export class Player {
   readonly dashDuration = 0.17;
   readonly dashCooldownMax = 0.65;
 
+  private speedMultiplier = 1;
+  private dashSpeedMultiplier = 1;
+  private dashCooldownMultiplier = 1;
+  private draggingHouston = false;
+
   aimAngle = -Math.PI / 2;
   fireCd = 0;
   reloadCd = 0;
@@ -69,6 +74,21 @@ export class Player {
     const body = this.sprite.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(0, 0);
     this.label.setPosition(x, y - 26);
+  }
+
+  setDragMode(dragging: boolean): void {
+    this.draggingHouston = dragging;
+    this.speedMultiplier = dragging ? 0.5 : 1;
+    this.dashSpeedMultiplier = dragging ? 0.55 : 1;
+    this.dashCooldownMultiplier = dragging ? 1.6 : 1;
+    if (this.label && this.label.scene && this.label.active) {
+      this.label.setText(dragging ? 'PLISKIN [DRAGGING HOUSTON]' : 'PLISKIN');
+      this.label.setColor(dragging ? '#fbbf24' : '#00f0ff');
+    }
+  }
+
+  isDragging(): boolean {
+    return this.draggingHouston;
   }
 
   private getTextureForWeapon(weapon: WeaponId): string {
@@ -148,10 +168,10 @@ export class Player {
       dx /= len;
       dy /= len;
     }
-    this.dashVx = dx * this.dashSpeed;
-    this.dashVy = dy * this.dashSpeed;
+    this.dashVx = dx * this.dashSpeed * this.dashSpeedMultiplier;
+    this.dashVy = dy * this.dashSpeed * this.dashSpeedMultiplier;
     this.dashTimer = this.dashDuration;
-    this.dashCd = this.dashCooldownMax;
+    this.dashCd = this.dashCooldownMax * this.dashCooldownMultiplier;
     this.invulnTimer = Math.max(this.invulnTimer, this.dashDuration + 0.08);
     this.afterimageTimer = 0;
     eventBus.emit('audio:sfx', { name: 'dash' });
@@ -160,7 +180,8 @@ export class Player {
 
   getDashReadyRatio(): number {
     if (this.dashCd <= 0) return 1;
-    return Math.max(0, 1 - this.dashCd / this.dashCooldownMax);
+    const maxCd = this.dashCooldownMax * this.dashCooldownMultiplier;
+    return Math.max(0, 1 - this.dashCd / maxCd);
   }
 
   takeDamage(amount: number): boolean {
@@ -225,7 +246,8 @@ export class Player {
       }
     } else if (moveX !== 0 || moveY !== 0) {
       const len = Math.hypot(moveX, moveY);
-      body.setVelocity((moveX / len) * this.moveSpeed, (moveY / len) * this.moveSpeed);
+      const speed = this.moveSpeed * this.speedMultiplier;
+      body.setVelocity((moveX / len) * speed, (moveY / len) * speed);
     } else {
       body.setVelocity(0, 0);
     }

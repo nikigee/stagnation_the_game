@@ -307,7 +307,7 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     shortTitle: 'Codec 140.85 — Unmasked Assassin & Mitch’s Final Cutoff',
     title: '4. Plasma Breach — The Unmasked Assassin & Mitch’s Final Call ("It’s Ol—")',
     detail:
-      'A collapsing plasma sphere deposited the unmasked cybernetic assassin directly onto the High Altar. After recognizing her over the open Codec feed, Detective Mitch screamed a warning—"I know what this is. It’s Ol—"—before a blinding explosion turned frequency 140.85 to dead static, and the assassin decapitated Vercingetorix in one stroke.',
+      'A stream of plasma deposited the unmasked cybernetic assassin directly onto the High Altar. After recognizing her over the open Codec feed, Detective Mitch screamed a warning—"I know what this is. It’s Ol—"—as she decapitated Vercingetorix and a blinding explosion turned frequency 140.85 to dead static. After deflecting every shot in an unwinnable duel and skewering Houston, she stalked the Renegades all the way back to Pont au Double.',
     loreUnlocks: ['c208_unmasked_assassin'],
   },
   {
@@ -629,7 +629,7 @@ export const LORE_ENTRIES: LoreEntry[] = [
     category: 'person',
     title: 'The Unmasked Cyber-Assassin',
     summary:
-      'Pale, scarred, violet-haired cybernetic killer who stepped out of a teleportation plasma sphere inside Notre Dame with twin mono-katanas—silently decapitating Vercingetorix and effortlessly deflecting every bullet fired at her. Mitch recognized her moments before his plane was destroyed.',
+      'Pale, violet-haired cybernetic killer who stepped out of a plasma sphere inside Notre Dame with twin mono-katanas—decapitating Vercingetorix in a single cross-blade strike, calmly answering “I know.” when told they didn’t have to fight, deflecting every bullet, and skewering Houston before stalking the fleeing crew across the cathedral to Pont au Double.',
   },
   {
     id: 'hades_extraction_pact',

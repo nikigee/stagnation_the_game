@@ -251,6 +251,13 @@ export function buildAct1FinaleBeats(
           text: "“Nope. I am annoyed, though. Without him, that virus can never be finished. And in its unstable state, it'll burn your friend's mind unless we find a way to deploy it.”",
         },
         {
+          speaker: 'PLISKIN',
+          portrait: 'pliskin',
+          mode: 'npc',
+          freq: 'SEINE RIVERBANK',
+          text: "“We?”",
+        },
+        {
           speaker: 'HOUSTON',
           portrait: 'houston',
           mode: 'npc',

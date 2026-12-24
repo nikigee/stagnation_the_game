@@ -504,6 +504,27 @@ export class TextureFactory {
       });
     });
 
+    createCanvasTex(scene, 'char_houston_ko', 44, 28, (ctx) => {
+      // Subtle crimson pool under Houston's ruined charcoal suit
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(23, 15, 14, 7.5, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      drawFallenBody(ctx, '#0f172a', '#cbd5e1', '#e2c2a8');
+      // Dark hair cap matching char_houston
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(7.5, 12.5, 5.2, Math.PI * 0.55, Math.PI * 1.55);
+      ctx.fill();
+      // Skewered torso wound & emergency nano-stim glint
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(22, 13.5, 5, 3.2, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(16, 10, 4, 2);
+    });
+
     createCanvasTex(scene, 'char_skye', 40, 40, (ctx) => {
       drawTopDownHumanoid(ctx, {
         coat: '#3b0764',

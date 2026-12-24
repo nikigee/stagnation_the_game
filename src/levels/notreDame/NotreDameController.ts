@@ -14,19 +14,20 @@ import { Turret } from '@/entities/Turret';
 import { eventBus } from '@/core/EventBus';
 import {
   buildAirlinerSavedDialogue,
-  buildC208TeleportClimaxDialogue,
+  buildBridgeEscapeDialogue,
   buildCloisterGrateDialogue,
   buildContextualMitchCodec,
   buildCryptArmoryLockDialogue,
   buildDropCrateDialogue,
   buildEnsBannerDialogue,
-  buildEscapeBreachDialogue,
   buildEuCordonDialogue,
+  buildHoustonSkewerRescueDialogue,
   buildLockedChoirGateDialogue,
   buildMitchInFlightCatchupDialogue,
   buildNaveMedsDialogue,
   buildPartyBanterDialogue,
   buildPlazaArrivalDialogue,
+  buildPostVercingetorixClimaxDialogue,
   buildRailCarbinePickupDialogue,
   buildRelayDestructionDialogue,
   buildShrineDialogue,
@@ -35,6 +36,7 @@ import {
 } from '@/data/dialogues/notreDameDialogues';
 import {
   AIRLINER_HIJACK_DURATION_SEC,
+  C208_DUEL_DURATION_SEC,
   describeAirlinerOutcome,
   describeCryptArmoryStatus,
   describePlazaEntryRoute,
@@ -48,19 +50,26 @@ import {
 const PLAZA_TURRET_POS = { x: 1710, y: 700 };
 const VERC_BOSS_POS = { x: 1135, y: 580 };
 const C208_TELEPORT_POS = { x: 945, y: 580 };
-const ESCAPE_BREACH_POS = { x: 820, y: 1068 };
+const HOUSTON_SKEWER_POS = { x: 640, y: 615 };
+const SANCTUARY_WEST_EXIT = { x: 110, y: 580 };
+const NAVE_WEST_EXIT = { x: 110, y: 750 };
+const BRIDGE_ESCAPE_POS = { x: 420, y: 700 };
 
 export class NotreDameController implements LevelController {
   private host: LevelHostContext;
   private callbacks: NotreDameDialogueCallbacks;
 
   private airlinerSecondsLeft = AIRLINER_HIJACK_DURATION_SEC;
+  private duelSecondsLeft = C208_DUEL_DURATION_SEC;
+  private bloodDripTimer = 0;
   private vercPhase2Triggered = false;
   private vercBarrierWarnCd = 0;
-  private c208ClimaxTriggered = false;
-  private escapeTriggered = false;
+  private postVercTriggered = false;
+  private skewerTriggered = false;
+  private zoneEscapeTransitioning = false;
+  private bridgeEscapeTriggered = false;
   private animTime = 0;
-  private sanctuaryFxGfx: Phaser.GameObjects.Graphics | null = null;
+  private zoneFxGfx: Phaser.GameObjects.Graphics | null = null;
   private transientObjects: Phaser.GameObjects.GameObject[] = [];
   private tickHandler: ((_time: number, deltaMs: number) => void) | null = null;
 
@@ -76,10 +85,15 @@ export class NotreDameController implements LevelController {
       onDestroyRelay: (which) => this.handleDestroyRelay(which),
       onStartVercingetorixFight: () => this.startVercingetorixBossFight(),
       onSeverHijackConsole: (which) => this.handleSeverHijackConsole(which),
-      onMitchPlaneExplode: () => this.handleMitchPlaneExplode(),
+      onVercStandUpGlowing: () => this.handleVercStandUpGlowing(),
+      onC208PlasmaArrive: () => this.handleC208PlasmaArrive(),
       onC208ExecuteVercingetorix: () => this.handleC208ExecuteVercingetorix(),
-      onBeginC208Escape: () => this.beginC208PlayableEscape(),
-      onFinishEscapeBreach: () => this.launchAct1FinaleCinematic(),
+      onMitchPlaneExplode: () => this.handleMitchPlaneExplode(),
+      onBeginC208Duel: () => this.beginC208UnwinnableDuel(),
+      onC208SkewerHouston: () => this.handleC208SkewerHouston(),
+      onPliskinStimHouston: () => this.handlePliskinStimHouston(),
+      onBeginHoustonDragEscape: () => this.beginHoustonDragEscape(),
+      onFinishBridgeEscape: () => this.launchAct1FinaleCinematic(),
     };
 
     this.host.scene.events?.once?.(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -92,6 +106,7 @@ export class NotreDameController implements LevelController {
     state.setCurrentLocation('act1_notre_dame', this.host.getZoneId());
 
     if (state.getFlag('notreDame.completed')) {
+      this.host.getPlayer()?.setDragMode?.(false);
       this.host.setPhase('victory');
       eventBus.emit('audio:mode', { mode: 'victory' });
       this.host.refreshHUD();
@@ -123,9 +138,12 @@ export class NotreDameController implements LevelController {
     combat.clearTransient();
 
     this.vercBarrierWarnCd = 0;
-    this.escapeTriggered = false;
+    this.zoneEscapeTransitioning = false;
+    this.bridgeEscapeTriggered = false;
+    this.bloodDripTimer = 0;
 
     if (state.getFlag('notreDame.completed')) {
+      this.host.getPlayer()?.setDragMode?.(false);
       this.syncZoneParty(zoneId);
       this.host.setPhase('victory');
       eventBus.emit('audio:mode', { mode: 'victory' });
@@ -133,6 +151,17 @@ export class NotreDameController implements LevelController {
       this.host.refreshHUD();
       return;
     }
+
+    // Active 3-Zone Half-Speed Drag Chase with Injured Houston (Sanctuary -> Nave -> Plaza -> Bridge!)
+    if (state.getFlag('notreDame.draggingHouston')) {
+      this.createZoneFxRenderer(zoneId);
+      this.setupDragChaseForZone(zoneId);
+      this.host.rebuildZoneWallsAndProps();
+      this.host.refreshHUD();
+      return;
+    }
+
+    this.host.getPlayer()?.setDragMode?.(false);
 
     if (zoneId === 'notre_dame_plaza') {
       this.setupPlazaZone();
@@ -154,6 +183,12 @@ export class NotreDameController implements LevelController {
     if (state.getFlag('notreDame.completed')) return;
 
     const player = this.host.getPlayer();
+
+    // ---- ACTIVE HALF-SPEED HOUSTON DRAG CHASE ACROSS SANCTUARY -> NAVE -> PLAZA ----
+    if (state.getFlag('notreDame.draggingHouston')) {
+      this.updateHoustonDragChase(dt, zoneId);
+      return;
+    }
 
     // ---- ZONE 1: Plaza siege proximity aggro ----
     if (zoneId === 'notre_dame_plaza') {
@@ -200,8 +235,17 @@ export class NotreDameController implements LevelController {
         return;
       }
 
-      // Live Boss Fight monitoring: Airliner Countdown, Phase 2 transition, & C208 Climax threshold!
-      if (state.getFlag('notreDame.bossActive') && !this.c208ClimaxTriggered) {
+      // 30-second unwinnable bullet-deflecting survival duel against unmasked C208!
+      if (state.getFlag('notreDame.c208DuelActive') && !this.skewerTriggered) {
+        this.duelSecondsLeft = Math.max(0, this.duelSecondsLeft - dt);
+        if (this.duelSecondsLeft <= 0) {
+          this.triggerHoustonSkewerCutscene();
+        }
+        return;
+      }
+
+      // Live Boss Fight monitoring: Airliner Countdown, Phase 2 transition, & Post-Fight Sequence!
+      if (state.getFlag('notreDame.bossActive') && !this.postVercTriggered) {
         if (this.vercBarrierWarnCd > 0) {
           this.vercBarrierWarnCd = Math.max(0, this.vercBarrierWarnCd - dt);
         }
@@ -225,7 +269,7 @@ export class NotreDameController implements LevelController {
             this.host.spawnEnemy('sanctuary_p2_zealot', 'ens_zealot', 1020, 845);
           }
 
-          // Guard against killing Vercingetorix before both Hijack Consoles are severed
+          // Guard against defeating Vercingetorix before both Hijack Consoles are severed
           if (!consolesSaved && boss.hp <= boss.maxHp * 0.14) {
             boss.hp = Math.ceil(boss.maxHp * 0.14);
             if (this.vercBarrierWarnCd <= 0) {
@@ -239,9 +283,9 @@ export class NotreDameController implements LevelController {
             }
           }
 
-          // Climax trigger: BOTH Hijack Consoles severed + Vercingetorix <= 25% HP!
-          if (consolesSaved && boss.hp <= boss.maxHp * 0.25) {
-            this.triggerC208TeleportClimax();
+          // Post-Fight trigger: BOTH Hijack Consoles severed + Vercingetorix <= 18% HP!
+          if (consolesSaved && boss.hp <= boss.maxHp * 0.18) {
+            this.triggerPostVercingetorixSequence();
             return;
           }
         }
@@ -255,16 +299,6 @@ export class NotreDameController implements LevelController {
           }
         }
       }
-
-      // Playable C208 Escape: trigger flash-smoke extraction on reaching the South Breach!
-      if (
-        state.getFlag('notreDame.c208EscapeActive') &&
-        !this.escapeTriggered &&
-        player.y >= 980 &&
-        Math.abs(player.x - ESCAPE_BREACH_POS.x) <= 155
-      ) {
-        this.triggerSouthBreachEscape();
-      }
     }
   }
 
@@ -275,13 +309,15 @@ export class NotreDameController implements LevelController {
     if (
       zoneId === 'notre_dame_plaza' &&
       this.host.getPhase() === 'explore' &&
-      !state.getFlag('notreDame.plazaCleared')
+      !state.getFlag('notreDame.plazaCleared') &&
+      !state.getFlag('notreDame.draggingHouston')
     ) {
       this.engagePlazaSiege();
     } else if (
       zoneId === 'notre_dame_nave' &&
       this.host.getPhase() === 'explore' &&
-      !state.getFlag('notreDame.naveCleared')
+      !state.getFlag('notreDame.naveCleared') &&
+      !state.getFlag('notreDame.draggingHouston')
     ) {
       this.engageNaveGarrison();
     } else if (
@@ -300,23 +336,34 @@ export class NotreDameController implements LevelController {
       this.host.getZoneId(),
       this.host.getPhase(),
       this.airlinerSecondsLeft,
+      this.duelSecondsLeft,
     );
   }
 
   getBossBarSnapshot(): BossBarSnapshot | null {
     const { state } = this.host;
-    if (this.host.getZoneId() !== 'notre_dame_sanctuary') return null;
 
-    if (state.getFlag('notreDame.c208EscapeActive')) {
+    if (state.getFlag('notreDame.c208DuelActive')) {
       return {
         name: 'UNMASKED ASSASSIN',
-        subtitle: 'DEFLECTS BULLETS — RUN!',
+        subtitle: 'BULLETS DEFLECTED — SURVIVE!',
         hp: 999,
         maxHp: 999,
         phase: 2,
       };
     }
 
+    if (state.getFlag('notreDame.draggingHouston')) {
+      return {
+        name: 'UNMASKED ASSASSIN',
+        subtitle: 'STALKING — DRAG HOUSTON WEST!',
+        hp: 999,
+        maxHp: 999,
+        phase: 2,
+      };
+    }
+
+    if (this.host.getZoneId() !== 'notre_dame_sanctuary') return null;
     if (!state.getFlag('notreDame.bossActive')) return null;
     const boss = this.findVercingetorixBoss();
     if (!boss || !boss.alive) return null;
@@ -371,6 +418,56 @@ export class NotreDameController implements LevelController {
           },
         },
       ];
+    }
+
+    // Active 3-zone drag escape fallback interactables (in addition to seamless proximity triggers)
+    if (state.getFlag('notreDame.draggingHouston')) {
+      if (zoneId === 'notre_dame_sanctuary') {
+        return [
+          {
+            id: 'drag_exit_sanctuary_west',
+            x: SANCTUARY_WEST_EXIT.x,
+            y: SANCTUARY_WEST_EXIT.y,
+            radius: 120,
+            label: 'DRAG HOUSTON WEST INTO GRAND NAVE!',
+            badge: 'ESCAPE ←',
+            allowInCombat: true,
+            highlightColor: 0xfbbf24,
+            action: () => this.advanceDragToNave(),
+          },
+        ];
+      }
+      if (zoneId === 'notre_dame_nave') {
+        return [
+          {
+            id: 'drag_exit_nave_west',
+            x: NAVE_WEST_EXIT.x,
+            y: NAVE_WEST_EXIT.y,
+            radius: 120,
+            label: 'DRAG HOUSTON OUT TO PARVIS PLAZA!',
+            badge: 'ESCAPE ←',
+            allowInCombat: true,
+            highlightColor: 0xfbbf24,
+            action: () => this.advanceDragToPlaza(),
+          },
+        ];
+      }
+      if (zoneId === 'notre_dame_plaza') {
+        return [
+          {
+            id: 'drag_escape_bridge',
+            x: BRIDGE_ESCAPE_POS.x,
+            y: BRIDGE_ESCAPE_POS.y,
+            radius: 150,
+            label: 'ESCAPE ACROSS PONT AU DOUBLE!',
+            badge: 'BRIDGE ←',
+            allowInCombat: true,
+            highlightColor: 0xff5a1f,
+            action: () => this.triggerPontAuDoubleEscape(),
+          },
+        ];
+      }
+      return [];
     }
 
     const list: InteractableRuntime[] = [];
@@ -539,7 +636,6 @@ export class NotreDameController implements LevelController {
         });
       }
 
-      // North Transept Staircase down into Ossuary Crypt
       list.push({
         id: 'descend_to_crypt',
         x: 1620,
@@ -551,7 +647,6 @@ export class NotreDameController implements LevelController {
         action: () => this.host.transitionZone('notre_dame_crypt', 215, 630),
       });
 
-      // East Choir Gate -> High Altar Sanctuary
       if (state.getFlag('notreDame.choirGateOpen')) {
         list.push({
           id: 'enter_high_altar',
@@ -591,7 +686,6 @@ export class NotreDameController implements LevelController {
         action: () => this.host.transitionZone('notre_dame_nave', 1620, 265),
       });
 
-      // Shroud Signal Relay ALPHA (allowInCombat: true so players can blitz relays!)
       if (!state.getFlag('notreDame.relayAlphaDown')) {
         list.push({
           id: 'destroy_relay_alpha',
@@ -607,7 +701,6 @@ export class NotreDameController implements LevelController {
         });
       }
 
-      // Shroud Signal Relay BETA
       if (!state.getFlag('notreDame.relayBetaDown')) {
         list.push({
           id: 'destroy_relay_beta',
@@ -623,7 +716,6 @@ export class NotreDameController implements LevelController {
         });
       }
 
-      // Optional Hidden ForeignLegion Crypt Armory Vault -> Slot [6] M-88 Rail-Carbine
       if (!state.getFlag('notreDame.armoryUnlocked')) {
         list.push({
           id: 'unlock_crypt_armory',
@@ -695,21 +787,6 @@ export class NotreDameController implements LevelController {
           });
         }
       }
-
-      // Playable C208 Escape South Breach interactable fallback (in addition to proximity trigger)
-      if (state.getFlag('notreDame.c208EscapeActive')) {
-        list.push({
-          id: 'escape_south_breach',
-          x: ESCAPE_BREACH_POS.x,
-          y: ESCAPE_BREACH_POS.y,
-          radius: 120,
-          label: 'ESCAPE THROUGH SOUTH BREACH!',
-          badge: 'ESCAPE!',
-          allowInCombat: true,
-          highlightColor: 0xff5a1f,
-          action: () => this.triggerSouthBreachEscape(),
-        });
-      }
     }
 
     return list;
@@ -748,13 +825,13 @@ export class NotreDameController implements LevelController {
     }
 
     if (zoneId === 'notre_dame_sanctuary') {
-      // Safety fallback if a massive piercing railgun shot drops Vercingetorix directly to 0 after consoles saved
+      // Safety fallback if a piercing railgun shot drops Vercingetorix straight to 0 after consoles saved
       if (
         enemy.spec.type === 'vercingetorix_boss' &&
-        !this.c208ClimaxTriggered &&
+        !this.postVercTriggered &&
         isAirlinerSaved(state)
       ) {
-        this.triggerC208TeleportClimax();
+        this.triggerPostVercingetorixSequence();
       }
     }
   }
@@ -784,16 +861,34 @@ export class NotreDameController implements LevelController {
 
     const zoneId = state.getCurrentZoneId();
     this.vercPhase2Triggered = false;
-    this.c208ClimaxTriggered = false;
-    this.escapeTriggered = false;
+    this.postVercTriggered = false;
+    this.skewerTriggered = false;
+    this.zoneEscapeTransitioning = false;
+    this.bridgeEscapeTriggered = false;
     this.airlinerSecondsLeft = AIRLINER_HIJACK_DURATION_SEC;
+    this.duelSecondsLeft = C208_DUEL_DURATION_SEC;
 
-    if (zoneId === 'notre_dame_sanctuary' && state.getFlag('notreDame.c208EscapeActive')) {
-      this.host.getPlayer().setPosition(780, 560);
-      this.beginC208PlayableEscape();
+    // 1) Restart active 3-zone Houston drag chase right at the current zone entry!
+    if (state.getFlag('notreDame.draggingHouston')) {
+      if (zoneId === 'notre_dame_sanctuary') {
+        this.host.getPlayer().setPosition(630, 580);
+      } else if (zoneId === 'notre_dame_nave') {
+        this.host.getPlayer().setPosition(1835, 750);
+      } else if (zoneId === 'notre_dame_plaza') {
+        this.host.getPlayer().setPosition(1845, 700);
+      }
+      this.onZoneEntered(zoneId);
       return;
     }
 
+    // 2) Restart 30-second unwinnable C208 Sanctuary duel cleanly!
+    if (zoneId === 'notre_dame_sanctuary' && state.getFlag('notreDame.c208DuelActive')) {
+      this.host.getPlayer().setPosition(745, 580);
+      this.beginC208UnwinnableDuel();
+      return;
+    }
+
+    // 3) Restart Vercingetorix Boss Fight cleanly!
     if (zoneId === 'notre_dame_sanctuary' && state.getFlag('notreDame.bossActive')) {
       this.host.getPlayer().setPosition(340, 580);
       this.startVercingetorixBossFight();
@@ -819,7 +914,7 @@ export class NotreDameController implements LevelController {
       title: 'ACT I COMPLETE — NOTRE DAME FINALE',
       nextLeadTitle: 'NEXT: ACT II — BAYSTATE CITY (FIND HADES)',
       debriefParagraph:
-        'Storming rain-lashed Cathédrale Notre-Dame de Paris at midnight, the Renegades smashed the ENS Crypt Shroud Relays, confronted Vercingetorix beneath the ruined High Altar, and severed both PROJECT: Athena Hijack Consoles in time to return manual control to German Flight 714 and save France’s Parliament. Before Vercingetorix could fall, an unmasked cybernetic assassin teleported into the sanctuary inside a sphere of blue-white plasma—triggering Detective Mitch’s frantic final warning over Codec 140.85 (“It’s Ol—”) moments before his transatlantic flight vanished in fire. Watching Notre Dame burn as ForeignLegion AVs claimed credit, Skye’s neural virus chat window flared online: netrunner Hades confirmed NanoDigital is behind everything and challenged the hunted crew to find her in Baystate City—leaving Pliskin to call Air-Rich for a no-questions-asked flight across the Atlantic.',
+        'Storming rain-lashed Cathédrale Notre-Dame de Paris at midnight, the Renegades smashed the ENS Crypt Shroud Relays, confronted Vercingetorix beneath the ruined High Altar, and severed both PROJECT: Athena Hijack Consoles to save German Flight 714 and France’s Parliament. Defeated, Vercingetorix tried to seize their minds—only for an unmasked cybernetic assassin to emerge from a sphere of plasma, decapitating him in one cross-blade stroke as Detective Mitch screamed his final cutoff (“It’s Ol—”) before a fireball ended Codec 140.85 forever. Surviving her bullet-deflecting onslaught until she skewered Houston, Pliskin stabilized him with an emergency stim and dragged him at half speed all the way back through the Grand Nave and Parvis Plaza to Pont au Double—where Skye’s virus flared online with netrunner Hades challenging them to find her in Baystate City.',
       highlights: [
         { label: 'NOTRE DAME ENTRY ROUTE', value: describePlazaEntryRoute(state) },
         { label: 'CRYPT ARMORY VAULT', value: describeCryptArmoryStatus(state) },
@@ -844,7 +939,7 @@ export class NotreDameController implements LevelController {
   }
 
   // =========================================================================
-  // ZONE SETUP & COMBAT ENCOUNTERS
+  // ZONE SETUP & STANDARD COMBAT ENCOUNTERS
   // =========================================================================
 
   private setupPlazaZone(): void {
@@ -945,7 +1040,6 @@ export class NotreDameController implements LevelController {
     this.host.saveManager.save(state.serialize());
     this.host.refreshHUD();
 
-    // Warm in-flight catch-up Codec call with Mitch right in the quiet pause after clearing the Nave!
     if (!state.getFlag('notreDame.mitchCatchupDone')) {
       state.setFlag('notreDame.mitchCatchupDone', true);
       this.host.saveManager.save(state.serialize());
@@ -966,12 +1060,10 @@ export class NotreDameController implements LevelController {
     eventBus.emit('audio:mode', { mode: 'combat' });
     eventBus.emit('audio:sfx', { name: 'alarm' });
 
-    // North Relay Chamber defenders
     if (!state.getFlag('notreDame.relayAlphaDown')) {
       this.host.spawnEnemy('crypt_zealot_n', 'ens_zealot', 1185, 225);
       this.host.spawnEnemy('crypt_psymage_n', 'ens_psymage', 1350, 355);
     }
-    // South Relay Chamber defenders
     if (!state.getFlag('notreDame.relayBetaDown')) {
       this.host.spawnEnemy('crypt_breacher_s', 'ens_breacher', 1185, 915);
       this.host.spawnEnemy('crypt_heavy_s', 'ens_heavy', 1350, 1020);
@@ -986,11 +1078,11 @@ export class NotreDameController implements LevelController {
 
   private setupSanctuaryZone(): void {
     const { state } = this.host;
-    this.createSanctuaryFxRenderer();
+    this.createZoneFxRenderer('notre_dame_sanctuary');
     this.syncZoneParty('notre_dame_sanctuary');
 
-    if (state.getFlag('notreDame.c208EscapeActive')) {
-      this.beginC208PlayableEscape();
+    if (state.getFlag('notreDame.c208DuelActive')) {
+      this.beginC208UnwinnableDuel();
       return;
     }
 
@@ -1137,7 +1229,6 @@ export class NotreDameController implements LevelController {
     state.setFlag('notreDame.vercConfronted', true);
     state.addEvidence('ep7_athena_shroud_nature');
 
-    // Frame the Renegades facing Vercingetorix beside the glowing High Altar!
     this.host.getPlayer().setPosition(760, 580);
     const allies = this.host.getPartyAllies();
     allies.get('marcus')?.setPosition(720, 510);
@@ -1176,7 +1267,7 @@ export class NotreDameController implements LevelController {
     state.setFlag('notreDame.airlinerSaved', false);
     this.airlinerSecondsLeft = AIRLINER_HIJACK_DURATION_SEC;
     this.vercPhase2Triggered = false;
-    this.c208ClimaxTriggered = false;
+    this.postVercTriggered = false;
 
     state.snapshotCheckpoint();
     this.host.saveManager.save(state.serialize());
@@ -1236,12 +1327,12 @@ export class NotreDameController implements LevelController {
       this.host.saveManager.save(state.serialize());
       this.host.refreshHUD();
 
-      // Check if Vercingetorix is already low enough to trigger C208 right after pilot radio!
       const boss = this.findVercingetorixBoss();
-      const shouldClimaxAfter = !boss || !boss.alive || boss.hp <= boss.maxHp * 0.25;
+      const shouldFinishAfter = !boss || !boss.alive || boss.hp <= boss.maxHp * 0.18;
       const radioNodes = buildAirlinerSavedDialogue();
-      if (shouldClimaxAfter && radioNodes.length > 0) {
-        radioNodes[radioNodes.length - 1].onDone = () => this.triggerC208TeleportClimax();
+      if (shouldFinishAfter && radioNodes.length > 0) {
+        radioNodes[radioNodes.length - 1].onDone = () =>
+          this.triggerPostVercingetorixSequence();
       }
       dialogue.enqueue(radioNodes);
     } else {
@@ -1271,12 +1362,16 @@ export class NotreDameController implements LevelController {
   }
 
   // =========================================================================
-  // UNMASKED C208 PLASMA TELEPORTATION, MITCH CUTOFF & PLAYABLE ESCAPE
+  // REVAMPED POST-VERCINGETORIX SEQUENCE:
+  //   1) Post-Fight Verc Monologue -> Plasma C208 -> Decapitation -> Mitch Cutoff -> "I know."
+  //   2) 30-Second Unwinnable Bullet-Deflecting Duel
+  //   3) Houston Skewer & Emergency Stimpack Cutscene
+  //   4) Full 3-Zone Half-Speed Drag Chase (Sanctuary -> Nave -> Plaza -> Pont au Double)
   // =========================================================================
 
-  private triggerC208TeleportClimax(): void {
-    if (this.c208ClimaxTriggered) return;
-    this.c208ClimaxTriggered = true;
+  private triggerPostVercingetorixSequence(): void {
+    if (this.postVercTriggered) return;
+    this.postVercTriggered = true;
 
     const { state, combat, cutscene, dialogue } = this.host;
     state.setFlag('notreDame.bossActive', false);
@@ -1284,48 +1379,79 @@ export class NotreDameController implements LevelController {
     this.host.clearEnemies();
     this.host.setPhase('cutscene');
 
-    // Stage Vercingetorix staggered near the altar & unmasked C208 materializing in plasma!
-    this.syncSanctuaryClimaxActors(true, true);
-
-    let plasmaRing: Phaser.GameObjects.Arc | null = null;
-    if (typeof this.host.scene.add?.circle === 'function') {
-      plasmaRing = this.host.scene.add
-        .circle(C208_TELEPORT_POS.x, C208_TELEPORT_POS.y, 18, 0x00f0ff, 0.42)
-        .setDepth(52);
-      plasmaRing.setStrokeStyle?.(4, 0xc84bff, 0.95);
-    }
+    // Stage the crew facing beaten Vercingetorix near the High Altar
+    this.host.getPlayer().setPosition(760, 580);
+    this.syncSanctuaryClimaxActors(true, false);
 
     let finished = false;
-    const startDialogue = () => {
+    const openPostFight = () => {
       if (finished) return;
       finished = true;
-      plasmaRing?.destroy?.();
-      this.host.clearCameraOverride();
+      this.host.setCameraOverride(955, 580);
       this.host.setPhase('explore');
-      dialogue.enqueue(buildC208TeleportClimaxDialogue(this.callbacks));
+      dialogue.enqueue(buildPostVercingetorixClimaxDialogue(this.callbacks));
     };
 
     cutscene.start(
       [
         {
-          durationSec: 1.35,
+          durationSec: 0.6,
           onStart: () => {
-            eventBus.emit('audio:sfx', { name: 'plasma_teleport' });
-            this.host.combat.shake(0.015, 280);
-            this.host.setCameraOverride(C208_TELEPORT_POS.x + 60, C208_TELEPORT_POS.y);
+            this.host.combat.shake(0.01, 180);
+            this.host.combat.spawnSparks(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 0xc084fc, 16, 200);
           },
           onUpdate: (_dt, _el, progress) => {
-            if (plasmaRing) {
-              const scale = progress < 0.55 ? 1 + progress * 8.5 : Math.max(0.1, (1 - progress) * 11);
-              plasmaRing.setScale?.(scale);
-              plasmaRing.setAlpha?.(Math.max(0, 0.9 - progress * 0.85));
-            }
+            this.host.setCameraOverride(Phaser.Math.Linear(760, 955, progress), 580);
           },
         },
       ],
-      startDialogue,
-      startDialogue,
+      openPostFight,
+      openPostFight,
     );
+  }
+
+  private handleVercStandUpGlowing(): void {
+    this.host.combat.shake(0.008, 160);
+    this.host.combat.spawnSparks(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 0xc84bff, 22, 210);
+  }
+
+  private handleC208PlasmaArrive(): void {
+    this.host.combat.shake(0.015, 280);
+    this.host.combat.spawnSparks(C208_TELEPORT_POS.x, C208_TELEPORT_POS.y, 0x00f0ff, 26, 250);
+    this.host.combat.spawnSparks(C208_TELEPORT_POS.x, C208_TELEPORT_POS.y, 0xc84bff, 18, 220);
+
+    if (typeof this.host.scene.add?.circle === 'function') {
+      const ring = this.host.scene.add
+        .circle(C208_TELEPORT_POS.x, C208_TELEPORT_POS.y, 18, 0x00f0ff, 0.45)
+        .setDepth(52);
+      ring.setStrokeStyle?.(4, 0xc84bff, 0.95);
+      this.host.scene.tweens?.add?.({
+        targets: ring,
+        scale: 5.5,
+        alpha: 0,
+        duration: 520,
+        onComplete: () => ring.destroy(),
+      });
+    }
+
+    // Spawn unmasked C208 kneeling in the plasma ring as Vercingetorix lunges forward!
+    this.syncSanctuaryClimaxActors(true, true);
+    this.host.getPartyAllies().get('npc_vercingetorix')?.setPosition(1008, 580);
+  }
+
+  private handleC208ExecuteVercingetorix(): void {
+    const { state, combat } = this.host;
+    state.setFlag('notreDame.vercExecuted', true);
+    combat.shake(0.014, 220);
+    combat.spawnSparks(1008, 580, 0x00f0ff, 24, 260);
+    combat.spawnSparks(1008, 580, 0xd946ef, 18, 220);
+    combat.spawnDecal(1008, 580, 'fx_blood');
+    combat.spawnDecal(1008, 580, 'fx_scorch');
+
+    // Remove Vercingetorix immediately as twin blades lock across his neck
+    this.syncSanctuaryClimaxActors(false, true);
+    this.host.saveManager.save(state.serialize());
+    this.host.refreshHUD();
   }
 
   private handleMitchPlaneExplode(): void {
@@ -1337,80 +1463,298 @@ export class NotreDameController implements LevelController {
     this.host.refreshHUD();
   }
 
-  private handleC208ExecuteVercingetorix(): void {
-    const { state, combat } = this.host;
-    state.setFlag('notreDame.vercExecuted', true);
-    state.setFlag('notreDame.escapeBreachOpen', true);
-    combat.shake(0.014, 220);
-    combat.spawnSparks(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 0x00f0ff, 22, 260);
-    combat.spawnSparks(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 0xd946ef, 18, 220);
-    combat.spawnDecal(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 'fx_blood');
-    combat.spawnDecal(VERC_BOSS_POS.x, VERC_BOSS_POS.y, 'fx_scorch');
-
-    // Remove Vercingetorix actor and open the South Escape Breach!
-    this.syncSanctuaryClimaxActors(false, true);
-    this.host.rebuildZoneWallsAndProps();
-    this.host.saveManager.save(state.serialize());
-    this.host.refreshHUD();
-  }
-
-  private beginC208PlayableEscape(): void {
+  private beginC208UnwinnableDuel(): void {
     const { state } = this.host;
-    state.setFlag('notreDame.c208EscapeActive', true);
-    state.setFlag('notreDame.escapeBreachOpen', true);
-    this.escapeTriggered = false;
+    this.host.clearCameraOverride();
+    this.host.getPlayer()?.setDragMode?.(false);
 
-    // Position Pliskin in the middle sanctuary with a fair sprint lane straight south!
+    state.setFlag('notreDame.c208DuelActive', true);
+    state.setFlag('notreDame.draggingHouston', false);
+    this.duelSecondsLeft = C208_DUEL_DURATION_SEC;
+    this.skewerTriggered = false;
+
     const player = this.host.getPlayer();
-    player.setPosition(760, 600);
+    player.setPosition(745, 580);
 
-    // Snapshot checkpoint right at the start of the playable C208 escape!
+    // Snapshot checkpoint right before the 30-second survival duel
     state.snapshotCheckpoint();
     this.host.saveManager.save(state.serialize());
 
     this.host.clearEnemies();
     this.syncZoneParty('notre_dame_sanctuary');
-    this.host.rebuildZoneWallsAndProps();
-
     this.host.setPhase('combat');
     eventBus.emit('audio:mode', { mode: 'c208_pursuit' });
     eventBus.emit('audio:sfx', { name: 'katana_slash' });
 
-    // Spawn unstoppable bullet-deflecting C208 Hunter back near the High Altar!
-    this.host.spawnEnemy('c208_hunter', 'c208_hunter', 1080, 440);
+    const hunter = this.host.spawnEnemy('c208_hunter', 'c208_hunter', 1040, 580);
+    hunter.setPursuitTuning?.(0.95, 1.0);
 
     this.host.combat.spawnFloatingText(
       player.x,
       player.y - 36,
-      'BULLETS DEFLECTED — SPRINT SOUTH TO BREACH!',
-      '#ff5a1f',
+      'UNWINNABLE — SURVIVE 30 SECONDS!',
+      '#00f0ff',
     );
     eventBus.emit('toast:show', {
-      text: 'UNSTOPPABLE PURSUIT — RUN & DASH SOUTH TO THE ESCAPE BREACH!',
+      text: 'SHE DEFLECTS EVERY SHOT — DODGE & SURVIVE 30 SECONDS!',
       color: '#ff2a4b',
     });
     this.host.refreshHUD();
   }
 
-  private triggerSouthBreachEscape(): void {
-    if (this.escapeTriggered) return;
-    this.escapeTriggered = true;
+  private triggerHoustonSkewerCutscene(): void {
+    if (this.skewerTriggered) return;
+    this.skewerTriggered = true;
 
     const { state, combat, dialogue } = this.host;
-    state.setFlag('notreDame.c208EscapeActive', false);
+    state.setFlag('notreDame.c208DuelActive', false);
+    combat.clearTransient();
+    this.host.clearEnemies();
+    this.host.setPhase('explore');
+
+    // Stage crew around Houston for the skewer & stimpack rescue cutscene
+    this.host.getPlayer().setPosition(760, 580);
+    this.syncSanctuaryClimaxActors(false, true);
+    const allies = this.host.getPartyAllies();
+    allies.get('houston')?.setPosition(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y);
+    allies.get('marcus')?.setPosition(710, 485);
+    allies.get('skye')?.setPosition(710, 675);
+    allies.get('npc_c208')?.setPosition(895, 580);
+    this.host.setCameraOverride(740, 580);
+
+    this.host.saveManager.save(state.serialize());
+    dialogue.enqueue(buildHoustonSkewerRescueDialogue(this.callbacks));
+  }
+
+  private handleC208SkewerHouston(): void {
+    const { state, combat } = this.host;
+    state.setPartyStatus(
+      'houston',
+      'injured',
+      'Skewered by the unmasked assassin inside Notre Dame — barely stabilized via emergency Nano-Stim.',
+    );
+
+    const allies = this.host.getPartyAllies();
+    allies.get('npc_c208')?.setPosition(HOUSTON_SKEWER_POS.x + 28, HOUSTON_SKEWER_POS.y - 12);
+    allies.get('houston')?.setKO?.(true);
+
+    combat.shake(0.018, 280);
+    combat.spawnSparks(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y, 0xff2a4b, 26, 230);
+    combat.spawnSparks(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y, 0x00f0ff, 14, 210);
+    combat.spawnDecal(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y, 'fx_blood');
+    this.host.refreshHUD();
+  }
+
+  private handlePliskinStimHouston(): void {
+    const { combat } = this.host;
+    this.host.getPlayer().setPosition(HOUSTON_SKEWER_POS.x + 26, HOUSTON_SKEWER_POS.y);
+    const allies = this.host.getPartyAllies();
+    // Marcus & Skye draw C208 back east toward the altar while Pliskin stims Houston!
+    allies.get('npc_c208')?.setPosition(995, 520);
+    allies.get('marcus')?.setPosition(850, 470);
+    allies.get('skye')?.setPosition(850, 645);
+
+    combat.spawnSparks(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y, 0x33ff88, 20, 175);
+    if (typeof this.host.scene.add?.circle === 'function') {
+      const ring = this.host.scene.add
+        .circle(HOUSTON_SKEWER_POS.x, HOUSTON_SKEWER_POS.y, 12, 0x33ff88, 0.35)
+        .setDepth(52);
+      ring.setStrokeStyle?.(3, 0x33ff88, 0.95);
+      this.host.scene.tweens?.add?.({
+        targets: ring,
+        scale: 3.4,
+        alpha: 0,
+        duration: 420,
+        onComplete: () => ring.destroy(),
+      });
+    }
+  }
+
+  private beginHoustonDragEscape(): void {
+    const { state } = this.host;
+    this.host.clearCameraOverride();
+
+    // ENS scatters across the cathedral once Vercingetorix falls; clear outer portals for reverse drag!
+    state.setFlag('notreDame.draggingHouston', true);
+    state.setFlag('notreDame.choirGateOpen', true);
+    state.setFlag('notreDame.plazaCleared', true);
+    state.setFlag('notreDame.plazaTurretDown', true);
+
+    const player = this.host.getPlayer();
+    player.setPosition(620, 580);
+    player.setDragMode?.(true);
+
+    // Snapshot checkpoint at start of Sanctuary drag leg
+    state.snapshotCheckpoint();
+    this.host.saveManager.save(state.serialize());
+
+    this.setupDragChaseForZone('notre_dame_sanctuary');
+    this.host.rebuildZoneWallsAndProps();
+
+    this.host.combat.spawnFloatingText(
+      player.x,
+      player.y - 36,
+      'SPEED HALVED — DRAG HOUSTON WEST!',
+      '#fbbf24',
+    );
+    eventBus.emit('toast:show', {
+      text: 'DRAGGING HOUSTON (HALF SPEED) — RETREAT WEST OUT OF NOTRE DAME!',
+      color: '#fbbf24',
+    });
+    this.host.refreshHUD();
+  }
+
+  private setupDragChaseForZone(zoneId: string): void {
+    const { state } = this.host;
+    const player = this.host.getPlayer();
+
+    // If resuming from a save (which initially places Pliskin at the west defaultSpawn),
+    // reposition Pliskin to the east drag-entry of this zone so he doesn't auto-exit west!
+    if (zoneId === 'notre_dame_sanctuary' && player.x < 300) {
+      player.setPosition(630, 580);
+    } else if (zoneId === 'notre_dame_nave' && player.x < 1000) {
+      player.setPosition(1835, 750);
+    } else if (zoneId === 'notre_dame_plaza' && player.x < 1000) {
+      player.setPosition(1845, 700);
+    }
+
+    player.setDragMode?.(true);
+
+    this.host.clearEnemies();
+    this.host.setTurret(null);
+    this.host.setPhase('combat');
+    eventBus.emit('audio:mode', { mode: 'c208_pursuit' });
+
+    // Snapshot checkpoint upon entering each new escape zone so flatlining stays fair!
+    state.snapshotCheckpoint();
+    this.host.saveManager.save(state.serialize());
+
+    // Position rear-guard Marcus & Skye + injured Houston anchored beside Pliskin
+    const marcusPos =
+      zoneId === 'notre_dame_sanctuary'
+        ? { x: 800, y: 470 }
+        : zoneId === 'notre_dame_nave'
+          ? { x: 1120, y: 585 }
+          : { x: 1180, y: 560 };
+    const skyePos =
+      zoneId === 'notre_dame_sanctuary'
+        ? { x: 800, y: 690 }
+        : zoneId === 'notre_dame_nave'
+          ? { x: 1120, y: 915 }
+          : { x: 1180, y: 840 };
+
+    const spawns: PartySpawnConfig[] = [
+      { id: 'marcus', x: marcusPos.x, y: marcusPos.y, angle: 0 },
+      { id: 'skye', x: skyePos.x, y: skyePos.y, angle: 0 },
+      {
+        id: 'houston',
+        x: player.x + 16,
+        y: player.y + 12,
+        angle: Math.PI,
+        ko: true,
+        customProfile: {
+          name: 'Houston [INJURED]',
+          accentColor: '#ff2a4b',
+          accentHex: 0xff2a4b,
+          textureKey: 'char_houston_ko',
+          combatCapable: false,
+        },
+      },
+    ];
+    this.host.syncPartyAllies(spawns);
+
+    // Spawn stalking C208 Hunter behind Pliskin (paced at 0.46x so half-speed drag + heave-dash is intense & winnable!)
+    const hunterStart =
+      zoneId === 'notre_dame_sanctuary'
+        ? { x: 1090, y: 580 }
+        : zoneId === 'notre_dame_nave'
+          ? { x: 2050, y: 750 }
+          : { x: 2110, y: 700 };
+
+    const hunter = this.host.spawnEnemy(
+      `c208_hunter_${zoneId}`,
+      'c208_hunter',
+      hunterStart.x,
+      hunterStart.y,
+    );
+    hunter.setPursuitTuning?.(0.46, 1.45);
+  }
+
+  private updateHoustonDragChase(dt: number, zoneId: string): void {
+    const player = this.host.getPlayer();
+
+    // Keep bleeding Houston visually hauled right over Pliskin's shoulder
+    const houstonAlly = this.host.getPartyAllies().get('houston');
+    houstonAlly?.setPosition(player.x + 16, player.y + 12);
+
+    // Subtle blood trail as Pliskin drags Houston west
+    this.bloodDripTimer -= dt;
+    if (this.bloodDripTimer <= 0) {
+      this.bloodDripTimer = 1.05;
+      this.host.combat.spawnDecal(player.x + 12, player.y + 10, 'fx_blood');
+    }
+
+    if (this.zoneEscapeTransitioning || this.bridgeEscapeTriggered) return;
+
+    // Seamless auto-proximity west transitions back out the exact path entered!
+    if (
+      zoneId === 'notre_dame_sanctuary' &&
+      player.x <= 135 &&
+      Math.abs(player.y - SANCTUARY_WEST_EXIT.y) <= 145
+    ) {
+      this.advanceDragToNave();
+    } else if (
+      zoneId === 'notre_dame_nave' &&
+      player.x <= 135 &&
+      Math.abs(player.y - NAVE_WEST_EXIT.y) <= 155
+    ) {
+      this.advanceDragToPlaza();
+    } else if (
+      zoneId === 'notre_dame_plaza' &&
+      player.x <= 460 &&
+      Math.abs(player.y - BRIDGE_ESCAPE_POS.y) <= 215
+    ) {
+      this.triggerPontAuDoubleEscape();
+    }
+  }
+
+  private advanceDragToNave(): void {
+    if (this.zoneEscapeTransitioning) return;
+    this.zoneEscapeTransitioning = true;
+    this.host.combat.clearTransient();
+    this.host.clearEnemies();
+    this.host.transitionZone('notre_dame_nave', 1835, 750);
+  }
+
+  private advanceDragToPlaza(): void {
+    if (this.zoneEscapeTransitioning) return;
+    this.zoneEscapeTransitioning = true;
+    this.host.combat.clearTransient();
+    this.host.clearEnemies();
+    this.host.transitionZone('notre_dame_plaza', 1845, 700);
+  }
+
+  private triggerPontAuDoubleEscape(): void {
+    if (this.bridgeEscapeTriggered) return;
+    this.bridgeEscapeTriggered = true;
+
+    const { state, combat, dialogue } = this.host;
+    state.setFlag('notreDame.draggingHouston', false);
+    this.host.getPlayer()?.setDragMode?.(false);
     combat.clearTransient();
     this.host.clearEnemies();
     this.host.setPhase('explore');
 
     combat.shake(0.016, 260);
-    combat.spawnSparks(ESCAPE_BREACH_POS.x, ESCAPE_BREACH_POS.y - 30, 0xffffff, 24, 240);
-    combat.spawnSparks(ESCAPE_BREACH_POS.x, ESCAPE_BREACH_POS.y - 30, 0xff5a1f, 20, 220);
+    combat.spawnSparks(BRIDGE_ESCAPE_POS.x + 120, BRIDGE_ESCAPE_POS.y, 0xffffff, 26, 240);
+    combat.spawnSparks(BRIDGE_ESCAPE_POS.x + 120, BRIDGE_ESCAPE_POS.y, 0xff5a1f, 22, 220);
 
-    dialogue.enqueue(buildEscapeBreachDialogue(this.callbacks));
+    dialogue.enqueue(buildBridgeEscapeDialogue(this.callbacks));
   }
 
   private launchAct1FinaleCinematic(): void {
     const { state } = this.host;
+    this.host.getPlayer()?.setDragMode?.(false);
     state.addEvidence('ep7_hades_lifeline');
     state.setFlag('notreDame.completed', true);
     state.setFlag('notreDame.pendingVictoryModal', true);
@@ -1425,7 +1769,7 @@ export class NotreDameController implements LevelController {
   }
 
   // =========================================================================
-  // PARTY STAGING, HELPERS & ANIMATED SANCTUARY SHROUD CONDUITS
+  // PARTY STAGING, HELPERS & ANIMATED SANCTUARY / DRAG BEACON VFX
   // =========================================================================
 
   private findVercingetorixBoss(): Enemy | undefined {
@@ -1479,33 +1823,17 @@ export class NotreDameController implements LevelController {
         { id: 'houston', x: 335, y: 645, angle: 0 },
       );
     } else if (zoneId === 'notre_dame_sanctuary') {
-      const escaping = Boolean(state.getFlag('notreDame.c208EscapeActive'));
+      const dueling = Boolean(state.getFlag('notreDame.c208DuelActive'));
       spawns.push(
-        {
-          id: 'marcus',
-          x: escaping ? 765 : 270,
-          y: escaping ? 1052 : 515,
-          angle: escaping ? -Math.PI / 2 : 0,
-        },
-        {
-          id: 'skye',
-          x: escaping ? 820 : 240,
-          y: escaping ? 1068 : 645,
-          angle: escaping ? -Math.PI / 2 : 0,
-        },
-        {
-          id: 'houston',
-          x: escaping ? 875 : 300,
-          y: escaping ? 1052 : 600,
-          angle: escaping ? -Math.PI / 2 : 0,
-        },
+        { id: 'marcus', x: dueling ? 610 : 270, y: 495, angle: 0 },
+        { id: 'skye', x: dueling ? 590 : 240, y: 665, angle: 0 },
+        { id: 'houston', x: dueling ? 640 : 300, y: 615, angle: 0 },
       );
 
-      // Show Vercingetorix waiting at the High Altar before combat begins
       if (
         !state.getFlag('notreDame.bossActive') &&
         !state.getFlag('notreDame.vercExecuted') &&
-        !escaping
+        !dueling
       ) {
         spawns.push({
           id: 'npc_vercingetorix',
@@ -1528,9 +1856,9 @@ export class NotreDameController implements LevelController {
 
   private syncSanctuaryClimaxActors(showVerc: boolean, showC208: boolean): void {
     const spawns: PartySpawnConfig[] = [
-      { id: 'marcus', x: 560, y: 515, angle: 0 },
-      { id: 'skye', x: 530, y: 640, angle: 0 },
-      { id: 'houston', x: 590, y: 600, angle: 0 },
+      { id: 'marcus', x: 710, y: 495, angle: 0 },
+      { id: 'skye', x: 690, y: 665, angle: 0 },
+      { id: 'houston', x: HOUSTON_SKEWER_POS.x, y: HOUSTON_SKEWER_POS.y, angle: 0 },
     ];
     if (showVerc) {
       spawns.push({
@@ -1552,7 +1880,7 @@ export class NotreDameController implements LevelController {
         id: 'npc_c208',
         x: C208_TELEPORT_POS.x,
         y: C208_TELEPORT_POS.y,
-        angle: 0,
+        angle: Math.PI,
         customProfile: {
           name: '???',
           accentColor: '#00f0ff',
@@ -1565,54 +1893,61 @@ export class NotreDameController implements LevelController {
     this.host.syncPartyAllies(spawns);
   }
 
-  private createSanctuaryFxRenderer(): void {
+  private createZoneFxRenderer(zoneId: string): void {
     const { scene } = this.host;
     if (typeof scene.add?.graphics !== 'function') return;
 
-    this.sanctuaryFxGfx = scene.add.graphics().setDepth(18);
-    this.transientObjects.push(this.sanctuaryFxGfx);
-    this.renderSanctuaryConduits();
+    this.zoneFxGfx = scene.add.graphics().setDepth(18);
+    this.transientObjects.push(this.zoneFxGfx);
+    this.renderZoneFx(zoneId);
 
     if (typeof scene.events?.on === 'function') {
       this.tickHandler = (_time: number, deltaMs: number) => {
-        if (this.host.getZoneId() !== 'notre_dame_sanctuary') return;
+        if (this.host.getZoneId() !== zoneId) return;
         this.animTime += Math.min(0.05, deltaMs / 1000);
-        this.renderSanctuaryConduits();
+        this.renderZoneFx(zoneId);
       };
       scene.events.on('update', this.tickHandler);
     }
   }
 
-  private renderSanctuaryConduits(): void {
-    const g = this.sanctuaryFxGfx;
+  private renderZoneFx(zoneId: string): void {
+    const g = this.zoneFxGfx;
     if (!g) return;
     const { state } = this.host;
     g.clear();
 
     const pulse = 0.45 + 0.45 * Math.sin(this.animTime * 4.2);
 
-    // Glowing Shroud-Athena conduit cables running from High Altar to West & East Hijack Consoles
-    const westDown = Boolean(state.getFlag('notreDame.consoleWestSevered'));
-    const eastDown = Boolean(state.getFlag('notreDame.consoleEastSevered'));
+    if (zoneId === 'notre_dame_sanctuary') {
+      const westDown = Boolean(state.getFlag('notreDame.consoleWestSevered'));
+      const eastDown = Boolean(state.getFlag('notreDame.consoleEastSevered'));
 
-    g.lineStyle(3, westDown ? 0x334155 : 0x00f0ff, westDown ? 0.35 : 0.45 + pulse * 0.45);
-    g.lineBetween(1180, 550, 760, 210);
-    g.lineStyle(3, eastDown ? 0x334155 : 0x00f0ff, eastDown ? 0.35 : 0.45 + pulse * 0.45);
-    g.lineBetween(1180, 610, 1140, 945);
+      g.lineStyle(3, westDown ? 0x334155 : 0x00f0ff, westDown ? 0.35 : 0.45 + pulse * 0.45);
+      g.lineBetween(1180, 550, 760, 210);
+      g.lineStyle(3, eastDown ? 0x334155 : 0x00f0ff, eastDown ? 0.35 : 0.45 + pulse * 0.45);
+      g.lineBetween(1180, 610, 1140, 945);
 
-    // Pulsing violet Shroud ritual circle around the High Altar
-    if (!state.getFlag('notreDame.vercExecuted')) {
-      g.lineStyle(2, 0xc84bff, 0.3 + pulse * 0.4);
-      g.strokeCircle(1185, 580, 130 + Math.sin(this.animTime * 2.5) * 6);
+      if (!state.getFlag('notreDame.vercExecuted')) {
+        g.lineStyle(2, 0xc84bff, 0.3 + pulse * 0.4);
+        g.strokeCircle(1185, 580, 130 + Math.sin(this.animTime * 2.5) * 6);
+      }
     }
 
-    // Fiery escape beacon arrow guiding Pliskin south during playable C208 Escape!
-    if (state.getFlag('notreDame.c208EscapeActive')) {
-      const flare = 0.55 + 0.45 * Math.sin(this.animTime * 9);
-      g.lineStyle(4, 0xff5a1f, flare);
-      g.strokeCircle(ESCAPE_BREACH_POS.x, ESCAPE_BREACH_POS.y, 48 + flare * 18);
-      g.fillStyle(0xff5a1f, 0.16 * flare);
-      g.fillCircle(ESCAPE_BREACH_POS.x, ESCAPE_BREACH_POS.y, 52);
+    // Fiery amber-orange west-exit guide beacons during the 3-zone Houston drag chase!
+    if (state.getFlag('notreDame.draggingHouston')) {
+      const flare = 0.55 + 0.45 * Math.sin(this.animTime * 8.5);
+      const target =
+        zoneId === 'notre_dame_sanctuary'
+          ? SANCTUARY_WEST_EXIT
+          : zoneId === 'notre_dame_nave'
+            ? NAVE_WEST_EXIT
+            : BRIDGE_ESCAPE_POS;
+
+      g.lineStyle(4, 0xfbbf24, flare);
+      g.strokeCircle(target.x, target.y, 44 + flare * 18);
+      g.fillStyle(0xff5a1f, 0.18 * flare);
+      g.fillCircle(target.x, target.y, 50);
     }
   }
 
@@ -1627,6 +1962,6 @@ export class NotreDameController implements LevelController {
       }
     }
     this.transientObjects = [];
-    this.sanctuaryFxGfx = null;
+    this.zoneFxGfx = null;
   }
 }

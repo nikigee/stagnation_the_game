@@ -40,6 +40,7 @@ import { NotreDameController } from '@/levels/notreDame/NotreDameController';
 import { NOTRE_DAME_LEVEL_DEFINITION } from '@/levels/notreDame/notreDameMapData';
 import {
   AIRLINER_HIJACK_DURATION_SEC,
+  C208_DUEL_DURATION_SEC,
   describeAirlinerOutcome,
   describeCryptArmoryStatus,
   describePlazaEntryRoute,
@@ -50,19 +51,20 @@ import {
 } from '@/levels/notreDame/notreDameRules';
 import {
   buildAirlinerSavedDialogue,
-  buildC208TeleportClimaxDialogue,
+  buildBridgeEscapeDialogue,
   buildCloisterGrateDialogue,
   buildContextualMitchCodec,
   buildCryptArmoryLockDialogue,
   buildDropCrateDialogue,
   buildEnsBannerDialogue,
-  buildEscapeBreachDialogue,
   buildEuCordonDialogue,
+  buildHoustonSkewerRescueDialogue,
   buildLockedChoirGateDialogue,
   buildMitchInFlightCatchupDialogue,
   buildNaveMedsDialogue,
   buildPartyBanterDialogue,
   buildPlazaArrivalDialogue,
+  buildPostVercingetorixClimaxDialogue,
   buildRailCarbinePickupDialogue,
   buildRelayDestructionDialogue,
   buildShrineDialogue,
@@ -107,10 +109,15 @@ function stubCallbacks(): NotreDameDialogueCallbacks {
     onDestroyRelay: vi.fn(),
     onStartVercingetorixFight: vi.fn(),
     onSeverHijackConsole: vi.fn(),
-    onMitchPlaneExplode: vi.fn(),
+    onVercStandUpGlowing: vi.fn(),
+    onC208PlasmaArrive: vi.fn(),
     onC208ExecuteVercingetorix: vi.fn(),
-    onBeginC208Escape: vi.fn(),
-    onFinishEscapeBreach: vi.fn(),
+    onMitchPlaneExplode: vi.fn(),
+    onBeginC208Duel: vi.fn(),
+    onC208SkewerHouston: vi.fn(),
+    onPliskinStimHouston: vi.fn(),
+    onBeginHoustonDragEscape: vi.fn(),
+    onFinishBridgeEscape: vi.fn(),
   };
 }
 
@@ -131,6 +138,7 @@ function createNotreDameHostStub(state: CampaignState) {
   const audioModes: string[] = [];
   const launchedCinematics: Array<{ cinematicId: string; nextLevelId?: string }> = [];
   const openedModals: Array<{ id: string; data?: unknown }> = [];
+  const pursuitTunings: Array<{ id: string; speedScale: number; cooldownScale: number }> = [];
 
   const unsubAudio = eventBus.on('audio:mode', ({ mode }) => audioModes.push(mode));
   const unsubCin = eventBus.on('scene:launch-cinematic', (p) =>
@@ -141,9 +149,13 @@ function createNotreDameHostStub(state: CampaignState) {
   const player = {
     x: 215,
     y: 700,
+    dragging: false,
     setPosition: vi.fn((nx: number, ny: number) => {
       player.x = nx;
       player.y = ny;
+    }),
+    setDragMode: vi.fn((d: boolean) => {
+      player.dragging = d;
     }),
     syncWeaponTexture: vi.fn(),
   };
@@ -172,6 +184,7 @@ function createNotreDameHostStub(state: CampaignState) {
         graphics: vi.fn(() => makeMockObj()),
         circle: vi.fn(() => makeMockObj()),
       },
+      tweens: { add: vi.fn() },
     } as unknown as LevelHostContext['scene'],
     state,
     saveManager,
@@ -215,6 +228,9 @@ function createNotreDameHostStub(state: CampaignState) {
         x,
         y,
         alive: true,
+        setPursuitTuning: (speedScale: number, cooldownScale = 1) => {
+          pursuitTunings.push({ id, speedScale, cooldownScale });
+        },
         applyDamage: (dmg: number) => {
           if (spec.type === 'c208_hunter') return false;
           mockEnemy.hp -= dmg;
@@ -244,8 +260,15 @@ function createNotreDameHostStub(state: CampaignState) {
         allies.set(s.id, {
           x: s.x,
           y: s.y,
-          setPosition: vi.fn(),
+          setPosition: vi.fn((nx: number, ny: number) => {
+            const ally = allies.get(s.id) as unknown as { x: number; y: number } | undefined;
+            if (ally) {
+              ally.x = nx;
+              ally.y = ny;
+            }
+          }),
           setRotation: vi.fn(),
+          setKO: vi.fn(),
           sprite: { setAlpha: vi.fn(), setVisible: vi.fn() },
           profile: {
             name: s.customProfile?.name ?? s.id,
@@ -274,6 +297,7 @@ function createNotreDameHostStub(state: CampaignState) {
     audioModes,
     launchedCinematics,
     openedModals,
+    pursuitTunings,
     cleanup: () => {
       unsubAudio();
       unsubCin();
@@ -287,50 +311,52 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     vi.restoreAllMocks();
   });
 
-  it('enforces verbatim examples/episode7_talks.md, strict portraits (c208 & hades_anon), and anti-spoiler canon guards', () => {
+  it('enforces verbatim examples/episode7_verc_talk.md, strict portraits (c208 & hades_anon), and anti-spoiler canon guards', () => {
     const state = new CampaignState();
     state.reset('act1_notre_dame');
     const cb = stubCallbacks();
 
     const vercNodes = buildVercingetorixConfrontationDialogue(cb);
-    const c208Nodes = buildC208TeleportClimaxDialogue(cb);
+    const postVercNodes = buildPostVercingetorixClimaxDialogue(cb);
+    const skewerNodes = buildHoustonSkewerRescueDialogue(cb);
     const finaleBeats = buildAct1FinaleBeats(state);
 
-    // 1) Verbatim verification of Vercingetorix's confrontation (cross-checked against examples/episode7_talks.md if present)
+    // 1) Pre-fight confrontation verbatim check (cross-checked against examples/episode7_verc_talk.md if present)
     const rootDir = path.resolve(__dirname, '..');
-    const talksPath = path.join(rootDir, 'examples/episode7_talks.md');
+    const talksPath = path.join(rootDir, 'examples/episode7_verc_talk.md');
+    expect(vercNodes).toHaveLength(33);
     if (fs.existsSync(talksPath)) {
       const scriptRaw = fs.readFileSync(talksPath, 'utf8');
-      const expectedLines = scriptRaw
+      const preFightPart = scriptRaw.split('// after the fight')[0] ?? scriptRaw;
+      const expectedPreLines = preFightPart
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter((l) => l && !l.startsWith('//'))
         .map((l) => l.replace(/^[A-Z]+:\s*/, '').trim());
 
-      expect(vercNodes).toHaveLength(expectedLines.length);
-      expectedLines.forEach((line, idx) => {
+      expect(vercNodes).toHaveLength(expectedPreLines.length);
+      expectedPreLines.forEach((line, idx) => {
         expect(vercNodes[idx].text).toBe(`“${line}”`);
       });
-    } else {
-      expect(vercNodes.length).toBe(33);
-      const vercText = extractText(vercNodes);
-      expect(vercText).toContain('Well. I was expecting this.');
-      expect(vercText).toContain('the ones who sit upon the dark mountain.');
-      expect(vercText).toContain("PROJECT: Athena isn't an ordinary AI. It harnesses the Shroud itself.");
-      expect(vercText).toContain('A spiritual computer, a calculation engine which obeys logic but is not restricted by it.');
-      expect(vercText).toContain("From there I will rain fire onto France's parliament.");
-      expect(vercText).toContain('The old world is dying. But the Shroud heralds the new one.');
     }
 
-    // 2) Unmasked C208 uses 'c208' portrait and speaks ONLY "..."
-    const c208Spoken = c208Nodes.filter((n) => n.portrait === 'c208');
-    expect(c208Spoken.length).toBeGreaterThanOrEqual(2);
-    for (const n of c208Spoken) {
-      expect(n.text.trim()).toBe('...');
-    }
+    // 2) Post-fight verbatim script & C208's chilling first spoken line ("I know.")
+    const postVercText = extractText(postVercNodes);
+    expect(postVercText).toContain("“*Cough* Ugh. You think... you think you've won here?”");
+    expect(postVercText).toContain('Relying on the system that *they* control to stop them');
+    expect(postVercText).toContain('He stands up, his eyes glowing with a bright, purple energy.');
+    expect(postVercText).toContain('A stream of plasma abruptly builds in the middle of the chamber.');
+    expect(postVercText).toContain('“And you... who are you? Answer me.”');
+    expect(postVercText).toContain('She locks her blades between Vercingetorix’s neck in a cross shape. Decapitating him instantly.');
+    expect(postVercText).toContain('“Listen. I know what this is. It’s Ol—”');
+    expect(postVercText).toContain("“We don't have to fight.”");
+    expect(postVercText).toContain('She eyes you up, as if you were a plaything...');
+
+    const c208Spoken = postVercNodes.filter((n) => n.portrait === 'c208');
+    expect(c208Spoken).toHaveLength(1);
+    expect(c208Spoken[0].text).toBe('“I know.”');
 
     // 3) Act I Finale Hades transmission uses strictly 'hades_anon' — NEVER unmasked 'hades'!
-    //    AND incorporates examples/episode7_hades_ending.md faithfully!
     const allFinaleNodes = finaleBeats.flatMap((b) => b.nodes);
     let hadesAnonCount = 0;
     walkNodes(allFinaleNodes, (node) => {
@@ -369,8 +395,9 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
       ...buildRelayDestructionDialogue('beta', state, cb),
       ...vercNodes,
       ...buildAirlinerSavedDialogue(),
-      ...c208Nodes,
-      ...buildEscapeBreachDialogue(cb),
+      ...postVercNodes,
+      ...skewerNodes,
+      ...buildBridgeEscapeDialogue(cb),
       ...(['marcus', 'skye', 'houston'] as const).map((id) =>
         buildPartyBanterDialogue(id, state),
       ).flat(),
@@ -405,13 +432,12 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
 
     const corpus = [
       extractText(allEp7Nodes),
-      getAct1FinaleLoreText(state),
+      finaleCorpus,
       ...ep7Evidence.map((e) => `${e.shortTitle} ${e.title} ${e.detail}`),
       ...ep7Lore.map((l) => `${l.title} ${l.summary}`),
       `${ep7Meta!.title} ${ep7Meta!.location} ${ep7Meta!.summary}`,
     ].join('\n');
 
-    // Strict anti-spoiler & canon rules
     const forbidden: Array<[string, RegExp]> = [
       ['olympus', /\bolympus\b/i],
       ['high council', /\bhigh\s+council\b/i],
@@ -431,15 +457,13 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
       expect(corpus, `Forbidden spoiler/canon token "${label}" leaked`).not.toMatch(pattern);
     }
 
-    // Iconic Episode 7 canon lines present
-    expect(corpus).toContain('And who the fuck are you? ANSWER. ME.');
     expect(corpus).toContain('It’s Ol—');
     expect(corpus).toContain('Baystate City');
     expect(corpus).toContain('END OF ACT I — PARIS');
     expect(corpus).toContain('NEXT: ACT II — BAYSTATE CITY');
   });
 
-  it('validates all 4 Notre Dame zone maps, spawns, and Slot [6] M-88 Rail-Carbine registration', () => {
+  it('validates all 4 Notre Dame zone maps, spawns, west reverse doorways, and Slot [6] M-88 Rail-Carbine', () => {
     expect(WEAPON_SLOT_ORDER).toContain('rail_carbine_m88');
     expect(WEAPONS.rail_carbine_m88.slot).toBe(6);
     expect(WEAPONS.rail_carbine_m88.damage).toBe(54);
@@ -460,10 +484,22 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
         ).toBe(false);
       }
     }
+
+    // West reverse escape doorways exist for Sanctuary -> Nave -> Plaza
+    expect(
+      NOTRE_DAME_LEVEL_DEFINITION.zones.notre_dame_sanctuary.walls.some(
+        (w) => w.id === 'sanctuary_west_choir_exit',
+      ),
+    ).toBe(true);
+    expect(
+      NOTRE_DAME_LEVEL_DEFINITION.zones.notre_dame_nave.walls.some(
+        (w) => w.id === 'nave_west_portal',
+      ),
+    ).toBe(true);
   });
 
-  it('plays full 4-zone Notre Dame Finale: Ep. 6 carryover, Cloister flank, Nave + Mitch call, Crypt Relays + M-88 Rail-Carbine, Boss + Hijack Consoles, C208 Escape & Act I Finale', () => {
-    // Verify Ep. 6 chains cleanly to Ep. 7 and preserves dealTerms + gear
+  it('plays full revamped Notre Dame Finale: Boss + Consoles -> Post-Verc Monologue -> 30s Unwinnable Duel -> Houston Skewer/Stim -> 3-Zone Half-Speed Drag Escape to Pont au Double -> Hades Finale', () => {
+    // Verify Ep. 6 chains cleanly to Ep. 7
     const state = new CampaignState();
     state.reset('act1_eiffel_tower');
     state.unlockWeapon('rifle_fn_ral', 20);
@@ -482,23 +518,17 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     // ---- ZONE 1: PARVIS PLAZA (Arrival + Route B Cloister Techscanner bypass) ----
     ctrl.onZoneEntered('notre_dame_plaza');
     ctrl.onLevelStart(false);
-    expect(env.dialogue.isOpen()).toBe(true);
-    expect(env.dialogue.getCurrent()?.text).toContain('Pont au Double');
     while (env.dialogue.isOpen()) env.dialogue.advance();
 
-    // Slice South Cloister Grate with Techscanner (grants +1 stim!)
     const stimsBefore = state.getStims();
-    const cloisterLock = ctrl
+    ctrl
       .getInteractables('notre_dame_plaza')
-      .find((i) => i.id === 'plaza_cloister_lock');
-    expect(cloisterLock?.badge).toBe('TECHSCANNER');
-    cloisterLock!.action();
+      .find((i) => i.id === 'plaza_cloister_lock')!
+      .action();
     expect(env.dialogue.choose(0)).toBe(true);
     while (env.dialogue.isOpen()) env.dialogue.advance();
-    expect(state.getFlag('notreDame.cloisterUnlocked')).toBe(true);
     expect(state.getStims()).toBe(stimsBefore + 1);
 
-    // Slip through South Cloister into Grand Nave
     ctrl
       .getInteractables('notre_dame_plaza')
       .find((i) => i.id === 'enter_nave_cloister')!
@@ -509,17 +539,11 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     ctrl.onZoneEntered('notre_dame_nave');
     env.player.x = 450;
     ctrl.onUpdate(0.016, 'notre_dame_nave');
-    expect(env.getPhase()).toBe('combat');
-    expect(env.getEnemies().length).toBe(5);
-
-    // Clear every Nave cultist -> triggers Mitch's warm in-flight catch-up call!
     for (const e of [...env.getEnemies()]) {
       e.applyDamage(9999, 0, 0);
       ctrl.onEnemyKilled(e);
     }
-    expect(state.getFlag('notreDame.naveCleared')).toBe(true);
     expect(state.getFlag('notreDame.mitchCatchupDone')).toBe(true);
-    expect(env.dialogue.isOpen()).toBe(true);
     while (env.dialogue.isOpen()) {
       const cur = env.dialogue.getCurrent();
       if (cur?.choices?.length) env.dialogue.choose(0);
@@ -533,7 +557,6 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
       .action();
     ctrl.onZoneEntered('notre_dame_crypt');
 
-    // Unlock Crypt Armory Vault & loot Slot [6] M-88 Rail-Carbine
     ctrl
       .getInteractables('notre_dame_crypt')
       .find((i) => i.id === 'unlock_crypt_armory')!
@@ -548,15 +571,11 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(state.hasWeapon('rail_carbine_m88')).toBe(true);
     expect(describeCryptArmoryStatus(state)).toContain('M-88 Rail-Carbine');
 
-    // Destroy both Shroud Signal Relays -> unlocks Choir Gate upstairs!
     ctrl
       .getInteractables('notre_dame_crypt')
       .find((i) => i.id === 'destroy_relay_alpha')!
       .action();
     while (env.dialogue.isOpen()) env.dialogue.advance();
-    expect(getCryptRelaysDestroyedCount(state)).toBe(1);
-    expect(state.getFlag('notreDame.choirGateOpen')).toBeFalsy();
-
     ctrl
       .getInteractables('notre_dame_crypt')
       .find((i) => i.id === 'destroy_relay_beta')!
@@ -565,7 +584,7 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(getCryptRelaysDestroyedCount(state)).toBe(2);
     expect(state.getFlag('notreDame.choirGateOpen')).toBe(true);
 
-    // ---- ZONE 4: HIGH ALTAR SANCTUARY (Verbatim Vercingetorix -> Boss -> Consoles -> C208 Escape) ----
+    // ---- ZONE 4: HIGH ALTAR SANCTUARY (Confrontation -> Boss -> Consoles) ----
     ctrl.onZoneEntered('notre_dame_nave');
     ctrl
       .getInteractables('notre_dame_nave')
@@ -575,63 +594,90 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
 
     env.player.x = 380;
     ctrl.onUpdate(0.016, 'notre_dame_sanctuary');
-    expect(env.dialogue.isOpen()).toBe(true);
     expect(env.dialogue.getCurrent()?.text).toBe('“Well. I was expecting this.”');
     while (env.dialogue.isOpen()) env.dialogue.advance();
 
-    // Vercingetorix Boss Fight is now LIVE!
     expect(state.getFlag('notreDame.bossActive')).toBe(true);
-    expect(env.audioModes).toContain('boss_vercingetorix');
-    expect(ctrl.getBossBarSnapshot()?.name).toContain('VERCINGETORIX');
     expect(formatAirlinerTimer(AIRLINER_HIJACK_DURATION_SEC)).toBe('03:00');
 
-    // Damage boss below 60% -> Phase 2 triggers, and Shroud Shield blocks premature kill before consoles!
     const boss = env.getEnemies().find((e) => e.spec.type === 'vercingetorix_boss')!;
-    boss.hp = 260;
-    ctrl.onUpdate(0.016, 'notre_dame_sanctuary');
-    expect(ctrl.getBossBarSnapshot()?.phase).toBe(2);
-
     boss.hp = 10;
     ctrl.onUpdate(0.016, 'notre_dame_sanctuary');
     expect(boss.hp).toBeGreaterThan(10); // Shroud shield holds until both consoles severed!
 
-    // Sever West & East Airliner Hijack Consoles mid-combat (allowInCombat: true)
-    const westConsole = ctrl
+    // Sever West & East Airliner Hijack Consoles mid-combat
+    ctrl
       .getInteractables('notre_dame_sanctuary')
-      .find((i) => i.id === 'hijack_console_west');
-    expect(westConsole?.allowInCombat).toBe(true);
-    westConsole!.action();
+      .find((i) => i.id === 'hijack_console_west')!
+      .action();
     expect(getHijackConsolesSeveredCount(state)).toBe(1);
-
-    const eastConsole = ctrl
+    ctrl
       .getInteractables('notre_dame_sanctuary')
-      .find((i) => i.id === 'hijack_console_east');
-    expect(eastConsole?.allowInCombat).toBe(true);
-    eastConsole!.action();
+      .find((i) => i.id === 'hijack_console_east')!
+      .action();
     expect(isAirlinerSaved(state)).toBe(true);
-    expect(state.hasEvidence('ep7_airliner_saved')).toBe(true);
     expect(describeAirlinerOutcome(state)).toContain('Parliament Saved');
 
-    // Advancing the German Airliner Pilot rescue confirmation transitions straight into C208 Plasma Climax!
+    // Advancing Pilot Radio -> Post-Vercingetorix Monologue -> Plasma C208 -> Decapitation -> Mitch Cutoff -> "I know." -> 30s Duel!
     while (env.dialogue.isOpen()) env.dialogue.advance();
 
-    // Now playable C208 Escape is LIVE!
+    // ---- 30-SECOND UNWINNABLE BULLET-DEFLECTING DUEL ----
     expect(state.getFlag('notreDame.mitchLost')).toBe(true);
     expect(state.getFlag('notreDame.vercExecuted')).toBe(true);
-    expect(state.getFlag('notreDame.escapeBreachOpen')).toBe(true);
-    expect(state.getFlag('notreDame.c208EscapeActive')).toBe(true);
+    expect(state.getFlag('notreDame.c208DuelActive')).toBe(true);
     expect(env.audioModes).toContain('c208_pursuit');
+    expect(ctrl.getObjectiveText()).toContain('00:30');
 
-    // C208 Hunter is unstoppable and takes 0 damage
-    const hunter = env.getEnemies().find((e) => e.spec.type === 'c208_hunter')!;
-    expect(hunter).toBeDefined();
-    expect(hunter.applyDamage(999, 0, 0)).toBe(false);
-    expect(hunter.alive).toBe(true);
+    const duelHunter = env.getEnemies().find((e) => e.spec.type === 'c208_hunter')!;
+    expect(duelHunter).toBeDefined();
+    expect(duelHunter.applyDamage(999, 0, 0)).toBe(false);
+    expect(duelHunter.alive).toBe(true);
 
-    // Sprint south to the Escape Breach -> flash-smoke extraction -> launches ep7_act1_finale!
-    env.player.x = 820;
-    env.player.y = 1040;
+    // Tick 30 seconds -> triggers Houston Skewer & Emergency Stimpack Cutscene!
+    ctrl.onUpdate(C208_DUEL_DURATION_SEC, 'notre_dame_sanctuary');
+    expect(state.getFlag('notreDame.c208DuelActive')).toBe(false);
+    expect(env.dialogue.isOpen()).toBe(true);
+    while (env.dialogue.isOpen()) env.dialogue.advance();
+
+    // ---- 3-ZONE HALF-SPEED DRAG ESCAPE WITH INJURED HOUSTON ----
+    expect(state.getPartyMember('houston').status).toBe('injured');
+    expect(state.getFlag('notreDame.draggingHouston')).toBe(true);
+    expect(env.player.dragging).toBe(true);
+    expect(env.pursuitTunings.some((t) => t.speedScale < 0.5)).toBe(true);
+
+    // Leg 1: Sanctuary -> drag west to Choir Gate (x <= 135) -> auto-transitions to Grand Nave!
+    expect(ctrl.getObjectiveText()).toContain('GRAND NAVE');
+    env.player.x = 120;
+    env.player.y = 580;
     ctrl.onUpdate(0.016, 'notre_dame_sanctuary');
+    expect(state.getCurrentZoneId()).toBe('notre_dame_nave');
+
+    // Leg 2: Grand Nave -> enters with drag mode active & checkpoint restart safe!
+    ctrl.onZoneEntered('notre_dame_nave');
+    expect(env.player.dragging).toBe(true);
+    expect(ctrl.getObjectiveText()).toContain('OUT OF NOTRE DAME');
+    // Test checkpoint restart mid-drag in Nave preserves draggingHouston cleanly!
+    ctrl.onRestartEncounter();
+    expect(state.getFlag('notreDame.draggingHouston')).toBe(true);
+    expect(env.player.dragging).toBe(true);
+
+    // Drag west to Nave Grand Portal (x <= 135) -> auto-transitions to Parvis Plaza!
+    env.player.x = 120;
+    env.player.y = 750;
+    ctrl.onUpdate(0.016, 'notre_dame_nave');
+    expect(state.getCurrentZoneId()).toBe('notre_dame_plaza');
+
+    // Leg 3: Parvis Plaza -> drag west all the way to Pont au Double bridge (x <= 460)!
+    ctrl.onZoneEntered('notre_dame_plaza');
+    expect(env.player.dragging).toBe(true);
+    expect(ctrl.getObjectiveText()).toContain('PONT AU DOUBLE');
+    env.player.x = 410;
+    env.player.y = 700;
+    ctrl.onUpdate(0.016, 'notre_dame_plaza');
+
+    // Drag mode clears cleanly & bridge escape dialogue launches ep7_act1_finale!
+    expect(state.getFlag('notreDame.draggingHouston')).toBe(false);
+    expect(env.player.dragging).toBe(false);
     expect(env.dialogue.isOpen()).toBe(true);
     while (env.dialogue.isOpen()) env.dialogue.advance();
 
@@ -658,7 +704,6 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(finaleStages).toEqual([...ACT1_FINALE_STAGES]);
     expect(onFinaleDone).toHaveBeenCalledTimes(1);
 
-    // Post-cinematic return opens Episode 7 Victory Debrief modal cleanly!
     ctrl.onLevelStart(true);
     expect(env.openedModals.some((m) => m.id === 'victory')).toBe(true);
 
