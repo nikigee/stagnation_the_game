@@ -248,6 +248,7 @@ export class LevelScene extends Phaser.Scene {
       }),
       eventBus.on('scene:restart-encounter', () => {
         this.modalOpen = false;
+        this.player?.resetCombatCooldowns();
         this.controller.onRestartEncounter();
       }),
       eventBus.on('scene:keep-exploring', () => {
@@ -287,11 +288,7 @@ export class LevelScene extends Phaser.Scene {
       return;
     }
 
-    if (services.dialogue.isOpen() || this.modalOpen) {
-      if (key === 'r' && this.phase === 'dead') {
-        eventBus.emit('modal:close', { id: 'death' });
-        this.controller.onRestartEncounter();
-      }
+    if (services.dialogue.isOpen() || this.modalOpen || this.phase === 'dead') {
       return;
     }
 
@@ -314,6 +311,13 @@ export class LevelScene extends Phaser.Scene {
       if (res.ok) {
         this.combat.spawnFloatingText(this.player.x, this.player.y - 28, `+${res.healed} HP STIM`, '#33ff88');
         this.refreshHUD();
+      } else if (res.cooldownSec && res.cooldownSec > 0) {
+        this.combat.spawnFloatingText(
+          this.player.x,
+          this.player.y - 28,
+          `STIM COOLDOWN (${res.cooldownSec.toFixed(1)}s)`,
+          '#ffb000',
+        );
       }
     } else if (key === '1') {
       const res = this.player.switchWeapon('pistol_9mm');
@@ -815,7 +819,7 @@ export class LevelScene extends Phaser.Scene {
       this.enemies,
       this.turret,
       this.bulletBlockRects,
-      () => this.handlePlayerDamaged(),
+      (appliedDamage) => this.handlePlayerDamaged(appliedDamage),
       (enemy) => this.handleEnemyKilled(enemy),
       () => this.controller.onTurretDestroyed(),
       (pickupType) => this.handlePickup(pickupType),
@@ -854,15 +858,27 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
-  private handlePlayerDamaged(): void {
+  private handlePlayerDamaged(appliedDamage = 0): void {
     const services = getAppServices();
+    if (appliedDamage >= 25 && services.state.getPlayer().hp > 0) {
+      this.cameras.main.flash(110, 190, 16, 42, false);
+    }
     this.refreshHUD();
-    if (services.state.getPlayer().hp <= 0) {
+    if (services.state.getPlayer().hp <= 0 && this.phase !== 'dead') {
       this.phase = 'dead';
       this.player.stop();
       this.pointerDown = false;
+      this.combat.shake(0.017, 230);
+      this.combat.spawnDecal(this.player.x, this.player.y, 'fx_blood');
+      this.combat.spawnSparks(this.player.x, this.player.y, 0xff2a4b, 22, 230);
+      eventBus.emit('audio:sfx', { name: 'hurt_heavy' });
+      this.cameras.main.flash(240, 220, 18, 48, false);
       this.refreshHUD();
-      eventBus.emit('modal:open', { id: 'death' });
+      this.time.delayedCall(240, () => {
+        if (this.phase === 'dead' && this.scene?.isActive()) {
+          eventBus.emit('modal:open', { id: 'death' });
+        }
+      });
     }
   }
 
@@ -1054,6 +1070,7 @@ export class LevelScene extends Phaser.Scene {
       reloading: this.player.reloadCd > 0,
       dashReadyRatio: this.player.getDashReadyRatio(),
       stims: p.stims,
+      stimCooldownSec: this.player.stimCd,
       eurocredits: p.eurocredits,
       zoneLabel: this.currentZone?.hudLabel ?? '',
       evidenceFound: services.state.getEvidenceCount(this.levelDef.id),

@@ -180,6 +180,16 @@ export class UIManager {
         return;
       }
 
+      // Instant Hotline Miami zero-friction retry on FLATLINED modal
+      if (this.modals.getActive() === 'death') {
+        if (key === 'r' || key === ' ') {
+          e.preventDefault();
+          eventBus.emit('modal:close', { id: 'death' });
+          eventBus.emit('scene:restart-encounter');
+        }
+        return;
+      }
+
       if (key === 'tab' && this.cinematicHudVisible) {
         e.preventDefault();
         eventBus.emit('audio:sfx', { name: 'ui_click' });

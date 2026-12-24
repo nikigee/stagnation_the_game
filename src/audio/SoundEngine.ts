@@ -836,6 +836,11 @@ export class SoundEngine {
         this.noise(0.15, 180, 0.26);
         this.tone(72, 'sine', 0.18, 0.26, 260);
         break;
+      case 'hurt_heavy':
+        this.noise(0.22, 130, 0.36);
+        this.tone(54, 'sawtooth', 0.22, 0.3, 190);
+        this.tone(420, 'square', 0.06, 0.14, 140);
+        break;
       case 'pickup':
         this.tone(587.33, 'triangle', 0.07, 0.12);
         window.setTimeout(() => this.tone(880, 'triangle', 0.13, 0.12), 75);

@@ -54,6 +54,7 @@ export type SfxName =
   | 'wind'
   | 'phone_ring'
   | 'impact'
+  | 'hurt_heavy'
   | 'pickup'
   | 'hack'
   | 'door'
@@ -483,6 +484,7 @@ export interface HUDSnapshot {
   reloading: boolean;
   dashReadyRatio: number;
   stims: number;
+  stimCooldownSec?: number;
   eurocredits: number;
   zoneLabel: string;
   evidenceFound: number;

@@ -103,7 +103,7 @@ export class PartyAlly {
         this.y + Math.sin(angle) * 14,
         angle + spread,
         this.profile.accentHex,
-        8,
+        6,
       );
     }
   }

@@ -18,12 +18,16 @@ export class HUDUI {
   private bossSubEl!: HTMLElement;
   private bossFillEl!: HTMLElement;
   private bossHpEl!: HTMLElement;
+  private dangerVignette!: HTMLElement;
+  private lastHp = 100;
+  private flashTimeout: number | null = null;
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('div');
     this.root.id = 'hud-root';
     this.root.className = 'hidden';
     this.root.innerHTML = `
+      <div id="danger-vignette" aria-hidden="true"></div>
       <div id="hud-top">
         <div class="hud-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
@@ -91,6 +95,7 @@ export class HUDUI {
     this.bossSubEl = this.root.querySelector('#boss-bar-sub')!;
     this.bossFillEl = this.root.querySelector('#boss-bar-fill')!;
     this.bossHpEl = this.root.querySelector('#boss-bar-hp')!;
+    this.dangerVignette = this.root.querySelector('#danger-vignette')!;
 
     this.root.querySelector('#btn-hud-dossier')?.addEventListener('click', () => {
       eventBus.emit('modal:toggle', { id: 'dossier' });
@@ -113,11 +118,33 @@ export class HUDUI {
     this.dashFill.style.width = `${Math.round(s.dashReadyRatio * 100)}%`;
     this.weaponEl.textContent = s.weaponLabel;
     this.ammoEl.textContent = s.ammoLabel;
-    this.stimsEl.textContent = String(s.stims);
+    this.stimsEl.textContent =
+      s.stimCooldownSec && s.stimCooldownSec > 0.05
+        ? `${s.stims} (${s.stimCooldownSec.toFixed(1)}s)`
+        : String(s.stims);
+    this.stimsEl.classList.toggle('amber', Boolean(s.stimCooldownSec && s.stimCooldownSec > 0.05));
+    this.stimsEl.classList.toggle('green', !(s.stimCooldownSec && s.stimCooldownSec > 0.05));
     this.creditsEl.textContent = `€${s.eurocredits}`;
     this.zoneEl.textContent = s.zoneLabel;
     this.evidenceEl.textContent = `${s.evidenceFound} / ${s.evidenceTotal}`;
     this.objectiveEl.textContent = `OBJECTIVE: ${s.objective}`;
+
+    // Hotline Miami crimson low-HP danger vignette & sharp hit flash
+    const hpRatio = s.maxHp > 0 ? s.hp / s.maxHp : 1;
+    const isLowHp = s.hp > 0 && hpRatio <= 0.35;
+    const isDead = s.hp <= 0 || s.phase === 'dead';
+    this.dangerVignette.classList.toggle('low-hp', isLowHp);
+    this.dangerVignette.classList.toggle('dead', isDead);
+
+    if (this.lastHp - s.hp >= 18) {
+      this.dangerVignette.classList.add('hit-flash');
+      if (this.flashTimeout !== null) window.clearTimeout(this.flashTimeout);
+      this.flashTimeout = window.setTimeout(() => {
+        this.dangerVignette.classList.remove('hit-flash');
+        this.flashTimeout = null;
+      }, 210);
+    }
+    this.lastHp = s.hp;
 
     if (s.bossBar && s.bossBar.hp > 0) {
       this.bossBarWrap.classList.remove('hidden');

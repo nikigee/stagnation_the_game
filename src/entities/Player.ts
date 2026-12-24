@@ -16,6 +16,7 @@ export class Player {
   readonly dashSpeed = 590;
   readonly dashDuration = 0.17;
   readonly dashCooldownMax = 0.65;
+  readonly stimCooldownMax = 2.5;
 
   private speedMultiplier = 1;
   private dashSpeedMultiplier = 1;
@@ -26,10 +27,14 @@ export class Player {
   fireCd = 0;
   reloadCd = 0;
   dashCd = 0;
+  stimCd = 0;
   dashTimer = 0;
   dashVx = 0;
   dashVy = 0;
-  invulnTimer = 0;
+  private dashInvulnTimer = 0;
+  private hitInvulnTimer = 0;
+  private lastHitBurstId = -1;
+  private sameBurstHits = 0;
   knifeAnimTimer = 0;
   private afterimageTimer = 0;
 
@@ -134,12 +139,16 @@ export class Player {
     return true;
   }
 
-  tryStim(): { ok: boolean; healed: number } {
+  tryStim(): { ok: boolean; healed: number; cooldownSec?: number } {
     const p = this.state.getPlayer();
     if (p.stims <= 0 || p.hp >= p.maxHp) return { ok: false, healed: 0 };
+    if (this.stimCd > 0) {
+      return { ok: false, healed: 0, cooldownSec: this.stimCd };
+    }
     const before = p.hp;
     p.stims--;
     p.hp = Math.min(p.maxHp, p.hp + 45);
+    this.stimCd = this.stimCooldownMax;
     eventBus.emit('audio:sfx', { name: 'stim' });
 
     // Brief green nano-heal ring VFX
@@ -154,6 +163,14 @@ export class Player {
     });
 
     return { ok: true, healed: Math.round(p.hp - before) };
+  }
+
+  resetCombatCooldowns(): void {
+    this.stimCd = 0;
+    this.hitInvulnTimer = 0;
+    this.dashInvulnTimer = 0;
+    this.lastHitBurstId = -1;
+    this.sameBurstHits = 0;
   }
 
   tryDash(moveX: number, moveY: number): boolean {
@@ -172,7 +189,7 @@ export class Player {
     this.dashVy = dy * this.dashSpeed * this.dashSpeedMultiplier;
     this.dashTimer = this.dashDuration;
     this.dashCd = this.dashCooldownMax * this.dashCooldownMultiplier;
-    this.invulnTimer = Math.max(this.invulnTimer, this.dashDuration + 0.08);
+    this.dashInvulnTimer = Math.max(this.dashInvulnTimer, this.dashDuration + 0.08);
     this.afterimageTimer = 0;
     eventBus.emit('audio:sfx', { name: 'dash' });
     return true;
@@ -184,16 +201,38 @@ export class Player {
     return Math.max(0, 1 - this.dashCd / maxCd);
   }
 
-  takeDamage(amount: number): boolean {
-    if (this.invulnTimer > 0) return false;
+  takeDamage(
+    amount: number,
+    opts?: { burstId?: number; invulnSec?: number; allowSameBurst?: boolean },
+  ): { hit: boolean; applied: number } {
+    // Active dash dodge cleanly avoids ALL incoming bullets & pellets
+    if (this.dashInvulnTimer > 0) return { hit: false, applied: 0 };
+
+    let applied = amount;
+    const isSameBurst =
+      Boolean(opts?.allowSameBurst) &&
+      opts?.burstId !== undefined &&
+      opts.burstId === this.lastHitBurstId &&
+      this.sameBurstHits < 3;
+
+    if (isSameBurst) {
+      // Secondary point-blank shotgun/burst pellets connect at 0.6x diminishing damage
+      applied = Math.max(1, Math.round(amount * 0.6));
+      this.sameBurstHits++;
+    } else {
+      if (this.hitInvulnTimer > 0) return { hit: false, applied: 0 };
+      this.lastHitBurstId = opts?.burstId ?? -1;
+      this.sameBurstHits = 1;
+      this.hitInvulnTimer = opts?.invulnSec ?? 0.05;
+    }
+
     const p = this.state.getPlayer();
-    p.hp = Math.max(0, p.hp - amount);
-    this.invulnTimer = 0.26;
-    this.sprite.setTint(0xff5577);
-    this.scene.time.delayedCall(90, () => {
+    p.hp = Math.max(0, p.hp - applied);
+    this.sprite.setTint(0xff3355);
+    this.scene.time.delayedCall(95, () => {
       if (this.sprite.active) this.sprite.clearTint();
     });
-    return true;
+    return { hit: true, applied };
   }
 
   triggerKnifeSlash(): void {
@@ -208,7 +247,9 @@ export class Player {
   update(dt: number, moveX: number, moveY: number, aimWorldX: number, aimWorldY: number): void {
     if (this.fireCd > 0) this.fireCd = Math.max(0, this.fireCd - dt);
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt);
-    if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    if (this.stimCd > 0) this.stimCd = Math.max(0, this.stimCd - dt);
+    if (this.dashInvulnTimer > 0) this.dashInvulnTimer = Math.max(0, this.dashInvulnTimer - dt);
+    if (this.hitInvulnTimer > 0) this.hitInvulnTimer = Math.max(0, this.hitInvulnTimer - dt);
 
     if (this.reloadCd > 0) {
       this.reloadCd -= dt;

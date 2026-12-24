@@ -276,7 +276,7 @@ export function buildAct1FinaleBeats(
           portrait: 'hades_anon',
           mode: 'codec',
           freq: 'HADES // ONLINE',
-          text: '“PROJECT: Athena is their project. You stumbled into this, and now you’re screwed because they’ll never stop hunting you. You simply know too much. You have two choices. You either fight and burn alive or you run and never existed at all.”',
+          text: '“PROJECT: Athena is their project. You stumbled into this, and now you’re screwed because they’ll never stop hunting you. You simply know too much. Now, you have two choices: You either fight and burn alive or you run and never existed at all.”',
         },
         {
           speaker: 'HADES [ENCRYPTED]',

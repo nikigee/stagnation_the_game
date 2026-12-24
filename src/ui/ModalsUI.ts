@@ -115,15 +115,17 @@ export class ModalsUI {
   openDeath(): void {
     this.closeAll();
     this.activeModal = 'death';
+    const flatlineCount = this.services.state.getStats().restarts + 1;
     this.deathBackdrop.innerHTML = `
       <div class="modal-panel red-border" style="text-align:center; max-width:460px;">
+        <div style="font-size:10px; color:#ff4d7d; letter-spacing:2px; margin-bottom:4px;">FLATLINE #${flatlineCount} // TACTICAL CHECKPOINT READY</div>
         <h2 class="modal-title red" style="margin-bottom:14px;">FLATLINED</h2>
         <p style="font-size:13px; color:#d0dce8; margin-bottom:20px; line-height:1.65;">
           "Pliskin? Pliskin! Come in, dammit—!"<br/>
-          <span style="color:#8ea4bc; font-size:11px;">Press [R] or click below for instant tactical restart.</span>
+          <span style="color:#8ea4bc; font-size:11px;">Press [R] or [SPACE] for instant tactical restart.</span>
         </p>
         <div class="modal-actions" style="justify-content:center;">
-          <button type="button" class="primary-btn" id="btn-death-restart">RESTART ENCOUNTER [R]</button>
+          <button type="button" class="primary-btn" id="btn-death-restart">RESTART ENCOUNTER [R / SPACE]</button>
           <button type="button" class="secondary-btn" id="btn-death-menu">MAIN MENU</button>
         </div>
       </div>

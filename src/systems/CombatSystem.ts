@@ -4,6 +4,7 @@ import type { SettingsManager } from '@/core/SettingsManager';
 import type { RectBounds } from '@/core/Geometry';
 import { pointInRect } from '@/core/Geometry';
 import { WEAPONS } from '@/data/weapons';
+import { ENEMIES } from '@/data/enemies';
 import { eventBus } from '@/core/EventBus';
 import type { Player } from '@/entities/Player';
 import type { Enemy, EnemyAttackPayload } from '@/entities/Enemy';
@@ -23,6 +24,9 @@ interface Projectile {
   team: 'player' | 'ally' | 'enemy';
   pierceRemaining?: number;
   hitIds?: Set<string>;
+  burstId?: number;
+  hitInvulnSec?: number;
+  allowSameBurst?: boolean;
 }
 
 export interface WorldPickup {
@@ -43,6 +47,7 @@ export class CombatSystem {
   private pickups: WorldPickup[] = [];
   private decals: Phaser.GameObjects.GameObject[] = [];
   private clearGen = 0;
+  private nextBurstId = 1;
   hitstopTimer = 0;
 
   constructor(scene: Phaser.Scene, state: CampaignState, settings: SettingsManager) {
@@ -261,6 +266,12 @@ export class CombatSystem {
 
   fireEnemyAttack(payload: EnemyAttackPayload): void {
     const { originX, originY, angle, spec, radialBurst, phase2 } = payload;
+    const burstId = this.nextBurstId++;
+    const isProtectedSetPiece =
+      spec.type === 'c208_hunter' ||
+      spec.type === 'bituitus_boss' ||
+      spec.type === 'vercingetorix_boss';
+    const hitInvulnSec = isProtectedSetPiece ? 0.18 : 0.05;
 
     if (
       spec.type === 'ens_psymage' ||
@@ -308,6 +319,9 @@ export class CombatSystem {
             color: i % 2 === 0 ? 0xc84bff : 0xfbbf24,
             life: 1.65,
             team: 'enemy',
+            burstId,
+            hitInvulnSec: 0.18,
+            allowSameBurst: false,
           });
         }
         return;
@@ -334,6 +348,7 @@ export class CombatSystem {
     }
 
     const pelletCount = spec.type === 'vercingetorix_boss' && phase2 ? 5 : spec.pellets;
+    const allowSameBurst = !isProtectedSetPiece && pelletCount > 1;
     const half = (pelletCount - 1) / 2;
     for (let i = 0; i < pelletCount; i++) {
       const offset =
@@ -355,23 +370,30 @@ export class CombatSystem {
             : spec.projectileColor,
         life: spec.type === 'c208_hunter' ? 0.55 : 1.45,
         team: 'enemy',
+        burstId,
+        hitInvulnSec,
+        allowSameBurst,
       });
     }
   }
 
   fireTurretLaser(x: number, y: number, angle: number): void {
+    const spec = ENEMIES.laser_turret;
     eventBus.emit('audio:sfx', { name: 'laser' });
     this.spawnProjectile({
       x,
       y,
-      vx: Math.cos(angle) * 600,
-      vy: Math.sin(angle) * 600,
-      radius: 4,
-      damage: 17,
+      vx: Math.cos(angle) * spec.projectileSpeed,
+      vy: Math.sin(angle) * spec.projectileSpeed,
+      radius: spec.projectileRadius,
+      damage: spec.damage,
       knockback: 50,
-      color: 0xff2a4b,
+      color: spec.projectileColor,
       life: 1.0,
       team: 'enemy',
+      burstId: this.nextBurstId++,
+      hitInvulnSec: 0.08,
+      allowSameBurst: false,
     });
   }
 
@@ -443,7 +465,7 @@ export class CombatSystem {
     enemies: Enemy[],
     turret: Turret | null,
     bulletBlockingRects: RectBounds[],
-    onPlayerDamaged: () => void,
+    onPlayerDamaged: (appliedDamage: number) => void,
     onEnemyKilled: (enemy: Enemy) => void,
     onTurretDestroyed: () => void,
     onPickupCollected: (type: 'ens_shotgun' | 'stim') => void,
@@ -519,11 +541,24 @@ export class CombatSystem {
         }
       } else if (!remove && pr.team === 'enemy') {
         if (Phaser.Math.Distance.Between(pr.x, pr.y, player.x, player.y) <= player.radius + pr.radius) {
-          if (player.takeDamage(pr.damage)) {
-            this.shake(0.0085, 120);
-            eventBus.emit('audio:sfx', { name: 'impact' });
-            this.spawnSparks(player.x, player.y, 0xff2a4b, 10, 165);
-            onPlayerDamaged();
+          const hitRes = player.takeDamage(pr.damage, {
+            burstId: pr.burstId,
+            invulnSec: pr.hitInvulnSec,
+            allowSameBurst: pr.allowSameBurst,
+          });
+          if (hitRes.hit) {
+            const heavy = hitRes.applied >= 25;
+            if (heavy) {
+              this.hitstopTimer = Math.max(this.hitstopTimer, 0.042);
+              this.shake(0.013, 160);
+              this.spawnDecal(player.x, player.y, 'fx_blood');
+              eventBus.emit('audio:sfx', { name: 'hurt_heavy' });
+            } else {
+              this.shake(0.0085, 120);
+              eventBus.emit('audio:sfx', { name: 'impact' });
+            }
+            this.spawnSparks(player.x, player.y, 0xff2a4b, heavy ? 14 : 10, heavy ? 205 : 165);
+            onPlayerDamaged(hitRes.applied);
             if (this.clearGen !== startGen) return;
           }
           remove = true;

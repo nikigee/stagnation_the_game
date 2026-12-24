@@ -56,6 +56,17 @@ describe('Tactical Enemy AI & A* NavigationGrid', () => {
     expect(ENEMIES.ens_zealot.aiRole).toBe('flanker');
     expect(ENEMIES.ens_heavy.aiRole).toBe('heavy');
     expect(ENEMIES.ens_rifle.aiRole).toBe('rifleman');
+
+    // Lethal Cyberpunk tuning invariants: 2–4 hit lethality, fast bullets, snappier grunts, chunky bosses
+    expect(ENEMIES.ens_recruit.damage).toBeGreaterThanOrEqual(24);
+    expect(ENEMIES.ens_rifle.damage).toBeGreaterThanOrEqual(26);
+    expect(ENEMIES.ens_rifle.maxHp).toBeLessThanOrEqual(52);
+    expect(ENEMIES.ens_rifle.projectileSpeed).toBeGreaterThanOrEqual(650);
+    expect(ENEMIES.ens_breacher.damage).toBeGreaterThanOrEqual(20);
+    expect(ENEMIES.laser_turret.damage).toBeGreaterThanOrEqual(32);
+    expect(ENEMIES.bituitus_boss.maxHp).toBe(340);
+    expect(ENEMIES.vercingetorix_boss.maxHp).toBe(520);
+    expect(ENEMIES.c208_hunter.damage).toBeGreaterThanOrEqual(28);
   });
 
   it('distinguishes sight lines from bullet-blocking waist-high cover, glass, and wall corners', () => {
