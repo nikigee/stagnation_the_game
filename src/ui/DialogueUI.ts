@@ -73,6 +73,7 @@ export class DialogueUI {
     this.shownChars = 0;
     this.lastRenderedChars = -1;
     this.box.className = 'open';
+    document.body.classList.add('dialogue-open');
     if (node.mode !== 'codec') {
       this.box.classList.add(`mode-${node.mode}`);
     }
@@ -97,6 +98,7 @@ export class DialogueUI {
   hide(): void {
     this.currentNode = null;
     this.box.className = '';
+    document.body.classList.remove('dialogue-open');
     if (this.animFrame !== null) {
       cancelAnimationFrame(this.animFrame);
       this.animFrame = null;
@@ -155,6 +157,7 @@ export class DialogueUI {
       btn.innerHTML = `${num}${badge}<span>${renderDialogueMarkdown(choice.label)}</span>${lockMsg}`;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        btn.blur();
         if (this.dialogueSystem.choose(idx)) {
           eventBus.emit('audio:sfx', { name: 'ui_click' });
         }

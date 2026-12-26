@@ -660,10 +660,10 @@ export class CinematicScene extends Phaser.Scene {
   private getStageCenter(): { cx: number; cy: number; w: number; h: number } {
     const w = this.scale.width;
     const h = this.scale.height;
-    // Keep visual centerpiece safely between top cinematic HUD (~90px) and bottom DialogueBox (~215px)
-    const topPad = 92;
-    const botPad = 218;
-    const usableH = Math.max(220, h - topPad - botPad);
+    // Keep visual centerpiece safely between top cinematic HUD and bottom DialogueBox on desktop & iPad
+    const topPad = Math.min(92, Math.round(h * 0.14));
+    const botPad = Math.min(218, Math.round(h * 0.3));
+    const usableH = Math.max(180, h - topPad - botPad);
     return {
       cx: w * 0.5,
       cy: topPad + usableH * 0.5,

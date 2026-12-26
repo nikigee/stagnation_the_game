@@ -99,6 +99,13 @@ export class LevelScene extends Phaser.Scene {
   private timeSec = 0;
   private hudSyncAccum = 0;
   private unsubscribers: Array<() => void> = [];
+  private handleWindowPointerUp = (): void => {
+    this.pointerDown = false;
+  };
+  private handleWindowBlur = (): void => {
+    this.pointerDown = false;
+    this.player?.stop();
+  };
 
   constructor() {
     super({ key: 'LevelScene' });
@@ -233,6 +240,8 @@ export class LevelScene extends Phaser.Scene {
       this.pointerDown = false;
     });
 
+    window.addEventListener('pointerup', this.handleWindowPointerUp);
+    window.addEventListener('blur', this.handleWindowBlur);
     this.scale.on('resize', this.initRain, this);
   }
 
@@ -296,7 +305,7 @@ export class LevelScene extends Phaser.Scene {
 
     if (key === 'e') {
       this.interactions.triggerNearest();
-    } else if (key === ' ') {
+    } else if (key === ' ' || key === 'shift') {
       event.preventDefault();
       this.tryPlayerDash();
     } else if (key === 'c') {
@@ -1004,12 +1013,15 @@ export class LevelScene extends Phaser.Scene {
 
   private drawMinimap(enabled: boolean): void {
     this.minimapGfx.clear();
-    if (!enabled || !this.currentZone || this.cutscene.isActive()) return;
+    const services = getAppServices();
+    if (!enabled || !this.currentZone || this.cutscene.isActive() || services.dialogue.isOpen()) {
+      return;
+    }
 
-    const mapW = 164;
+    const mapW = Math.min(164, Math.max(112, Math.round(this.scale.width * 0.145)));
     const mapH = Math.round((this.currentZone.height / this.currentZone.width) * mapW);
     const ox = 14;
-    const oy = this.scale.height - mapH - 14;
+    const oy = Math.max(14, this.scale.height - mapH - 16);
     const sx = mapW / this.currentZone.width;
     const sy = mapH / this.currentZone.height;
 
@@ -1088,6 +1100,8 @@ export class LevelScene extends Phaser.Scene {
     for (const unsub of this.unsubscribers) unsub();
     this.unsubscribers = [];
     this.input.keyboard?.off('keydown', this.handleKeyDown, this);
+    window.removeEventListener('pointerup', this.handleWindowPointerUp);
+    window.removeEventListener('blur', this.handleWindowBlur);
     this.scale.off('resize', this.initRain, this);
     this.clearEnemies();
     this.turret?.destroy();

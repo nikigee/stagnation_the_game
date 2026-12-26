@@ -49,6 +49,7 @@ export class UIManager {
     this.cinTelemetry = this.cinematicHud.querySelector('#cin-telemetry')!;
     this.cinSkipBtn = this.cinematicHud.querySelector('#btn-cinematic-skip')!;
     this.cinSkipBtn.addEventListener('click', () => {
+      this.cinSkipBtn.blur();
       eventBus.emit('audio:sfx', { name: 'ui_click' });
       eventBus.emit('cinematic:skip');
     });
@@ -178,6 +179,19 @@ export class UIManager {
 
       if (this.mainMenu.isVisible()) {
         return;
+      }
+
+      // Prevent Safari / iPadOS keyboard scroll or focused-button Space activation during gameplay
+      if (
+        !this.modals.getActive() &&
+        !this.dossier.isOpen() &&
+        (key === ' ' || key === 'arrowup' || key === 'arrowdown' || key === 'arrowleft' || key === 'arrowright')
+      ) {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active.tagName === 'BUTTON') {
+          active.blur();
+        }
+        e.preventDefault();
       }
 
       // Instant Hotline Miami zero-friction retry on FLATLINED modal

@@ -97,13 +97,16 @@ export class HUDUI {
     this.bossHpEl = this.root.querySelector('#boss-bar-hp')!;
     this.dangerVignette = this.root.querySelector('#danger-vignette')!;
 
-    this.root.querySelector('#btn-hud-dossier')?.addEventListener('click', () => {
+    this.root.querySelector('#btn-hud-dossier')?.addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement)?.blur();
       eventBus.emit('modal:toggle', { id: 'dossier' });
     });
-    this.root.querySelector('#btn-hud-codec')?.addEventListener('click', () => {
+    this.root.querySelector('#btn-hud-codec')?.addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement)?.blur();
       eventBus.emit('scene:call-codec');
     });
-    this.root.querySelector('#btn-hud-pause')?.addEventListener('click', () => {
+    this.root.querySelector('#btn-hud-pause')?.addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement)?.blur();
       eventBus.emit('modal:toggle', { id: 'pause' });
     });
   }

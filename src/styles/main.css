@@ -23,6 +23,10 @@
   --border-blue: rgba(56, 189, 248, 0.42);
   --text-main: #eef1ff;
   --text-muted: #9ba5cc;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * {
@@ -57,29 +61,34 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   background: var(--bg-dark);
   color: var(--text-main);
   font-family: 'Courier New', Courier, monospace;
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
 }
 
 #app-shell {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
+  width: var(--app-width, 100vw);
+  height: var(--app-height, 100dvh);
   overflow: hidden;
+  touch-action: none;
 }
 
 #game-root {
   position: absolute;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 
 #game-root canvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  touch-action: none;
 }
 
 /* Decorative CRT & Vignette — strictly non-blocking */
@@ -147,9 +156,9 @@ body.cinematic-mode #cutscene-skip {
 /* Opening Cinematic Corner HUD */
 #cinematic-hud {
   position: absolute;
-  top: 12px;
-  left: 20px;
-  right: 20px;
+  top: calc(12px + var(--safe-top));
+  left: calc(20px + var(--safe-left));
+  right: calc(20px + var(--safe-right));
   z-index: 40;
   display: flex;
   justify-content: space-between;
@@ -317,7 +326,11 @@ body.cinematic-mode #cutscene-skip {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 28px;
+  padding:
+    calc(18px + var(--safe-top))
+    calc(20px + var(--safe-right))
+    calc(18px + var(--safe-bottom))
+    calc(20px + var(--safe-left));
   background:
     radial-gradient(circle at 22% 28%, rgba(192, 38, 211, 0.22), transparent 48%),
     radial-gradient(circle at 78% 68%, rgba(56, 189, 248, 0.18), transparent 50%),
@@ -335,11 +348,12 @@ body.cinematic-mode #cutscene-skip {
 }
 
 .menu-shell {
-  width: min(1040px, 95vw);
-  max-height: 90vh;
+  width: min(1040px, 100%);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  min-height: 0;
 }
 
 .menu-hero {
@@ -419,9 +433,13 @@ body.cinematic-mode #cutscene-skip {
   background: rgba(8, 9, 24, 0.88);
   border: 2px solid rgba(168, 85, 247, 0.58);
   border-radius: 6px;
-  padding: 22px 24px;
+  padding: 20px 22px;
   overflow-y: auto;
-  max-height: 64vh;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   box-shadow:
     0 12px 44px rgba(0, 0, 0, 0.78),
     0 0 28px rgba(168, 85, 247, 0.16),
@@ -668,9 +686,9 @@ body.cinematic-mode #cutscene-skip {
 
 #hud-top {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: calc(10px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -783,7 +801,7 @@ body.cinematic-mode #cutscene-skip {
 
 #objective-banner {
   position: absolute;
-  top: 12px;
+  top: calc(10px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   background: rgba(10, 11, 28, 0.92);
@@ -805,7 +823,7 @@ body.cinematic-mode #cutscene-skip {
 
 #boss-bar-wrap {
   position: absolute;
-  top: 52px;
+  top: calc(50px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   width: min(470px, 42vw);
@@ -873,24 +891,28 @@ body.cinematic-mode #cutscene-skip {
 
 #controls-hint {
   position: absolute;
-  bottom: 10px;
-  right: 12px;
+  bottom: calc(10px + var(--safe-bottom));
+  right: calc(12px + var(--safe-right));
+  max-width: calc(100% - 210px - var(--safe-left) - var(--safe-right));
   background: rgba(9, 10, 26, 0.84);
   border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 5px;
   padding: 5px 10px;
   font-size: 10px;
+  line-height: 1.35;
   color: var(--text-muted);
   pointer-events: none;
+  text-align: right;
 }
 
 /* ================= MGS CODEC & DIALOGUE BOX ================= */
 #dialogue-box {
   position: absolute;
-  bottom: 18px;
+  bottom: calc(14px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: min(840px, 94vw);
+  width: min(840px, calc(100% - 24px - var(--safe-left) - var(--safe-right)));
+  max-height: calc(100% - 92px - var(--safe-top) - var(--safe-bottom));
   background: rgba(8, 9, 24, 0.97);
   border: 2px solid var(--codec-green);
   border-radius: 8px;
@@ -902,7 +924,8 @@ body.cinematic-mode #cutscene-skip {
 }
 
 #dialogue-box.open {
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 #dialogue-box.mode-npc {
@@ -925,6 +948,8 @@ body.cinematic-mode #cutscene-skip {
   gap: 15px;
   padding: 14px 16px;
   align-items: stretch;
+  min-height: 0;
+  max-height: 100%;
 }
 
 .dlg-portrait-col {
@@ -958,6 +983,11 @@ body.cinematic-mode #cutscene-skip {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 
 .dlg-speaker {
@@ -1089,7 +1119,11 @@ body.cinematic-mode #cutscene-skip {
   align-items: center;
   z-index: 80;
   pointer-events: auto;
-  padding: 18px;
+  padding:
+    calc(14px + var(--safe-top))
+    calc(16px + var(--safe-right))
+    calc(14px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
 }
 
 .modal-backdrop.open {
@@ -1097,13 +1131,16 @@ body.cinematic-mode #cutscene-skip {
 }
 
 .modal-panel {
-  width: min(840px, 95vw);
-  max-height: 88vh;
+  width: min(840px, 100%);
+  max-height: 100%;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   background: var(--panel-solid);
   border: 2px solid var(--neon-purple);
   border-radius: 8px;
-  padding: 22px 26px;
+  padding: 20px 24px;
   box-shadow: 0 0 42px rgba(168, 85, 247, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.06);
 }
 
@@ -1228,4 +1265,159 @@ body.cinematic-mode #cutscene-skip {
   justify-content: flex-end;
   flex-wrap: wrap;
   margin-top: 18px;
+}
+
+/* ================= IPAD & COMPACT VIEWPORT RESPONSIVE POLISH ================= */
+body.dialogue-open #controls-hint {
+  display: none;
+}
+
+/* iPad Landscape (1024px–1220px) & Stage Manager / Split View: keep HUD cards & center bars 100% overlap-free */
+@media (max-width: 1220px) {
+  .hud-card {
+    padding: 6px 10px;
+  }
+
+  .hp-bar-wrap,
+  .dash-bar-wrap {
+    width: 158px;
+  }
+
+  .hud-row {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .hud-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  #objective-banner {
+    top: calc(88px + var(--safe-top));
+    max-width: min(640px, 88vw);
+    padding: 5px 12px;
+    font-size: 10.5px;
+  }
+
+  #boss-bar-wrap {
+    top: calc(118px + var(--safe-top));
+    width: min(460px, 78vw);
+  }
+
+  #controls-hint {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+}
+
+/* iPad Portrait / Split View (<= 880px) */
+@media (max-width: 880px) {
+  .hud-card {
+    max-width: 48%;
+    padding: 5px 8px;
+  }
+
+  .hp-bar-wrap,
+  .dash-bar-wrap {
+    width: 132px;
+  }
+
+  .hud-row {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .hud-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  #objective-banner {
+    top: calc(104px + var(--safe-top));
+    max-width: 92vw;
+    font-size: 10px;
+  }
+
+  #boss-bar-wrap {
+    top: calc(134px + var(--safe-top));
+    width: min(440px, 90vw);
+  }
+
+  #controls-hint {
+    display: none;
+  }
+
+  .dlg-portrait-col {
+    width: 104px;
+  }
+
+  .dlg-portrait-col canvas {
+    width: 96px;
+    height: 96px;
+  }
+
+  .evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Short landscape viewports (iPad Safari with address + tab bar: ~600–760px usable height) */
+@media (max-height: 760px) {
+  .menu-shell {
+    gap: 10px;
+  }
+
+  .menu-hero {
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+
+  .menu-title {
+    font-size: clamp(20px, 3vw, 32px);
+  }
+
+  .menu-body {
+    padding: 14px 16px;
+  }
+
+  .dlg-inner {
+    gap: 12px;
+    padding: 10px 14px;
+  }
+
+  .dlg-portrait-col {
+    width: 104px;
+    gap: 4px;
+  }
+
+  .dlg-portrait-col canvas {
+    width: 96px;
+    height: 96px;
+  }
+
+  .dlg-text {
+    font-size: 13px;
+    line-height: 1.44;
+    min-height: 36px;
+  }
+
+  .dlg-choices {
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .dlg-choice-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .modal-panel {
+    padding: 16px 20px;
+  }
+
+  body.cutscene #lb-top,
+  body.cutscene #lb-bot {
+    height: 38px;
+  }
 }

@@ -51,12 +51,43 @@ function bootstrap(): void {
   // Attempt immediate menu theme playback (silently defers to first gesture if autoplay is blocked)
   sound.init();
 
+  // Sync visible viewport height/width cleanly on iPadOS Safari, Stage Manager, & Split View
+  const getViewportSize = (): { width: number; height: number } => {
+    const vv = window.visualViewport;
+    const width = Math.max(
+      320,
+      Math.round(vv?.width ?? document.documentElement.clientWidth ?? window.innerWidth),
+    );
+    const height = Math.max(
+      320,
+      Math.round(vv?.height ?? document.documentElement.clientHeight ?? window.innerHeight),
+    );
+    return { width, height };
+  };
+
+  const applyViewportCssVars = (): { width: number; height: number } => {
+    const { width, height } = getViewportSize();
+    document.documentElement.style.setProperty('--app-width', `${width}px`);
+    document.documentElement.style.setProperty('--app-height', `${height}px`);
+    if (window.scrollX !== 0 || window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+    return { width, height };
+  };
+
+  const initialSize = applyViewportCssVars();
+
+  // Prevent trackpad two-finger right-click context menu over the gameplay canvas
+  document.getElementById('game-root')?.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
+
   // Boot Phaser 3 Game
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game-root',
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: initialSize.width,
+    height: initialSize.height,
     backgroundColor: '#05060a',
     scale: {
       mode: Phaser.Scale.RESIZE,
@@ -71,6 +102,26 @@ function bootstrap(): void {
     },
     scene: [BootScene, MenuBackdropScene, CinematicScene, LevelScene],
   });
+
+  let resizeRaf: number | null = null;
+  const syncViewportAndPhaser = (): void => {
+    if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = null;
+      const { width, height } = applyViewportCssVars();
+      if (game.scale && (game.scale.width !== width || game.scale.height !== height)) {
+        game.scale.resize(width, height);
+      }
+    });
+  };
+
+  window.addEventListener('resize', syncViewportAndPhaser);
+  window.addEventListener('orientationchange', () => {
+    syncViewportAndPhaser();
+    window.setTimeout(syncViewportAndPhaser, 220);
+  });
+  window.visualViewport?.addEventListener('resize', syncViewportAndPhaser);
+  window.visualViewport?.addEventListener('scroll', syncViewportAndPhaser);
 
   const stopActiveScenes = () => {
     if (game.scene.isActive('MenuBackdropScene')) {
