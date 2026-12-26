@@ -76,7 +76,7 @@ export class MainMenuUI {
       const saveInfo = save
         ? `<div class="save-badge">
             <b>SAVED OPERATION DETECTED</b><br/>
-            Episode: ${saveChapterTitle} | Clues: ${saveEvidenceFound}/${saveEvidenceTotal} | Credits: €${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
+            Episode: ${saveChapterTitle} | Clues: ${saveEvidenceFound}/${saveEvidenceTotal} | Credits: $${save.player.eurocredits} | Saved: ${new Date(save.savedAt).toLocaleString()}
            </div>`
         : `<div class="save-badge" style="border-color: rgba(148,163,184,0.3); color: #94a3b8; background: rgba(15,23,42,0.5);">
             No active operation save detected. Ready for fresh deployment.

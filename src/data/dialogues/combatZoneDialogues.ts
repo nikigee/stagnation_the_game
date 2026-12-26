@@ -142,8 +142,8 @@ export function buildVagrantsDialogue(
       text: 'Three soaked, shivering citizens crouch beneath a broken overpass alcove—dumped out here by city sweepers because the Combat Zone is the only place left in Paris where people are allowed to be homeless. One looks up weakly as you approach.',
       choices: [
         {
-          label: 'Slip them €50 Eurocredits for dry shelter and clean rations',
-          badge: '€50',
+          label: 'Slip them $50 Credits for dry shelter and clean rations',
+          badge: '$50',
           condition: (s) => s.getCredits() >= 50,
           onSelect: () => cb.onHelpVagrants('credits'),
           next: [
@@ -206,7 +206,7 @@ export function buildAndroidKioskDialogue(state: CampaignStateReader): DialogueN
       freq: 'AUTOMATED MART',
       text: afterScream
         ? '“WE-ELCOME TO 24H AUTOMATED MART. ALL TRANSACTIONS ARE NON-REFUNDABLE. NOTE: AUDITORY DISTURBANCE LOGGED AT 117 RUE DE BAGNOLET. HAVE A PRODUCTIVE CURFEW.”'
-        : '“WE-ELCOME TO 24H AUTOMATED MART. HUMAN PRESENCE IS UNUSUAL AT THIS HOUR. PLEASE DEPOSIT EUROCREDITS INTO THE SLOT. NO LOITERING UNDER STATE OF EMERGENCY DIRECTIVE.”',
+        : '“WE-ELCOME TO 24H AUTOMATED MART. HUMAN PRESENCE IS UNUSUAL AT THIS HOUR. PLEASE DEPOSIT CREDITS INTO THE SLOT. NO LOITERING UNDER STATE OF EMERGENCY DIRECTIVE.”',
     },
     {
       speaker: 'MARCUS',
@@ -337,7 +337,7 @@ export function buildNomadVisasDialogue(
       portrait: 'nomad_guard',
       mode: 'narration',
       freq: 'INSTANT MESSAGES',
-      text: 'The message thread tells a grim story: Vercingetorix and the ENS drove these aug-obsessed Nomads straight out of their tribal outlands home and into a losing war. They took Shelter Paris East only to scrape together enough quick eurocredits from luxury nano-augs to buy fake papers and flee the country.',
+      text: 'The message thread tells a grim story: Vercingetorix and the ENS drove these aug-obsessed Nomads straight out of their tribal outlands home and into a losing war. They took Shelter Paris East only to scrape together enough quick credits from luxury nano-augs to buy fake papers and flee the country.',
       onDone: () => cb.onInspectNomadVisas(),
     },
   ];

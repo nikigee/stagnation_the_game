@@ -530,7 +530,7 @@ export class OxxoController implements LevelController {
       title: 'OXXO & MITCH’S DISCOVERY — CLEARED',
       nextLeadTitle: 'NEXT LEAD: EASTERN COMBAT ZONE — STATE OF EMERGENCY (8:53 PM)',
       debriefParagraph:
-        'At the OXXO Convenience Store safe house, Zhan Ping confirmed that "Vercingetorix" leads the ENS, worshipping Shroud entities as Gallic Old Gods Toutatis and Dis Pater while Bituitus recruits the disenfranchised out of La Pitt. Outside by the ZhengDrive taxi, Mitch revealed his DGSI dilemma and Maria’s murder—and transferred €2,000 Eurocredits as you swore: no mercy for the wicked, no compromise.',
+        'At the OXXO Convenience Store safe house, Zhan Ping confirmed that "Vercingetorix" leads the ENS, worshipping Shroud entities as Gallic Old Gods Toutatis and Dis Pater while Bituitus recruits the disenfranchised out of La Pitt. Outside by the ZhengDrive taxi, Mitch revealed his DGSI dilemma and Maria’s murder—and transferred $2,000 Credits as you swore: no mercy for the wicked, no compromise.',
       highlights: [
         { label: 'HOUSTON TRUST', value: describeHoustonTrust(state) },
         { label: 'ENS BARRACKS ENTRY', value: describeBarracksApproach(state) },

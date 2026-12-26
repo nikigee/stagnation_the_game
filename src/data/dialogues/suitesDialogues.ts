@@ -110,9 +110,9 @@ export function buildSavDialogue(
           ],
         },
         {
-          label: 'Slide €50 Eurocredits through the intercom tray.',
-          badge: 'BRIBE €50',
-          disabledReason: (s) => (s.getCredits() < 50 ? 'Need €50' : null),
+          label: 'Slide $50 Credits through the intercom tray.',
+          badge: 'BRIBE $50',
+          disabledReason: (s) => (s.getCredits() < 50 ? 'Need $50' : null),
           onSelect: () => cb.onUnlockFrontDoor('sav_bribe'),
           next: [
             {
@@ -171,12 +171,12 @@ export function buildVendingDialogue(
       portrait: 'system',
       mode: 'npc',
       freq: 'KIOSK',
-      text: 'ZETATECH AUTOMATED DISPENSER // "Have a very safe day!"\nStock available: Military-Grade Stim-Injector (€75).',
+      text: 'ZETATECH AUTOMATED DISPENSER // "Have a very safe day!"\nStock available: Military-Grade Stim-Injector ($75).',
       choices: [
         {
           label: 'Purchase Stim-Injector (+1 Stim [Q])',
-          badge: '€75',
-          disabledReason: (s) => (s.getCredits() < 75 ? 'Need €75' : null),
+          badge: '$75',
+          disabledReason: (s) => (s.getCredits() < 75 ? 'Need $75' : null),
           onSelect: () => cb.onBuyStim(),
           next: [
             {

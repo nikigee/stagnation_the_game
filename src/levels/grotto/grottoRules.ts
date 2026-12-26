@@ -42,9 +42,9 @@ export function describeWineChoice(state: CampaignStateReader): string {
   const outcome = state.getFlag<string>('grotto.wineOutcome', 'unopened');
   switch (outcome) {
     case 'taken':
-      return 'Taken (€475) — Sold the Château Montrose 2070 despite the note';
+      return 'Taken ($475) — Sold the Château Montrose 2070 despite the note';
     case 'left':
-      return 'Left Out of Respect — Honored "– Dad" note (+€0)';
+      return 'Left Out of Respect — Honored "– Dad" note (+$0)';
     default:
       return 'Unopened — Cardlock cabinet untouched';
   }

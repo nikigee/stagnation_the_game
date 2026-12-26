@@ -279,7 +279,7 @@ export function buildArmsDealerDialogue(
   if (!hasRifle) {
     if (credits >= FN_RAL_PRICE) {
       choices.push({
-        label: `Buy FN-RAL Battle Rifle [Slot 5] + 40 Rounds (€${FN_RAL_PRICE})`,
+        label: `Buy FN-RAL Battle Rifle [Slot 5] + 40 Rounds ($${FN_RAL_PRICE})`,
         badge: 'HEAVY IRON',
         onSelect: () => callbacks.onBuyFnRal(),
         next: [
@@ -294,7 +294,7 @@ export function buildArmsDealerDialogue(
       });
     } else {
       choices.push({
-        label: `FN-RAL Battle Rifle [Slot 5] — Need €${FN_RAL_PRICE} (Have €${credits})`,
+        label: `FN-RAL Battle Rifle [Slot 5] — Need $${FN_RAL_PRICE} (Have $${credits})`,
         badge: 'LOW FUNDS',
         next: [
           {
@@ -302,7 +302,7 @@ export function buildArmsDealerDialogue(
             portrait: 'black_market_dealer',
             mode: 'npc',
             freq: 'HARDWARE STALL',
-            text: `“No credit lines in La Pitt, friend. Scrape together €${FN_RAL_PRICE}—try the dice table at the Tourist Lounge or shake down an ENS patrol—and the FN-RAL is yours.”`,
+            text: `“No credit lines in La Pitt, friend. Scrape together $${FN_RAL_PRICE}—try the dice table at the Tourist Lounge or shake down an ENS patrol—and the FN-RAL is yours.”`,
           },
         ],
       });
@@ -311,7 +311,7 @@ export function buildArmsDealerDialogue(
 
   if (credits >= MARKET_STIM_PRICE) {
     choices.push({
-      label: `Buy Combat Stimpack (+1 Stim) — €${MARKET_STIM_PRICE}`,
+      label: `Buy Combat Stimpack (+1 Stim) — $${MARKET_STIM_PRICE}`,
       badge: 'MEDS',
       onSelect: () => callbacks.onBuyStim(),
       next: [
@@ -328,7 +328,7 @@ export function buildArmsDealerDialogue(
 
   if (credits >= MARKET_AMMO_PRICE) {
     choices.push({
-      label: `Buy Full Heavy Ammo Crate (Refills All Unlocked Guns) — €${MARKET_AMMO_PRICE}`,
+      label: `Buy Full Heavy Ammo Crate (Refills All Unlocked Guns) — $${MARKET_AMMO_PRICE}`,
       badge: 'AMMO',
       onSelect: () => callbacks.onBuyAmmo(),
       next: [
@@ -367,7 +367,7 @@ export function buildArmsDealerDialogue(
       speaker: 'BLACK MARKET ARMS DEALER',
       portrait: 'black_market_dealer',
       mode: 'npc',
-      freq: `TAX-FREE ARMS // BAL: €${credits}`,
+      freq: `TAX-FREE ARMS // BAL: $${credits}`,
       text: hasRifle
         ? '“Back for more 7.62mm or stims? That FN-RAL eats corporate kevlar for breakfast.”'
         : '“Step under the tarp, friend—rain’s terrible for blued steel. Looking for serious stopping power? I’ve got a clean FN-RAL Battle Rifle under the counter, plus fresh stims and full ammo crates. Zero EU VAT.”',
@@ -387,7 +387,7 @@ export function buildArmorDealerDialogue(
   if (!hasArmor) {
     if (credits >= SUBDERMAL_ARMOR_PRICE) {
       choices.push({
-        label: `Install Subdermal Kevlar Weave (+${SUBDERMAL_ARMOR_BONUS_HP} Max HP Permanently) — €${SUBDERMAL_ARMOR_PRICE}`,
+        label: `Install Subdermal Kevlar Weave (+${SUBDERMAL_ARMOR_BONUS_HP} Max HP Permanently) — $${SUBDERMAL_ARMOR_PRICE}`,
         badge: 'UPGRADE',
         onSelect: () => callbacks.onBuyArmor(),
         next: [
@@ -402,7 +402,7 @@ export function buildArmorDealerDialogue(
       });
     } else {
       choices.push({
-        label: `Subdermal Kevlar Weave (+${SUBDERMAL_ARMOR_BONUS_HP} Max HP) — Need €${SUBDERMAL_ARMOR_PRICE} (Have €${credits})`,
+        label: `Subdermal Kevlar Weave (+${SUBDERMAL_ARMOR_BONUS_HP} Max HP) — Need $${SUBDERMAL_ARMOR_PRICE} (Have $${credits})`,
         badge: 'LOW FUNDS',
         next: [
           {
@@ -410,7 +410,7 @@ export function buildArmorDealerDialogue(
             portrait: 'black_market_dealer',
             mode: 'npc',
             freq: 'CHROME STALL',
-            text: `“Quality ballistic weave costs €${SUBDERMAL_ARMOR_PRICE} cash. Come back when your credstick is heavier.”`,
+            text: `“Quality ballistic weave costs $${SUBDERMAL_ARMOR_PRICE} cash. Come back when your credstick is heavier.”`,
           },
         ],
       });
@@ -441,7 +441,7 @@ export function buildArmorDealerDialogue(
       speaker: 'STREET RIPPER & ARMORER',
       portrait: 'black_market_dealer',
       mode: 'npc',
-      freq: `RIPPER STALL // BAL: €${credits}`,
+      freq: `RIPPER STALL // BAL: $${credits}`,
       text: hasArmor
         ? '“That subdermal weave’s holding up nicely, huh? Keep yourself in one piece out there.”'
         : '“Rich execs fly in on those AV pads for anti-aging cocktails, but you look like a man who takes bullets for a living. I can lace military-grade Subdermal Kevlar right under your jacket—permanent +35 Max HP, installed in ten seconds flat.”',
@@ -503,16 +503,16 @@ export function buildGamblingTableDialogue(
 
   if (credits >= 100) {
     choices.push({
-      label: 'Roll High-Stakes Street Dice — Wager €100 (Win +€150)',
-      badge: '€100 BET',
+      label: 'Roll High-Stakes Street Dice — Wager $100 (Win +$150)',
+      badge: '$100 BET',
       onSelect: () => callbacks.onGamble(100),
       next: [],
     });
   }
   if (credits >= 250) {
     choices.push({
-      label: 'High-Roller VIP Table — Wager €250 (Win +€375)',
-      badge: '€250 BET',
+      label: 'High-Roller VIP Table — Wager $250 (Win +$375)',
+      badge: '$250 BET',
       onSelect: () => callbacks.onGamble(250),
       next: [],
     });
@@ -527,7 +527,7 @@ export function buildGamblingTableDialogue(
       speaker: 'STREET DICE CROUPIER',
       portrait: 'pitt_guard',
       mode: 'npc',
-      freq: `HIGH-STAKES DICE // BAL: €${credits}`,
+      freq: `HIGH-STAKES DICE // BAL: $${credits}`,
       text: '“Loaded chrome dice? Never in La Pitt, friend—strictly honest probability and desperate wallets! Roll a 7 or higher on two dice and take home 150% profit. Care to fund your next rifle?”',
       choices,
     },
@@ -587,7 +587,7 @@ export function buildSupplyGuardsDialogue(
 
   if (credits >= 300) {
     choices.push({
-      label: 'Have Houston flash corporate credentials & bribe the quartermaster (€300)',
+      label: 'Have Houston flash corporate credentials & bribe the quartermaster ($300)',
       badge: 'CORPO BRIBE',
       onSelect: () => callbacks.onSupplyBribe(300),
       next: [
@@ -596,7 +596,7 @@ export function buildSupplyGuardsDialogue(
           portrait: 'houston',
           mode: 'npc',
           freq: 'SUPPLY DEPOT',
-          text: '“Three hundred clean eurocredits says we’re late with a private Nano-freight drop for Bituitus and your boss won’t appreciate a delay. Give us the tunnel bay and today’s keypad PIN.”',
+          text: '“Three hundred clean credits says we’re late with a private Nano-freight drop for Bituitus and your boss won’t appreciate a delay. Give us the tunnel bay and today’s keypad PIN.”',
         },
         {
           speaker: 'ENS SUPPLY QUARTERMASTER',
@@ -935,8 +935,8 @@ export function buildMetroShakedownDialogue(
 
   if (credits >= 250) {
     choices.push({
-      label: 'Pay off the Metro’s €250 extortion quota so they leave peacefully',
-      badge: 'PAY €250',
+      label: 'Pay off the Metro’s $250 extortion quota so they leave peacefully',
+      badge: 'PAY $250',
       onSelect: () => callbacks.onPayMetroShakedown(),
       next: [
         {
@@ -986,8 +986,8 @@ export function buildMetroClinicDialogue(
   if (!helped) {
     if (credits >= 200) {
       choices.push({
-        label: 'Donate €200 for antibiotics and trauma bandages (Earns Louis’s trust)',
-        badge: 'MERCY €200',
+        label: 'Donate $200 for antibiotics and trauma bandages (Earns Louis’s trust)',
+        badge: 'MERCY $200',
         onSelect: () => callbacks.onDonateMetroClinic('credits'),
         next: [
           {
@@ -1046,7 +1046,7 @@ export function buildMetroClinicDialogue(
       freq: 'OUTCAST WARD',
       text: helped
         ? '“The shelves are stocked thanks to you. Need a quick stitch-up before heading back to the surface?”'
-        : '“We’re down to boiled rags and expired painkillers while Trauma Team AVs scream overhead for millionaires. If you can spare €200 or a pair of combat stims, Louis’s whole court will be in your debt.”',
+        : '“We’re down to boiled rags and expired painkillers while Trauma Team AVs scream overhead for millionaires. If you can spare $200 or a pair of combat stims, Louis’s whole court will be in your debt.”',
       choices,
     },
   ];
@@ -1153,7 +1153,7 @@ export function buildBituitusParleyDialogue(
       portrait: 'bituitus',
       mode: 'npc',
       freq: 'RIVERFRONT PENTHOUSE',
-      text: '“Now I own the penthouse, and the world’s largest balance sheets pay *me* to keep the gears turning. Let’s be adults: hand over the DJ with Damian’s payload, walk out with ten thousand clean eurocredits each, and forget you ever heard the word Athena.”',
+      text: '“Now I own the penthouse, and the world’s largest balance sheets pay *me* to keep the gears turning. Let’s be adults: hand over the DJ with Damian’s payload, walk out with ten thousand clean credits each, and forget you ever heard the word Athena.”',
       choices: [
         {
           label: '“Keep your blood money. Who’s funding the ENS, and what is PROJECT: Athena?”',

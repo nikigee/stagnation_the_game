@@ -37,7 +37,7 @@ export function describeNanoDigitalDisclosure(state: CampaignStateReader): strin
 export function describeEnoraDealTerms(state: CampaignStateReader): string {
   const terms = state.getFlag<string>('eiffel.dealTerms', '');
   if (terms === 'mercenary_advance') {
-    return `Mercenary Advance (+€${ENORA_ADVANCE_CREDITS} & +${ENORA_ADVANCE_STIMS} Stims)`;
+    return `Mercenary Advance (+$${ENORA_ADVANCE_CREDITS} & +${ENORA_ADVANCE_STIMS} Stims)`;
   }
   if (terms === 'kostika_guarantee') {
     return `Kostika Safe-Release Guarantee (+${ENORA_KOSTIKA_STIMS} Stim)`;

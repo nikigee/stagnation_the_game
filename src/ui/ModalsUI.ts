@@ -167,7 +167,7 @@ export class ModalsUI {
           ${highlightsHtml}
           <b>EVIDENCE LOGGED:</b> ${data.evidenceFound} / ${data.evidenceTotal} Clues<br/>
           <b>HOSTILES NEUTRALIZED:</b> ${data.kills} | <b>SHOTS FIRED:</b> ${data.shotsFired} | <b>RESTARTS:</b> ${data.restarts}<br/>
-          <b>REMAINING EUROCREDITS:</b> €${data.eurocredits}
+          <b>REMAINING CREDITS:</b> $${data.eurocredits}
         </div>
         <div class="modal-actions">
           <button type="button" class="secondary-btn" id="btn-vic-explore">KEEP EXPLORING</button>

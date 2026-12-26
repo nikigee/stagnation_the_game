@@ -117,7 +117,7 @@ export class GrottoController implements LevelController {
       y: 635,
       radius: 58,
       label: 'ZETATECH VENDING MACHINE',
-      badge: '€75 STIM',
+      badge: '$75 STIM',
       highlightColor: 0x38bdf8,
       action: () => {
         this.host.dialogue.enqueue(buildVendingGagDialogue(state, this.dialogueCallbacks));
@@ -506,7 +506,7 @@ export class GrottoController implements LevelController {
     if (!state.spendCredits(75)) return;
     state.addStims(1);
     eventBus.emit('audio:sfx', { name: 'pickup' });
-    combat.spawnFloatingText(448, 608, '+1 STIM-INJECTOR (-€75)', '#33ff88');
+    combat.spawnFloatingText(448, 608, '+1 STIM-INJECTOR (-$75)', '#33ff88');
     this.host.refreshHUD();
   }
 
@@ -571,7 +571,7 @@ export class GrottoController implements LevelController {
     if (outcome === 'taken') {
       state.addCredits(475);
       eventBus.emit('audio:sfx', { name: 'pickup' });
-      combat.spawnFloatingText(1015, 390, '+€475 CHÂTEAU MONTROSE 2070', '#ffb000');
+      combat.spawnFloatingText(1015, 390, '+$475 CHÂTEAU MONTROSE 2070', '#ffb000');
     } else {
       eventBus.emit('audio:sfx', { name: 'ui_click' });
       combat.spawnFloatingText(1015, 390, 'BOTTLE LEFT UNDISTURBED', '#94a3b8');

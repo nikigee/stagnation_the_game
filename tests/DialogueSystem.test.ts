@@ -55,7 +55,7 @@ describe('DialogueSystem & Branching Choices', () => {
 
     dlg.enqueue(buildSavDialogue(state, cbs));
     const visible = dlg.getVisibleChoices();
-    expect(visible[1].disabledReason).toBe('Need €50');
+    expect(visible[1].disabledReason).toBe('Need $50');
     expect(dlg.choose(1)).toBe(false);
     expect(cbs.onUnlockFrontDoor).not.toHaveBeenCalled();
   });

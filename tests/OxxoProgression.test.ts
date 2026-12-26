@@ -428,7 +428,7 @@ describe('OXXO Convenience Store (Ep. 3) & Mitch’s Discovery Progression', () 
       'oncoming train',
       'Project Athena',
       'No mercy for the wicked. No compromise.',
-      '€2,000',
+      '$2,000',
       'EPISODE 03 COMPLETE',
       'OXXO & MITCH’S DISCOVERY',
       'LA PITT — EAST SIDE COMBAT ZONE',

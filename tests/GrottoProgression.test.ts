@@ -275,7 +275,7 @@ describe('Grizzly Grotto (Ch. 1) & Opening Cutscene Progression', () => {
     dlgTake.enqueue(buildWineCabinetDialogue(stateTake, cbTake));
     expect(dlgTake.choose(0)).toBe(true);
     expect(stateTake.getCredits()).toBe(250 + 475);
-    expect(describeWineChoice(stateTake)).toContain('€475');
+    expect(describeWineChoice(stateTake)).toContain('$475');
 
     // Moral choice branch B: leave bottle out of respect (+€0)
     const stateLeave = new CampaignState();

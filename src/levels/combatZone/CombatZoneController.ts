@@ -1523,7 +1523,7 @@ export class CombatZoneController implements LevelController {
     const { state, combat } = this.host;
     if (method === 'credits') {
       if (!state.spendCredits(50)) return;
-      combat.spawnFloatingText(1240, 1370, '-€50 TO VAGRANTS', '#ffb000');
+      combat.spawnFloatingText(1240, 1370, '-$50 TO VAGRANTS', '#ffb000');
     } else {
       if (state.getStims() < 1) return;
       state.addStims(-1);

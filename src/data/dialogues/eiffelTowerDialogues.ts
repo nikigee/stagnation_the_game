@@ -223,8 +223,8 @@ function buildEnoraDealNegotiationNodes(
       text: '“Here is the arrangement: ForeignLegion gets you past the military perimeter around Notre Dame. You go in off the books, neutralize Vercingetorix before midnight, and ForeignLegion claims the official EU contract victory. In return, you walk away alive—and Kostika keeps breathing. Any counter-offer before I lose patience?”',
       choices: [
         {
-          label: `Haggle hard: “If you’re cashing the EU bounty off our blood, wire €${ENORA_ADVANCE_CREDITS} upfront and ${ENORA_ADVANCE_STIMS} combat stims right now.”`,
-          badge: `+€${ENORA_ADVANCE_CREDITS} & ${ENORA_ADVANCE_STIMS} STIMS`,
+          label: `Haggle hard: “If you’re cashing the EU bounty off our blood, wire $${ENORA_ADVANCE_CREDITS} upfront and ${ENORA_ADVANCE_STIMS} combat stims right now.”`,
+          badge: `+$${ENORA_ADVANCE_CREDITS} & ${ENORA_ADVANCE_STIMS} STIMS`,
           onSelect: () => callbacks.onChooseDealTerms('mercenary_advance'),
           next: [
             {
@@ -233,7 +233,7 @@ function buildEnoraDealNegotiationNodes(
               mode: 'npc',
               freq: 'CONTRACT SIGNED',
               sfx: 'cash_transfer',
-              text: `“Hah. Maybe the old soldier *is* learning how peacetime works. Rayner—drop ${ENORA_ADVANCE_STIMS} trauma stims on the table and wire €${ENORA_ADVANCE_CREDITS} to Pliskin’s burner. Cheap insurance for a hundred-million-euro contract.”`,
+              text: `“Hah. Maybe the old soldier *is* learning how peacetime works. Rayner—drop ${ENORA_ADVANCE_STIMS} trauma stims on the table and wire $${ENORA_ADVANCE_CREDITS} to Pliskin’s burner. Cheap insurance for a hundred-million-credit contract.”`,
             },
             ...buildEnoraDepartureBeatNodes(callbacks),
           ],

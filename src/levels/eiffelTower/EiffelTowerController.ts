@@ -375,7 +375,7 @@ export class EiffelTowerController implements LevelController {
       state.addCredits(ENORA_ADVANCE_CREDITS);
       state.addStims(ENORA_ADVANCE_STIMS);
       eventBus.emit('toast:show', {
-        text: `CONTRACT ADVANCE: +€${ENORA_ADVANCE_CREDITS} & +${ENORA_ADVANCE_STIMS} STIMS`,
+        text: `CONTRACT ADVANCE: +$${ENORA_ADVANCE_CREDITS} & +${ENORA_ADVANCE_STIMS} STIMS`,
         color: '#33ff88',
       });
     } else {

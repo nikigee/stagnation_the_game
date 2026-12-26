@@ -88,9 +88,9 @@ export function buildVendingGagDialogue(
       text: 'A battered Zetatech vending unit stocked with cheap snacks, hot and cold drinks, phone chargers, and condoms. Its bruised payment screen glitches violently.\n\n*BEEP-KRZZT!* "Have a very safe day, Iroquois!"',
       choices: [
         {
-          label: 'Insert €75 for a Stim-Injector (+1 Stim [Q])',
-          badge: '€75',
-          disabledReason: (s) => (s.getCredits() < 75 ? 'Need €75' : null),
+          label: 'Insert $75 for a Stim-Injector (+1 Stim [Q])',
+          badge: '$75',
+          disabledReason: (s) => (s.getCredits() < 75 ? 'Need $75' : null),
           onSelect: () => cb.onBuyStim(),
           next: [
             {
@@ -342,11 +342,11 @@ export function buildWineCabinetDialogue(
       portrait: 'pliskin',
       mode: 'narration',
       freq: 'OWNER’S OFFICE',
-      text: 'You bypass the passcard latch—Axel keeps the card on his belt behind the bar. Inside rests a dust-free vintage bottle of Château Montrose 2070—easily worth €475 Credits on the Paris black market.\n\nTucked beside the bottle is a worn, folded note: "For when we can afford to drink this ourselves. – Dad"',
+      text: 'You bypass the passcard latch—Axel keeps the card on his belt behind the bar. Inside rests a dust-free vintage bottle of Château Montrose 2070—easily worth $475 Credits on the Paris black market.\n\nTucked beside the bottle is a worn, folded note: "For when we can afford to drink this ourselves. – Dad"',
       choices: [
         {
-          label: 'Take the Château Montrose 2070 (+€475 Eurocredits)',
-          badge: '+€475',
+          label: 'Take the Château Montrose 2070 (+$475 Credits)',
+          badge: '+$475',
           onSelect: () => cb.onTakeWine(),
           next: [
             {

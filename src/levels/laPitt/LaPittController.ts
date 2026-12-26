@@ -386,7 +386,7 @@ export class LaPittController implements LevelController {
         radius: 96,
         label: state.hasWeapon('rifle_fn_ral')
           ? 'ARMS STALL (STIMS / AMMO)'
-          : `ARMS STALL — FN-RAL [5] (€${FN_RAL_PRICE})`,
+          : `ARMS STALL — FN-RAL [5] ($${FN_RAL_PRICE})`,
         badge: 'SHOP',
         throughGlass: true,
         highlightColor: 0x33ff88,
@@ -402,7 +402,7 @@ export class LaPittController implements LevelController {
         radius: 96,
         label: state.getFlag('laPitt.armorBought')
           ? 'RIPPER & ARMOR STALL'
-          : `SUBDERMAL ARMOR +${SUBDERMAL_ARMOR_BONUS_HP} HP (€${SUBDERMAL_ARMOR_PRICE})`,
+          : `SUBDERMAL ARMOR +${SUBDERMAL_ARMOR_BONUS_HP} HP ($${SUBDERMAL_ARMOR_PRICE})`,
         badge: state.getFlag('laPitt.armorBought') ? 'INSTALLED' : 'UPGRADE',
         throughGlass: true,
         highlightColor: 0xc084fc,
@@ -605,7 +605,7 @@ export class LaPittController implements LevelController {
         radius: 92,
         label: state.getFlag('laPitt.metroClinicHelped')
           ? 'OUTCAST CLINIC (FREE PATCH-UP)'
-          : 'HELP OUTCAST CLINIC (DONATE €200 / 2 STIMS)',
+          : 'HELP OUTCAST CLINIC (DONATE $200 / 2 STIMS)',
         badge: state.getFlag('laPitt.metroClinicHelped') ? 'HEAL' : 'MERCY',
         highlightColor: 0x2dd4bf,
         action: () =>
@@ -934,7 +934,7 @@ export class LaPittController implements LevelController {
           portrait: 'pitt_guard',
           mode: 'npc',
           freq: `ROLL: ${d1} + ${d2} = ${total}`,
-          text: `“${d1} and ${d2}—${total}! Hot hand! Take your €${payout} payout (+€${net} profit). Spend it before the ENS taxes your pulse!”`,
+          text: `“${d1} and ${d2}—${total}! Hot hand! Take your $${payout} payout (+$${net} profit). Spend it before the ENS taxes your pulse!”`,
         },
       ]);
     } else {
@@ -945,7 +945,7 @@ export class LaPittController implements LevelController {
           portrait: 'pitt_guard',
           mode: 'npc',
           freq: `ROLL: ${d1} + ${d2} = ${total}`,
-          text: `“${d1} and ${d2}—${total}. House takes €${stake}. Tough luck, soldier—want to win it back?”`,
+          text: `“${d1} and ${d2}—${total}. House takes $${stake}. Tough luck, soldier—want to win it back?”`,
         },
       ]);
     }

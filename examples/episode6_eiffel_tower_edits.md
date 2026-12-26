@@ -28,8 +28,9 @@ PLISKIN: Careful, it might leave a bad taste in the mouth.
 
 ENORA: Iroquois Pliskin. The soldier. War’s changed, you clearly haven’t caught up. You know, there’s always much greater respect and benefits going the private route. More work too; *we’re the soldiers of peace time*, after all. Of course, you’d have to ditch being a fossil, pick up some augs.
 
-[CHOICE]
-- A (optional): You're a soldier?
+\[CHOICE]
+
+* A (optional): You're a soldier?
 
 ENORA: I was, once upon a time. I fought in North Africa for a while, did a brief stint in Scotland, too.
 
@@ -47,15 +48,15 @@ ENORA: Merci.
 
 Marcus eyes her suspiciously.
 
-- B: Hm. More work would be good...
+* B: Hm. More work would be good...
 
 ENORA: *She smiles.* Of course it would be. We'll treat you far better than any government in the world will. There's no sense sitting in a lonely apartment being abandoned while living off a meagre pension. In my eyes, that's no way a soldier should be treated. A soldier needs a war, and we offer both the supply and the demand.
 
-- C: Not interested, lady.
+* C: Not interested, lady.
 
 ENORA: What a shame. Here I thought you were sensible.
 
---
+\--
 
 ENORA: Anyway, I thought I made it clear to every Corporation in this city that the ENS was *our* jurisdiction. We've been tracking Bituitus and the ENS for months, and yet here you are coming in like a rapid-onset roach infestation. Bituitus was not *yours* to kill.
 
@@ -89,9 +90,11 @@ Enora slides a matte-black tablet across the white linen. A crimson live-cam fee
 
 ENORA: Picked this one up from an EU prison cell. You'll find I have many connections with the government. Knowing that, care to disclose what Bituitus gave you before you killed him?
 
+
+
 ### CHOICE 1: Intel Disclosure (`eiffel.toldEnoraNanoDigital`)
 
-#### Option A — `[DISCLOSE INTEL]` Tell Enora the truth: NanoDigital is funding the ENS and gave Vercingetorix PROJECT: Athena for Notre Dame at midnight.
+#### Option A — `\[DISCLOSE INTEL]` Tell Enora the truth: NanoDigital is funding the ENS and gave Vercingetorix PROJECT: Athena for Notre Dame at midnight.
 
 PLISKIN: You want to know who undercut your precious contract? NanoDigital. They’ve been bankrolling the ENS from day one—and they handed Vercingetorix a super AI called PROJECT: Athena. He’s launching a terror attack from Notre Dame at midnight.
 
@@ -99,14 +102,15 @@ ENORA: *(For half a heartbeat, Enora’s icy composure cracks)* ...NanoDigital? 
 
 ENORA: Fascinating. If American money is caught behind an attack on Notre Dame, Brussels will triple our defense budget by sunrise. And you four are going to hand me Vercingetorix’s head on a silver platter.
 
-#### Option B — `[WITHHOLD INTEL]` Withhold NanoDigital and Athena — give her only Vercingetorix’s midnight target at Notre Dame.
+#### Option B — `\[WITHHOLD INTEL]` Withhold NanoDigital and Athena — give her only Vercingetorix’s midnight target at Notre Dame.
 
 PLISKIN: Bituitus barely got two sentences out before an RPG blew his penthouse apart. All you need to know is Vercingetorix is staging his main attack at Cathédrale Notre-Dame at midnight—less than ninety minutes from now.
 
 ENORA: Holding cards close to your vest? Fine -- I don’t pay subcontractors for honesty. Notre Dame is locked inside the EU Garrison’s 10 PM curfew cordon, which means you can’t get within three blocks without ForeignLegion clearance.
 
 
----
+
+\---
 
 ### CHOICE 2: Contract Terms (`eiffel.dealTerms`)
 
@@ -114,13 +118,13 @@ ENORA: Here's what I'm offering you. I'll let you keep doing whatever it is you'
 
 HOUSTON: And if we fail, you get to wash your hands of the affair without any hit to ForeignLegion's reputation.
 
-ENORA: Precisely. And if you do manage to stop him, it'll be a lot cheaper than if I had to send in my own high-security guys.
+ENORA: Precisely. In addition, if you do manage to stop him, it'll be a lot cheaper than if I had to send in my own high-security guys.
 
 HOUSTON: Smart.
 
 PLISKIN: Still seems riskier to trust us amateurs than your own professionals.
 
-HOUSTON: Except if we do fail, she still makes out the winner here. A successful terror attack just means more public funding to the military-industrial complex.
+HOUSTON: Except if we do fail, she still makes out the winner here. A successful terror attack just means more public funding toward the military-industrial complex.
 
 PLISKIN: So no matter what, you win here?
 
@@ -130,15 +134,23 @@ ENORA: But I should add, if we can avoid senseless civilian deaths, I would pref
 
 ENORA: I'm not unreasonable. I assume you have some terms on your end? I could free Kostika just like that, for instance...
 
-#### Option A — `[+€1000 & 2 STIMS]` Haggle hard: “If you’re cashing the EU bounty off our blood, wire €1000 upfront and 2 combat stims right now.”
+#### Option A — `\[+$1000 \& 2 STIMS]` Haggle hard: “If you’re cashing the EU bounty off our blood, wire $1000 upfront and 2 combat stims right now.”
 
-ENORA: Hah. Maybe the old soldier *is* learning how peacetime works. Rayner—drop 2 trauma stims on the table and wire €1000 to Pliskin’s burner. Cheap insurance for a hundred-million-euro contract.
+ENORA: Hah. Maybe the old soldier *is* learning how peacetime works. Rayner—drop 2 trauma stims on the table and wire $1000 to Pliskin’s burner. Cheap insurance for a hundred-million-credit contract.
 
-#### Option B — `[KOSTIKA GUARANTEE + 1 STIM]` Prioritize Kostika: “Keep your blood money -- put a signed, time-locked release order on Kostika right now, plus emergency meds.”
+#### Option B — `\[KOSTIKA GUARANTEE + 1 STIM]` Prioritize Kostika: “Keep your blood money -- put a signed, time-locked release order on Kostika right now, plus emergency meds.”
 
 ENORA: Sentimentality. Adorable—and cheaper for my ledger. Done: once Notre Dame is neutralized, Kostika’s release order clears and he walks out a free man. Rayner, leave them a trauma stim and the cordon transponders.
 
----
+#### Option C -- [NOTHING] Prioritise your principles: "We don't want anything from you. Just let us do what needs to be done, and then *we're* done. A deal with the devil is no deal at all."
+
+ENORA: An honourable fool. But I respect it. Cheaper for me, anyway.
+
+Houston glances in your direction, annoyed by your decision.
+
+Marcus and Skye seem to respect it, however.
+
+\---
 
 ENORA: *(She crushes her cigarette directly into an untouched oyster shell and rises smoothly as her phone chimes.)* The armored convoy downstairs will drop you at the Notre Dame bridge cordon whenever you’re finished drying off. Don’t disappoint me, boys. The clock strikes twelve in ninety minutes.
 

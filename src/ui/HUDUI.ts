@@ -43,7 +43,7 @@ export class HUDUI {
             <span class="hud-label">STIM [Q]:</span>
             <span id="hud-stims" class="hud-val green">2</span>
             <span class="hud-label">|</span>
-            <span id="hud-credits" class="hud-val amber">€250</span>
+            <span id="hud-credits" class="hud-val amber">$250</span>
           </div>
         </div>
 
@@ -127,7 +127,7 @@ export class HUDUI {
         : String(s.stims);
     this.stimsEl.classList.toggle('amber', Boolean(s.stimCooldownSec && s.stimCooldownSec > 0.05));
     this.stimsEl.classList.toggle('green', !(s.stimCooldownSec && s.stimCooldownSec > 0.05));
-    this.creditsEl.textContent = `€${s.eurocredits}`;
+    this.creditsEl.textContent = `$${s.eurocredits}`;
     this.zoneEl.textContent = s.zoneLabel;
     this.evidenceEl.textContent = `${s.evidenceFound} / ${s.evidenceTotal}`;
     this.objectiveEl.textContent = `OBJECTIVE: ${s.objective}`;

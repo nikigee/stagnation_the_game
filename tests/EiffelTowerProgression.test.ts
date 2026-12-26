@@ -375,7 +375,7 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     expect(getDiscussedTopicCount(state)).toBe(4);
     expect(state.getFlag('eiffel.c208Theory')).toBe('threat');
     expect(describeNanoDigitalDisclosure(state)).toContain('Disclosed');
-    expect(describeEnoraDealTerms(state)).toContain(`€${ENORA_ADVANCE_CREDITS}`);
+    expect(describeEnoraDealTerms(state)).toContain(`$${ENORA_ADVANCE_CREDITS}`);
     expect(describeC208Theory(state)).toContain('Hostile Cleaner');
 
     // Select choice 4 ("We've connected every thread — hear Mitch's plan") -> Act III Mitch NY Flight!

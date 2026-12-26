@@ -46,7 +46,7 @@ export function describeSuitesEntryRoute(state: CampaignStateReader): string {
     case 'sav_bluff':
       return 'Front Entrance — Bluffed Past Sav';
     case 'sav_bribe':
-      return 'Front Entrance — Bribed Sav (€50)';
+      return 'Front Entrance — Bribed Sav ($50)';
     case 'side_alley':
       return 'West Side Alley — Bypassed Electronic Mag-Lock';
     case 'balcony_bridge':

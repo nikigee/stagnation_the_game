@@ -406,7 +406,7 @@ export class CinematicScene extends Phaser.Scene {
       .setVisible(false);
 
     this.ep3TransferBadgeText = this.add
-      .text(0, 0, '+€2,000 CREDITS TRANSFERRED', {
+      .text(0, 0, '+$2,000 CREDITS TRANSFERRED', {
         fontFamily: mono,
         fontSize: '16px',
         fontStyle: 'bold',
@@ -1825,7 +1825,7 @@ export class CinematicScene extends Phaser.Scene {
       services.state.addCredits(2000);
       services.state.unlockLore('maria_mitch_wife');
       eventBus.emit('toast:show', {
-        text: '+€2,000 EUROCREDITS TRANSFERRED BY MITCH',
+        text: '+$2,000 CREDITS TRANSFERRED BY MITCH',
         color: '#33ff88',
       });
     }

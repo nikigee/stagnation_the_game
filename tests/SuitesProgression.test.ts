@@ -36,7 +36,7 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
     expect(describeSuitesEntryRoute(state)).toContain('Bluffed');
 
     state.setFlag('suites.entryRoute', 'sav_bribe');
-    expect(describeSuitesEntryRoute(state)).toContain('€50');
+    expect(describeSuitesEntryRoute(state)).toContain('$50');
 
     state.setFlag('suites.entryRoute', 'side_alley');
     expect(describeSuitesEntryRoute(state)).toContain('Side Alley');

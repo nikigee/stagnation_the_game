@@ -245,7 +245,7 @@ export class SuitesController implements LevelController {
           y: 145,
           radius: 56,
           label: 'ZETATECH VENDING MACHINE',
-          badge: '€75 STIM',
+          badge: '$75 STIM',
           highlightColor: 0x38bdf8,
           action: () => {
             this.host.dialogue.enqueue(buildVendingDialogue(state, this.dialogueCallbacks));
@@ -602,7 +602,7 @@ export class SuitesController implements LevelController {
     const { state, combat } = this.host;
     if (route === 'sav_bribe') {
       if (!state.spendCredits(50)) return;
-      combat.spawnFloatingText(720, 420, '-€50 EUROCREDITS', '#ffb000');
+      combat.spawnFloatingText(720, 420, '-$50 CREDITS', '#ffb000');
     }
     state.setFlag('suites.frontDoorUnlocked', true);
     state.setFlag('suites.lobbyEntered', true);
@@ -648,7 +648,7 @@ export class SuitesController implements LevelController {
     if (!state.spendCredits(75)) return;
     state.addStims(1);
     eventBus.emit('audio:sfx', { name: 'pickup' });
-    combat.spawnFloatingText(215, 130, '+1 STIM-INJECTOR (-€75)', '#33ff88');
+    combat.spawnFloatingText(215, 130, '+1 STIM-INJECTOR (-$75)', '#33ff88');
     this.host.refreshHUD();
   }
 
