@@ -220,6 +220,7 @@ export type PortraitId =
   | 'bituitus'
   | 'rayner'
   | 'enora'
+  | 'enora_smoking'
   | 'black_market_dealer'
   | 'pitt_guard'
   | 'c208'

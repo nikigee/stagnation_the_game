@@ -271,6 +271,14 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#0f172a',
     accent: '#38bdf8',
   },
+  enora_smoking: {
+    bg: '#0c0c1c',
+    grid: 'rgba(168,85,247,0.18)',
+    skin: '#e6c6b2',
+    hair: '#e6c97a',
+    coat: '#0f172a',
+    accent: '#38bdf8',
+  },
   black_market_dealer: {
     bg: '#061914',
     grid: 'rgba(51,255,136,0.18)',
@@ -720,7 +728,7 @@ export function drawCodecPortrait(
       ctx.lineWidth = 1.6;
       ctx.strokeRect(32, 34, 14, 10);
       ctx.strokeRect(50, 34, 14, 10);
-    } else if (who === 'enora') {
+    } else if (who === 'enora' || who === 'enora_smoking') {
       // Short cropped men's-style blonde hair, black corporate blazer lapels, visible right cheek scar & lit cigarette
       ctx.fillStyle = '#e6c97a';
       ctx.beginPath();

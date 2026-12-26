@@ -55,7 +55,7 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       text: '“Sit. Or drip on the parquet—honestly, I’ve already billed housekeeping for the carpets. You have no idea how expensive tonight’s little riverfront fireworks just made my quarter.”',
@@ -69,7 +69,7 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       text: '“When ForeignLegion buys out the floor, the signs become decorative. Now let’s skip the street bravado. We have been tracking Bituitus and the ENS for months.”',
@@ -83,7 +83,7 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       text: '“Spare me the moral outrage. Making a move before tonight was simply uneconomical. We were waiting for Brussels and Mayor Delanoë to panic enough to raise the security bounty to a respectable margin—which they finally did at 8:30.”',
@@ -91,28 +91,28 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'alert',
       freq: 'FOREIGNLEGION VP',
       text: '“I thought we made it perfectly clear to all the Corporations in the country that the ENS was our contract to claim. Yet here you four vagrants come—blowing open Suites La Rosière, burning OXXO, and turning Bituitus’s penthouse into a crater right as the EU opened its checkbook.”',
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'MILITARY INTELLIGENCE',
       text: '“Iroquois Pliskin. The soldier. War’s changed, you clearly haven’t caught up. There’s always much greater respect and benefits going the private route. More work too; we’re the soldiers of peace time, after all. Of course, you’d have to ditch being a fossil, pick up some augs.”',
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'MILITARY INTELLIGENCE',
       text: '“Marcus—petty Neo-Jacobins tagger moonlighting at a 7-11. Skye—ambient club DJ with an awfully convenient knack for surviving ENS hit squads. My analysts pulled every breath you three ever took from EU military intelligence...”',
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'MILITARY INTELLIGENCE',
       text: '“...Except you.” She flicks ash toward Houston, narrowing her eyes. “Clean sheet. Scrubbed corporate billing. No EU military profile at all. Which tells me whoever is paying your retainer—NanoDigital? ZhengIO?—spent real money trying to undercut ForeignLegion behind my back.”',
@@ -126,7 +126,7 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       text: '“Doesn’t matter who hired you—because as of ten minutes ago, you work for me. Or you leave this tower in body bags.”',
@@ -149,7 +149,7 @@ export function buildEiffelAct1EnoraDialogue(
     },
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       onEnter: () => callbacks.onHideKostikaTablet(),
@@ -169,14 +169,14 @@ export function buildEiffelAct1EnoraDialogue(
             },
             {
               speaker: 'ENORA [VP, FOREIGNLEGION]',
-              portrait: 'enora',
+              portrait: 'enora_smoking',
               mode: 'alert',
               freq: 'FOREIGNLEGION VP',
               text: 'For half a heartbeat, Enora’s icy composure cracks—cigarette frozen halfway to her lips. “...NanoDigital? Funding psychic terrorists inside the European Union—with a black-budget AI?”',
             },
             {
               speaker: 'ENORA [VP, FOREIGNLEGION]',
-              portrait: 'enora',
+              portrait: 'enora_smoking',
               mode: 'npc',
               freq: 'FOREIGNLEGION VP',
               text: 'She exhales slowly, already recalculating the quarterly windfall. “Fascinating. If American nanotech money is caught behind an attack on Notre Dame, Brussels will triple our defense budget by sunrise. And you four are going to hand me Vercingetorix’s head on a silver platter.”',
@@ -198,7 +198,7 @@ export function buildEiffelAct1EnoraDialogue(
             },
             {
               speaker: 'ENORA [VP, FOREIGNLEGION]',
-              portrait: 'enora',
+              portrait: 'enora_smoking',
               mode: 'npc',
               freq: 'FOREIGNLEGION VP',
               text: '“Holding cards close to your vest, fossil? Fine—I don’t pay subcontractors for full honesty, I pay them for bodies. Notre Dame is locked inside the EU Garrison’s 10 PM curfew cordon, which means you can’t get within three blocks without ForeignLegion clearance.”',
@@ -217,7 +217,7 @@ function buildEnoraDealNegotiationNodes(
   return [
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'CONTRACT TERMS',
       text: '“Here is the arrangement: ForeignLegion gets you past the military perimeter around Notre Dame. You go in off the books, neutralize Vercingetorix before midnight, and ForeignLegion claims the official EU contract victory. In return, you walk away alive—and Kostika keeps breathing. Any counter-offer before I lose patience?”',
@@ -229,7 +229,7 @@ function buildEnoraDealNegotiationNodes(
           next: [
             {
               speaker: 'ENORA [VP, FOREIGNLEGION]',
-              portrait: 'enora',
+              portrait: 'enora_smoking',
               mode: 'npc',
               freq: 'CONTRACT SIGNED',
               sfx: 'cash_transfer',
@@ -245,7 +245,7 @@ function buildEnoraDealNegotiationNodes(
           next: [
             {
               speaker: 'ENORA [VP, FOREIGNLEGION]',
-              portrait: 'enora',
+              portrait: 'enora_smoking',
               mode: 'npc',
               freq: 'CONTRACT SIGNED',
               sfx: 'holo_beep',
@@ -265,7 +265,7 @@ function buildEnoraDepartureBeatNodes(
   return [
     {
       speaker: 'ENORA [VP, FOREIGNLEGION]',
-      portrait: 'enora',
+      portrait: 'enora_smoking',
       mode: 'npc',
       freq: 'FOREIGNLEGION VP',
       text: 'She crushes her cigarette directly into an untouched oyster shell beneath the NO SMOKING sign and rises smoothly as her phone chimes. “The armored convoy downstairs will drop you at the Notre Dame bridge cordon whenever you’re finished drying off. Don’t disappoint me, Pliskin—the clock strikes twelve in ninety minutes.”',
