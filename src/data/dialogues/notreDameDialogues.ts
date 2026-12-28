@@ -474,7 +474,7 @@ export function buildVercingetorixConfrontationDialogue(
       portrait: 'vercingetorix',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '“Well. I was expecting this.”',
+      text: '“And so it comes to this.”',
     },
     {
       speaker: 'PLISKIN',
@@ -516,7 +516,7 @@ export function buildVercingetorixConfrontationDialogue(
       portrait: 'vercingetorix',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: "“And you're not? You've killed plenty -- I can feel how it weighs down your soul. The only difference between me and you is that I continue to defy the system, and you sweep for it. You've submitted to the same masters I intend to topple: the ones who sit upon the dark mountain.”",
+      text: "“I'm both. Unlike you, I continue to defy the system. You've submitted to the same masters I intend to topple: the ones who sit upon the dark mountain.”",
     },
     {
       speaker: 'HOUSTON',
@@ -893,7 +893,7 @@ export function buildPostVercingetorixClimaxDialogue(
       mode: 'alert',
       freq: '140.85 // DEAD',
       sfx: 'explosion_massive',
-      text: 'A blinding roar tears straight through Mitch’s open microphone—a fireball ripping through pressurized cabin steel at thirty-five thousand feet, shredding his last syllable into screaming wind before frequency 140.85 snaps into flat, lifeless static.',
+      text: 'A blinding roar tears straight through Mitch’s open microphone—a fireball ripping through the feed, shredding his last syllable into screaming wind before the connection snaps into flat, lifeless static.',
       onEnter: () => cb.onMitchPlaneExplode(),
     },
     {
@@ -909,14 +909,14 @@ export function buildPostVercingetorixClimaxDialogue(
       portrait: 'marcus',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '“Wait—did his plane just...? No... no *fucking* way. He was over the Atlantic—they took down an entire airliner just to shut him up?!”',
+      text: '“Wait—did his plane just...? No... no *fucking* way.”',
     },
     {
-      speaker: 'SKYE',
-      portrait: 'skye',
-      mode: 'npc',
+      speaker: 'NARRATOR',
+      portrait: 'system',
+      mode: 'narration',
       freq: 'HIGH ALTAR',
-      text: '“The carrier signal is completely flat... *nothing* coming back on 140.85. Pliskin... he’s gone...”',
+      text: 'You wait for a moment, hoping that something -- anything -- will come through on the frequency. But your hope is just met with deafening silence. You have to accept it... he\'s gone...',
     },
     {
       speaker: 'HOUSTON',
@@ -972,8 +972,15 @@ export function buildHoustonSkewerRescueDialogue(
       mode: 'alert',
       freq: 'CRITICAL WOUND',
       sfx: 'katana_slash',
-      text: 'In a blinding cyan-magenta blur, C208 slips straight past your gunfire and skewers Houston clean through the torso—ripping her mono-katana free and leaving him bleeding out across the shattered mosaic.',
+      text: 'Without warning, C208 slips straight past your gunfire. You turn around, only to see her mono-katana buried clean-through Houston\'s torso. She rips it out, leaving him bleeding out across the mosaic. You panic.',
       onEnter: () => cb.onC208SkewerHouston(),
+    },
+    {
+      speaker: 'C208',
+      portrait: 'c208',
+      mode: 'npc',
+      freq: 'HIGH ALTAR',
+      text: '“...You\'re irrelevant...”',
     },
     {
       speaker: 'HOUSTON',
@@ -996,7 +1003,7 @@ export function buildHoustonSkewerRescueDialogue(
       mode: 'npc',
       freq: 'HIGH ALTAR',
       sfx: 'smg',
-      text: '“HEY! OVER HERE, YOU CHROME PSYCHO! Pliskin, get to Houston—Skye and I will pull her off you!”',
+      text: '“HEY! OVER HERE, YOU PSYCHO! Pliskin, get to Houston—Skye and I will pull her off you!”',
     },
     {
       speaker: 'SKYE',
@@ -1012,7 +1019,7 @@ export function buildHoustonSkewerRescueDialogue(
       mode: 'narration',
       freq: 'EMERGENCY STIM',
       sfx: 'stim',
-      text: 'While Marcus lays down wild suppressive fire and Skye flashes optic interference across the altar, you slide onto your knees beside Houston and slam an emergency Nano-Stim straight into his chest. His vitals spike violently back from the edge of flatline—barely alive.',
+      text: 'While Marcus lays down wild suppressive fire, you slide onto your knees beside Houston and slam an emergency stimpack straight into his chest. His vitals spike violently back from the edge of flatline—barely alive.',
       onEnter: () => cb.onPliskinStimHouston(),
     },
     {
@@ -1027,7 +1034,7 @@ export function buildHoustonSkewerRescueDialogue(
       portrait: 'pliskin',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: "“Hold on to my shoulder—I'm dragging you out of here. Back through the Choir Gate, straight out the way we came! MOVE!”",
+      text: "“You're not dead yet. Hold on to my shoulder—I'm dragging you out of here. Let's go!”",
       onDone: () => cb.onBeginHoustonDragEscape(),
     },
   ];
@@ -1043,14 +1050,14 @@ export function buildBridgeEscapeDialogue(
       mode: 'npc',
       freq: 'PONT AU DOUBLE',
       sfx: 'explosion_massive',
-      text: '“PONT AU DOUBLE! PLISKIN, HAUL HIM OVER THE PARAPET—BLOWING THE FLASH-SMOKE NOW!”',
+      text: '“PONT AU DOUBLE! PLISKIN, HAUL HIM OVER THE PARAPET—BLOWING THE FLASH-BANG NOW!”',
     },
     {
       speaker: 'NARRATOR',
       portrait: 'system',
       mode: 'narration',
       freq: 'SEINE CROSSING',
-      text: 'Magnesium flash-smoke detonates across the bridge blockade in a blinding wall of fire and ash—breaking contact with C208 as you drag bleeding Houston across the Seine beneath the burning silhouette of Notre Dame.',
+      text: 'The flash-bang detonates across the bridge blockade in a blinding flash of white light and smoke—breaking contact with C208 as you drag bleeding Houston across the Seine beneath the burning silhouette of Notre Dame.',
       onDone: () => cb.onFinishBridgeEscape(),
     },
   ];

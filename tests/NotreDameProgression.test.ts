@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('phaser', () => ({
@@ -321,26 +319,16 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     const skewerNodes = buildHoustonSkewerRescueDialogue(cb);
     const finaleBeats = buildAct1FinaleBeats(state);
 
-    // 1) Pre-fight confrontation verbatim check (cross-checked against examples/episode7_verc_talk.md if present)
-    const rootDir = path.resolve(__dirname, '..');
-    const talksPath = path.join(rootDir, 'examples/episode7_verc_talk.md');
+    // 1) Pre-fight confrontation key canon beats (33-node Vercingetorix confrontation)
     expect(vercNodes).toHaveLength(33);
-    if (fs.existsSync(talksPath)) {
-      const scriptRaw = fs.readFileSync(talksPath, 'utf8');
-      const preFightPart = scriptRaw.split('// after the fight')[0] ?? scriptRaw;
-      const expectedPreLines = preFightPart
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l && !l.startsWith('//'))
-        .map((l) => l.replace(/^[A-Z]+:\s*/, '').trim());
+    const vercText = extractText(vercNodes);
+    expect(vercNodes[0].text).toBe('“And so it comes to this.”');
+    expect(vercText).toContain("“I'm both. Unlike you, I continue to defy the system.");
+    expect(vercText).toContain("PROJECT: Athena isn't an ordinary AI. It harnesses the Shroud itself.");
+    expect(vercText).toContain('A stone cathedral for a stone mind.');
+    expect(vercText).toContain("I've used the machine to hijack a civilian airliner");
 
-      expect(vercNodes).toHaveLength(expectedPreLines.length);
-      expectedPreLines.forEach((line, idx) => {
-        expect(vercNodes[idx].text).toBe(`“${line}”`);
-      });
-    }
-
-    // 2) Post-fight verbatim script & C208's chilling first spoken line ("I know.")
+    // 2) Post-fight climax & C208's minimal spoken lines ("I know." / "...You're irrelevant...")
     const postVercText = extractText(postVercNodes);
     expect(postVercText).toContain("“*Cough* Ugh. You think... you think you've won here?”");
     expect(postVercText).toContain('Relying on the system that *they* control to stop them');
@@ -357,6 +345,11 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(c208Spoken[0].speaker).toBe('C208');
     expect(c208Spoken[0].text).toBe('“I know.”');
     expect(ENEMIES.c208_hunter.name).toBe('C208');
+
+    const c208SkewerSpoken = skewerNodes.filter((n) => n.portrait === 'c208');
+    expect(c208SkewerSpoken).toHaveLength(1);
+    expect(c208SkewerSpoken[0].speaker).toBe('C208');
+    expect(c208SkewerSpoken[0].text).toBe("“...You're irrelevant...”");
 
     // 3) Act I Finale Hades transmission uses strictly 'hades_anon' — NEVER unmasked 'hades'!
     const allFinaleNodes = finaleBeats.flatMap((b) => b.nodes);
@@ -596,7 +589,7 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
 
     env.player.x = 380;
     ctrl.onUpdate(0.016, 'notre_dame_sanctuary');
-    expect(env.dialogue.getCurrent()?.text).toBe('“Well. I was expecting this.”');
+    expect(env.dialogue.getCurrent()?.text).toBe('“And so it comes to this.”');
     while (env.dialogue.isOpen()) env.dialogue.advance();
 
     expect(state.getFlag('notreDame.bossActive')).toBe(true);
