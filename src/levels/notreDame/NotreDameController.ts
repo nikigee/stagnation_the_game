@@ -345,7 +345,7 @@ export class NotreDameController implements LevelController {
 
     if (state.getFlag('notreDame.c208DuelActive')) {
       return {
-        name: 'UNMASKED ASSASSIN',
+        name: 'C208',
         subtitle: 'BULLETS DEFLECTED — SURVIVE!',
         hp: 999,
         maxHp: 999,
@@ -355,7 +355,7 @@ export class NotreDameController implements LevelController {
 
     if (state.getFlag('notreDame.draggingHouston')) {
       return {
-        name: 'UNMASKED ASSASSIN',
+        name: 'C208',
         subtitle: 'STALKING — DRAG HOUSTON WEST!',
         hp: 999,
         maxHp: 999,
@@ -914,7 +914,7 @@ export class NotreDameController implements LevelController {
       title: 'ACT I COMPLETE — NOTRE DAME FINALE',
       nextLeadTitle: 'NEXT: ACT II — BAYSTATE CITY (FIND HADES)',
       debriefParagraph:
-        'Storming rain-lashed Cathédrale Notre-Dame de Paris at midnight, the Renegades smashed the ENS Crypt Shroud Relays, confronted Vercingetorix beneath the ruined High Altar, and severed both PROJECT: Athena Hijack Consoles to save German Flight 714 and France’s Parliament. Defeated, Vercingetorix tried to seize their minds—only for an unmasked cybernetic assassin to emerge from a sphere of plasma, decapitating him in one cross-blade stroke as Detective Mitch screamed his final cutoff (“It’s Ol—”) before a fireball ended Codec 140.85 forever. Surviving her bullet-deflecting onslaught until she skewered Houston, Pliskin stabilized him with an emergency stim and dragged him at half speed all the way back through the Grand Nave and Parvis Plaza to Pont au Double—where Skye’s virus flared online with netrunner Hades challenging them to find her in Baystate City.',
+        'Storming rain-lashed Cathédrale Notre-Dame de Paris at midnight, the Renegades smashed the ENS Crypt Shroud Relays, confronted Vercingetorix beneath the ruined High Altar, and severed both PROJECT: Athena Hijack Consoles to save German Flight 714 and France’s Parliament. Defeated, Vercingetorix tried to seize their minds—only for C208, unmasked, to emerge from a sphere of plasma, decapitating him in one cross-blade stroke as Detective Mitch screamed his final cutoff (“It’s Ol—”) before a fireball ended Codec 140.85 forever. Surviving her bullet-deflecting onslaught until she skewered Houston, Pliskin stabilized him with an emergency stim and dragged him at half speed all the way back through the Grand Nave and Parvis Plaza to Pont au Double—where Skye’s virus flared online with netrunner Hades challenging them to find her in Baystate City.',
       highlights: [
         { label: 'NOTRE DAME ENTRY ROUTE', value: describePlazaEntryRoute(state) },
         { label: 'CRYPT ARMORY VAULT', value: describeCryptArmoryStatus(state) },
@@ -1496,7 +1496,7 @@ export class NotreDameController implements LevelController {
       '#00f0ff',
     );
     eventBus.emit('toast:show', {
-      text: 'SHE DEFLECTS EVERY SHOT — DODGE & SURVIVE 30 SECONDS!',
+      text: 'C208 DEFLECTS EVERY SHOT — DODGE & SURVIVE 30 SECONDS!',
       color: '#ff2a4b',
     });
     this.host.refreshHUD();
@@ -1531,7 +1531,7 @@ export class NotreDameController implements LevelController {
     state.setPartyStatus(
       'houston',
       'injured',
-      'Skewered by the unmasked assassin inside Notre Dame — barely stabilized via emergency Nano-Stim.',
+      'Skewered by C208 inside Notre Dame — barely stabilized via emergency Nano-Stim.',
     );
 
     const allies = this.host.getPartyAllies();
@@ -1663,10 +1663,11 @@ export class NotreDameController implements LevelController {
     ];
     this.host.syncPartyAllies(spawns);
 
-    // Spawn stalking C208 Hunter behind Pliskin (paced at 0.46x so half-speed drag + heave-dash is intense & winnable!)
+    // Spawn stalking C208 behind Pliskin (paced at 0.59x = ~130 px/s: slightly faster than
+    // Pliskin's 117.5 px/s drag walk, forcing well-timed heave-dashes [~151 px/s] to escape!)
     const hunterStart =
       zoneId === 'notre_dame_sanctuary'
-        ? { x: 1090, y: 580 }
+        ? { x: 950, y: 580 }
         : zoneId === 'notre_dame_nave'
           ? { x: 2050, y: 750 }
           : { x: 2110, y: 700 };
@@ -1677,7 +1678,7 @@ export class NotreDameController implements LevelController {
       hunterStart.x,
       hunterStart.y,
     );
-    hunter.setPursuitTuning?.(0.46, 1.45);
+    hunter.setPursuitTuning?.(0.59, 1.35);
   }
 
   private updateHoustonDragChase(dt: number, zoneId: string): void {
@@ -1882,7 +1883,7 @@ export class NotreDameController implements LevelController {
         y: C208_TELEPORT_POS.y,
         angle: Math.PI,
         customProfile: {
-          name: '???',
+          name: 'C208',
           accentColor: '#00f0ff',
           accentHex: 0x00f0ff,
           textureKey: 'char_c208_unmasked',

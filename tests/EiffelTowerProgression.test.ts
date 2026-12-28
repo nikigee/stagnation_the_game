@@ -37,6 +37,7 @@ import {
   ENORA_KOSTIKA_STIMS,
   describeC208Theory,
   describeEnoraDealTerms,
+  describeHoustonEiffelTrust,
   describeNanoDigitalDisclosure,
   getDiscussedTopicCount,
 } from '@/levels/eiffelTower/eiffelRules';
@@ -49,6 +50,7 @@ import {
   buildRoundtableTopicDialogue,
   type EiffelDialogueCallbacks,
 } from '@/data/dialogues/eiffelTowerDialogues';
+import { buildPlazaArrivalDialogue } from '@/data/dialogues/notreDameDialogues';
 
 function walkNodes(nodes: DialogueNode[], visit: (node: DialogueNode) => void): void {
   for (const node of nodes) {
@@ -78,8 +80,10 @@ function stubCallbacks(): EiffelDialogueCallbacks {
     onChooseNanoDigitalDisclosure: vi.fn(),
     onChooseDealTerms: vi.fn(),
     onEnoraDepart: vi.fn(),
+    onHoustonStepAway: vi.fn(),
+    onHoustonReturn: vi.fn(),
     onSelectRoundtableTopic: vi.fn(),
-    onSetC208Theory: vi.fn(),
+    onSetHoustonTrust: vi.fn(),
     onReturnToRoundtableHub: vi.fn(),
     onStartMitchDepartureCall: vi.fn(),
     onCompleteEpisode: vi.fn(),
@@ -280,19 +284,26 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     // No 4th-wall "Episode 7" inside dialogue speech
     expect(dialogueText).not.toMatch(/\bepisode\s+7\b/i);
 
-    // Verify canon PDF lines + user-requested conspiracy & Mitch NY flight beats
-    expect(dialogueText).toContain('ENS was our contract to claim');
+    // Verify rewritten Episode 6 screenplay signature beats
+    expect(dialogueText).toContain('Your loss, kid.');
+    expect(dialogueText).toContain('Is this... real seafood?');
+    expect(dialogueText).toContain('Does that surprise you?');
     expect(dialogueText).toContain('soldiers of peace time');
     expect(dialogueText).toContain('pick up some augs');
-    expect(dialogueText).toContain('NO SMOKING');
-    expect(dialogueText).toContain('Clean sheet');
+    expect(dialogueText).toContain('supply and the demand');
+    expect(dialogueText).toContain('no smoking');
+    expect(dialogueText).toContain('Murder is illegal, you know.');
     expect(dialogueText).toContain('NanoDigital');
     expect(dialogueText).toContain('PROJECT: Athena');
     expect(dialogueText).toContain('Verge');
-    expect(dialogueText).toContain('Eden Club');
-    expect(dialogueText).toContain('Joy de Bolle');
-    expect(dialogueText).toContain('Damian’s terminal');
-    expect(dialogueText).toContain('Commissioner');
+    expect(dialogueText).toContain('A deal with the devil is no deal at all.');
+    expect(dialogueText).toContain('farm terror cells like livestock');
+    expect(dialogueText).toContain('C208');
+    expect(dialogueText).toContain('2 be C’een');
+    expect(dialogueText).toContain('newfound NanoDigital link');
+    expect(dialogueText).toContain('Charles de Gaulle');
+    expect(dialogueText).toContain('DA’s office');
+    expect(dialogueText).toContain('Safe flight, man.');
     expect(dialogueText).toContain('Notre Dame');
   });
 
@@ -327,9 +338,10 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     expect(ctrl.onPlayerFire('eiffel_restaurant')).toBe(true);
     expect(env.dialogue.isOpen()).toBe(true);
 
-    // Step through Act I: Enora standoff -> disclose NanoDigital (choice 0) -> haggle Mercenary Advance (choice 0)
+    // Step through Act I: ask optional "You're a soldier?" (choice 0) -> "More work" (choice 0)
+    // -> disclose NanoDigital (choice 0) -> haggle Mercenary Advance (choice 0)
     let guard = 0;
-    while (env.dialogue.isOpen() && !state.getFlag('eiffel.enoraDeparted') && guard < 60) {
+    while (env.dialogue.isOpen() && !state.getFlag('eiffel.enoraDeparted') && guard < 110) {
       const cur = env.dialogue.getCurrent();
       if (cur?.choices?.length) {
         env.dialogue.choose(0);
@@ -348,19 +360,20 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     expect(env.allies.has('npc_rayner')).toBe(false);
     expect(env.audioModes).toContain('conspiracy_debrief');
 
-    // Step through Roundtable Intro to reach the 4-topic Hub
+    // Step through Roundtable Intro (Houston steps away to corner) to reach the 4-topic Hub
     guard = 0;
-    while (env.dialogue.isOpen() && !(env.dialogue.getCurrent()?.choices?.length) && guard < 20) {
+    while (env.dialogue.isOpen() && !(env.dialogue.getCurrent()?.choices?.length) && guard < 40) {
       env.dialogue.advance();
       guard++;
     }
+    expect(state.getFlag('eiffel.houstonAway')).toBe(true);
 
     // Explore ALL 4 conspiracy roundtable threads!
     for (let topicIdx = 0; topicIdx < 4; topicIdx++) {
       expect(env.dialogue.getCurrent()?.freq).toContain('CONSPIRACY ROUNDTABLE');
       env.dialogue.choose(topicIdx);
       let inner = 0;
-      while (env.dialogue.isOpen() && inner < 25) {
+      while (env.dialogue.isOpen() && inner < 40) {
         const cur = env.dialogue.getCurrent();
         if (cur?.freq?.includes('CONSPIRACY ROUNDTABLE')) break;
         if (cur?.choices?.length) {
@@ -373,15 +386,17 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     }
 
     expect(getDiscussedTopicCount(state)).toBe(4);
-    expect(state.getFlag('eiffel.c208Theory')).toBe('threat');
+    expect(state.getFlag('eiffel.trustHouston')).toBe(true);
     expect(describeNanoDigitalDisclosure(state)).toContain('Disclosed');
     expect(describeEnoraDealTerms(state)).toContain(`$${ENORA_ADVANCE_CREDITS}`);
-    expect(describeC208Theory(state)).toContain('Hostile Cleaner');
+    expect(describeHoustonEiffelTrust(state)).toContain('Trusted Houston');
+    expect(describeC208Theory(state)).toContain('C208');
 
-    // Select choice 4 ("We've connected every thread — hear Mitch's plan") -> Act III Mitch NY Flight!
+    // Select choice 4 -> Act III Houston returns pale & Mitch's red-eye flight!
     env.dialogue.choose(4);
+    expect(state.getFlag('eiffel.houstonAway')).toBe(false);
     guard = 0;
-    while (env.dialogue.isOpen() && guard < 25) {
+    while (env.dialogue.isOpen() && guard < 45) {
       const cur = env.dialogue.getCurrent();
       if (cur?.choices?.length) {
         env.dialogue.choose(0);
@@ -400,7 +415,7 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     env.cleanup();
   });
 
-  it('supports withholding NanoDigital, choosing Kostika Guarantee, and resuming from save mid-roundtable', () => {
+  it('supports withholding NanoDigital, Kostika Guarantee, Option C No Deal (Ep. 7 reaction), and save-resume', () => {
     const state = new CampaignState();
     state.reset('act1_eiffel_tower');
     const startCredits = state.getCredits();
@@ -411,9 +426,9 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     ctrl.onZoneEntered('eiffel_restaurant');
     ctrl.onLevelStart(false);
 
-    // Choose Option 1 (Withhold NanoDigital) and Option 1 (Kostika Safe-Release Guarantee)
+    // Choose recruitment option 1 ("More work"), Choice 1 Option 1 (Withhold), Choice 2 Option 1 (Kostika Guarantee)
     let guard = 0;
-    while (env.dialogue.isOpen() && !state.getFlag('eiffel.enoraDeparted') && guard < 60) {
+    while (env.dialogue.isOpen() && !state.getFlag('eiffel.enoraDeparted') && guard < 100) {
       const cur = env.dialogue.getCurrent();
       if (cur?.choices?.length) {
         env.dialogue.choose(1);
@@ -427,15 +442,44 @@ describe('Episode 6: ForeignLegion — Eiffel Tower (Visual Novel & Conspiracy R
     expect(state.getFlag('eiffel.dealTerms')).toBe('kostika_guarantee');
     expect(state.getCredits()).toBe(startCredits);
     expect(state.getStims()).toBe(startStims + ENORA_KOSTIKA_STIMS);
-    expect(state.getPartyMember('kostika').note).toContain('deactivation signed');
+    expect(state.getPartyMember('kostika').note).toContain('release order signed');
 
     // Simulate reload mid-roundtable -> resumes cleanly at roundtable hub!
     env.dialogue.clear();
     ctrl.onLevelStart(true);
     expect(env.dialogue.isOpen()).toBe(true);
     expect(env.dialogue.getCurrent()?.freq).toContain('CONSPIRACY ROUNDTABLE');
-
     env.cleanup();
+
+    // Verify Option C ("NOTHING" / 'no_deal') awards $0 & 0 stims and flows into Ep. 7 Rayner banter!
+    const stateNoDeal = new CampaignState();
+    stateNoDeal.reset('act1_eiffel_tower');
+    const c0 = stateNoDeal.getCredits();
+    const s0 = stateNoDeal.getStims();
+    const envC = createEiffelHostStub(stateNoDeal);
+    const ctrlC = new EiffelTowerController(envC.host);
+    ctrlC.onZoneEntered('eiffel_restaurant');
+    ctrlC.onLevelStart(false);
+
+    guard = 0;
+    while (envC.dialogue.isOpen() && !stateNoDeal.getFlag('eiffel.enoraDeparted') && guard < 80) {
+      const cur = envC.dialogue.getCurrent();
+      if (cur?.choices?.length) {
+        // Pick last option on every choice: Refuse -> Withhold -> Option C [NOTHING]
+        envC.dialogue.choose(cur.choices.length - 1);
+      } else {
+        envC.dialogue.advance();
+      }
+      guard++;
+    }
+
+    expect(stateNoDeal.getFlag('eiffel.dealTerms')).toBe('no_deal');
+    expect(stateNoDeal.getCredits()).toBe(c0);
+    expect(stateNoDeal.getStims()).toBe(s0);
+    expect(describeEnoraDealTerms(stateNoDeal)).toContain('Deal With the Devil');
+    const ep7ArrivalText = extractText(buildPlazaArrivalDialogue(stateNoDeal));
+    expect(ep7ArrivalText).toContain('honourable fool');
+    envC.cleanup();
   });
 
   it('validates eiffel_restaurant map geometry & panoramic observation glass', () => {

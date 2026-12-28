@@ -244,29 +244,29 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     levelId: 'act1_eiffel_tower',
     order: 2,
     shortTitle: 'Kostika Leverage & Notre Dame Cordon Clearance',
-    title: '2. Bionic Compliance Chip — ForeignLegion’s Leash on Kostika',
+    title: '2. ForeignLegion Holding Cell — Enora’s Leverage Over Kostika',
     detail:
-      'Enora flashed a live holding-bay feed of Kostika—pulled from EU police custody via "clerical errors" and implanted with a bionic compliance chip—forcing the Renegades to accept ForeignLegion’s off-the-books contract and perimeter pass into Notre Dame before midnight.',
+      'Enora slid a matte-black tablet across the table showing Kostika locked alone in a cell after she pulled him out of EU prison using her government ties—strong-arming the Renegades into hitting Notre Dame under ForeignLegion’s curfew pass.',
     loreUnlocks: ['vp_enora_foreignlegion'],
   },
   {
     id: 'ep6_conspiracy_web',
     levelId: 'act1_eiffel_tower',
     order: 3,
-    shortTitle: 'Eiffel Roundtable — NanoDigital, Verge & The Phantom',
-    title: '3. Unfolding Conspiracy — Megacorp Turf War & Unanswered Questions',
+    shortTitle: 'Eiffel Roundtable — NanoDigital, Verge & “C208”',
+    title: '3. Unfolding Conspiracy — Megacorp Turf War & Barcode “C208”',
     detail:
-      'Alone over the Paris skyline, the crew pieced the web together: NanoDigital arming anti-EU psychics with super AI PROJECT: Athena, ForeignLegion profiting off the escalation, Enora’s military-intel blind spot on Verge fixer Houston, and the true agenda of the silent grey-poncho woman.',
+      'While Houston stepped away for a troubling private call from his Verge bosses, the crew mapped the web with Mitch on 140.85: NanoDigital arming the ENS with PROJECT: Athena, EU-PMC symbiosis, Verge’s mysterious motives, and Marcus’s sighting of the barcode “C208” on the cyborg ninja’s bodysuit arm.',
     loreUnlocks: ['verge_shadow_interest'],
   },
   {
     id: 'ep6_mitch_ny_flight',
     levelId: 'act1_eiffel_tower',
     order: 4,
-    shortTitle: 'Mitch’s Red-Eye Flight — Damian’s Server Data to NYPD',
-    title: '4. Mitch’s Departure — Taking Damian’s Server Files to the Commissioner',
+    shortTitle: 'Mitch’s Red-Eye Flight — Damian’s Drives to NY DA',
+    title: '4. Mitch’s Departure — Hand-Carrying Damian’s Server Data to New York',
     detail:
-      'With Damian’s server data from Suites La Rosière backed up by Bituitus’s NanoDigital confession and ForeignLegion’s complicity, Detective Mitch decided to catch the late flight back to New York to bring the case straight to the NYPD Commissioner while staying live on Codec 140.85.',
+      'Cross-referencing Damian’s Suites La Rosière server drives with his NYPD case files and Bituitus’s NanoDigital link, Detective Mitch boarded the last red-eye out of Charles de Gaulle to deliver the ironclad evidence straight to the New York DA’s office while staying live on Codec 140.85.',
     loreUnlocks: ['damian_server_commissioner'],
   },
 
@@ -304,10 +304,10 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     id: 'ep7_mitch_last_call',
     levelId: 'act1_notre_dame',
     order: 4,
-    shortTitle: 'Codec 140.85 — Unmasked Assassin & Mitch’s Final Cutoff',
-    title: '4. Plasma Breach — The Unmasked Assassin & Mitch’s Final Call ("It’s Ol—")',
+    shortTitle: 'Codec 140.85 — C208 & Mitch’s Final Cutoff',
+    title: '4. Plasma Breach — C208 Unmasked & Mitch’s Final Call ("It’s Ol—")',
     detail:
-      'A stream of plasma deposited the unmasked cybernetic assassin directly onto the High Altar. After recognizing her over the open Codec feed, Detective Mitch screamed a warning—"I know what this is. It’s Ol—"—as she decapitated Vercingetorix and a blinding explosion turned frequency 140.85 to dead static. After deflecting every shot in an unwinnable duel and skewering Houston, she stalked the Renegades all the way back to Pont au Double.',
+      'A stream of plasma deposited C208—unmasked—directly onto the High Altar. After recognizing her over the open Codec feed, Detective Mitch screamed a warning—"I know what this is. It’s Ol—"—as she decapitated Vercingetorix and a blinding explosion turned frequency 140.85 to dead static. After deflecting every shot in an unwinnable duel and skewering Houston, she stalked the Renegades all the way back to Pont au Double.',
     loreUnlocks: ['c208_unmasked_assassin'],
   },
   {
@@ -317,7 +317,7 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
     shortTitle: 'Hades [ONLINE] — Baystate City & NanoDigital Manhunt',
     title: '5. Neural Chat Ping — Hades Comes Online & Summons Crew to Baystate City',
     detail:
-      'As Notre Dame burned and ForeignLegion AVs claimed credit, the encrypted chat client inside Skye’s virus flared online. Netrunner Hades confirmed NanoDigital is behind PROJECT: Athena and the cyborg assassin—warning that the crew is now hunted forever unless they find her in Baystate City, prompting Pliskin to call Air-Rich for covert passage across the Atlantic.',
+      'As Notre Dame burned and ForeignLegion AVs claimed credit, the encrypted chat client inside Skye’s virus flared online. Netrunner Hades confirmed NanoDigital is behind PROJECT: Athena and C208—warning that the crew is now hunted forever unless they find her in Baystate City, prompting Pliskin to call Air-Rich for covert passage across the Atlantic.',
     loreUnlocks: ['hades_extraction_pact'],
   },
 ];
@@ -592,16 +592,16 @@ export const LORE_ENTRIES: LoreEntry[] = [
   {
     id: 'verge_shadow_interest',
     category: 'faction',
-    title: 'Verge & Houston’s Clean Cover',
+    title: 'Verge & Houston’s “Bad Work Call”',
     summary:
-      'Even ForeignLegion’s military intelligence files came up strangely empty on Verge operative Houston—raising sharp questions about how Verge got entangled between NanoDigital’s funding of the ENS, the Eden Club incident, and Europe’s sudden lockdown.',
+      'Claiming to be a journalist investigating psychic activity for social-media giant Verge, Houston stepped away during the Eiffel Tower debrief for a private call with his bosses—returning pale and shaky to announce he’d been assigned to the Renegades full-time.',
   },
   {
     id: 'damian_server_commissioner',
     category: 'person',
-    title: 'Damian’s Server Archive (NYPD Evidence Package)',
+    title: 'Damian’s Server Archive (NY DA Evidence Package)',
     summary:
-      'Encrypted server logs pulled from Damian’s Suites La Rosière terminal linking U.S.-side corruption, PROJECT: Athena, and the ENS. Detective Mitch carried the complete dossier onto a late-night flight to New York to present directly to the NYPD Commissioner.',
+      'Encrypted server drives pulled from Damian’s Suites La Rosière terminal cross-referenced with NYPD case files and the ENS’s NanoDigital link. Detective Mitch boarded the last red-eye out of Charles de Gaulle to hand-carry the drives directly to the New York DA’s office.',
   },
   {
     id: 'notre_dame_ruins_2083',
@@ -627,9 +627,9 @@ export const LORE_ENTRIES: LoreEntry[] = [
   {
     id: 'c208_unmasked_assassin',
     category: 'person',
-    title: 'The Unmasked Cyber-Assassin',
+    title: 'C208 (Unmasked)',
     summary:
-      'Pale, violet-haired cybernetic killer who stepped out of a plasma sphere inside Notre Dame with twin mono-katanas—decapitating Vercingetorix in a single cross-blade strike, calmly answering “I know.” when told they didn’t have to fight, deflecting every bullet, and skewering Houston before stalking the fleeing crew across the cathedral to Pont au Double.',
+      'Pale, violet-haired cybernetic killer bearing the barcode “C208” who stepped out of a plasma sphere inside Notre Dame with twin mono-katanas—decapitating Vercingetorix in a single cross-blade strike, calmly answering “I know.” when told they didn’t have to fight, deflecting every bullet, and skewering Houston before stalking the fleeing crew across the cathedral to Pont au Double.',
   },
   {
     id: 'hades_extraction_pact',

@@ -346,7 +346,7 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(postVercText).toContain('Relying on the system that *they* control to stop them');
     expect(postVercText).toContain('He stands up, his eyes glowing with a bright, purple energy.');
     expect(postVercText).toContain('A stream of plasma abruptly builds in the middle of the chamber.');
-    expect(postVercText).toContain('“And you... who are you? Answer me.”');
+    expect(postVercText).toContain('“And you... who are you? Answer me!”');
     expect(postVercText).toContain('She locks her blades between Vercingetorix’s neck in a cross shape. Decapitating him instantly.');
     expect(postVercText).toContain('“Listen. I know what this is. It’s Ol—”');
     expect(postVercText).toContain("“We don't have to fight.”");
@@ -354,7 +354,9 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
 
     const c208Spoken = postVercNodes.filter((n) => n.portrait === 'c208');
     expect(c208Spoken).toHaveLength(1);
+    expect(c208Spoken[0].speaker).toBe('C208');
     expect(c208Spoken[0].text).toBe('“I know.”');
+    expect(ENEMIES.c208_hunter.name).toBe('C208');
 
     // 3) Act I Finale Hades transmission uses strictly 'hades_anon' — NEVER unmasked 'hades'!
     const allFinaleNodes = finaleBeats.flatMap((b) => b.nodes);
@@ -626,7 +628,8 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     expect(state.getFlag('notreDame.vercExecuted')).toBe(true);
     expect(state.getFlag('notreDame.c208DuelActive')).toBe(true);
     expect(env.audioModes).toContain('c208_pursuit');
-    expect(ctrl.getObjectiveText()).toContain('00:30');
+    expect(ctrl.getObjectiveText()).toBe('SURVIVE C208 [00:30]');
+    expect(ctrl.getBossBarSnapshot()?.name).toBe('C208');
 
     const duelHunter = env.getEnemies().find((e) => e.spec.type === 'c208_hunter')!;
     expect(duelHunter).toBeDefined();
@@ -642,8 +645,14 @@ describe('Episode 7: Notre Dame Finale (Act I Climax)', () => {
     // ---- 3-ZONE HALF-SPEED DRAG ESCAPE WITH INJURED HOUSTON ----
     expect(state.getPartyMember('houston').status).toBe('injured');
     expect(state.getFlag('notreDame.draggingHouston')).toBe(true);
+    expect(ctrl.getBossBarSnapshot()?.name).toBe('C208');
     expect(env.player.dragging).toBe(true);
-    expect(env.pursuitTunings.some((t) => t.speedScale < 0.5)).toBe(true);
+    // C208 chase speed (~130 px/s) is slightly faster than drag walk (117.5 px/s) but outrunnable via heave-dashes (~151 px/s)
+    const dragTuning = env.pursuitTunings.find((t) => t.id.startsWith('c208_hunter_notre_dame_'));
+    expect(dragTuning).toBeDefined();
+    const chaseSpeed = ENEMIES.c208_hunter.speed * dragTuning!.speedScale;
+    expect(chaseSpeed).toBeGreaterThan(117.5);
+    expect(chaseSpeed).toBeLessThan(150);
 
     // Leg 1: Sanctuary -> drag west to Choir Gate (x <= 135) -> auto-transitions to Grand Nave!
     expect(ctrl.getObjectiveText()).toContain('GRAND NAVE');

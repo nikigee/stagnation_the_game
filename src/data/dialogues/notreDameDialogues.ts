@@ -35,8 +35,10 @@ export function buildPlazaArrivalDialogue(state: CampaignStateReader): DialogueN
 
   const raynerDealLine =
     dealTerms === 'kostika_guarantee'
-      ? '“VP Enora logged your signed compliance release for Kostika. Stop Vercingetorix inside Notre Dame before midnight and his chip goes dark. Fail, and ForeignLegion never heard of any of you.”'
-      : '“VP Enora cleared your advance payout and punched your cordon pass through the EU perimeter. Clean out Notre Dame before midnight—we’ll hold the bridge behind you and lock down the press.”';
+      ? '“VP Enora logged your signed release order for Kostika. Stop Vercingetorix inside Notre Dame before midnight and he walks out a free man. Fail, and ForeignLegion never heard of any of you.”'
+      : dealTerms === 'no_deal'
+        ? '“VP Enora said you refused every favor on the table—‘an honourable fool,’ her words. Still, your cordon pass is live. Clean out Notre Dame before midnight and stay out of our cameras.”'
+        : '“VP Enora cleared your advance payout and punched your cordon pass through the EU perimeter. Clean out Notre Dame before midnight—we’ll hold the bridge behind you and lock down the press.”';
 
   const nanoLine = toldEnora
     ? '“And yes—our analysts already verified the NanoDigital link you handed her upstairs. Makes tonight’s silence worth double.”'
@@ -838,7 +840,7 @@ export function buildPostVercingetorixClimaxDialogue(
       portrait: 'vercingetorix',
       mode: 'npc',
       freq: 'HIGH ALTAR',
-      text: '“And you... who are you? Answer me.”',
+      text: '“And you... who are you? Answer me!”',
     },
     {
       speaker: 'NARRATOR',
@@ -938,7 +940,7 @@ export function buildPostVercingetorixClimaxDialogue(
       text: "“We don't have to fight.”",
     },
     {
-      speaker: '???',
+      speaker: 'C208',
       portrait: 'c208',
       mode: 'npc',
       freq: 'HIGH ALTAR',
@@ -970,7 +972,7 @@ export function buildHoustonSkewerRescueDialogue(
       mode: 'alert',
       freq: 'CRITICAL WOUND',
       sfx: 'katana_slash',
-      text: 'In a blinding cyan-magenta blur, the assassin slips straight past your gunfire and skewers Houston clean through the torso—ripping her mono-katana free and leaving him bleeding out across the shattered mosaic.',
+      text: 'In a blinding cyan-magenta blur, C208 slips straight past your gunfire and skewers Houston clean through the torso—ripping her mono-katana free and leaving him bleeding out across the shattered mosaic.',
       onEnter: () => cb.onC208SkewerHouston(),
     },
     {
@@ -1048,7 +1050,7 @@ export function buildBridgeEscapeDialogue(
       portrait: 'system',
       mode: 'narration',
       freq: 'SEINE CROSSING',
-      text: 'Magnesium flash-smoke detonates across the bridge blockade in a blinding wall of fire and ash—breaking contact with the silent assassin as you drag bleeding Houston across the Seine beneath the burning silhouette of Notre Dame.',
+      text: 'Magnesium flash-smoke detonates across the bridge blockade in a blinding wall of fire and ash—breaking contact with C208 as you drag bleeding Houston across the Seine beneath the burning silhouette of Notre Dame.',
       onDone: () => cb.onFinishBridgeEscape(),
     },
   ];

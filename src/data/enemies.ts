@@ -366,7 +366,7 @@ export const ENEMIES: Record<EnemyType, EnemySpec> = {
   c208_hunter: {
     type: 'c208_hunter',
     aiRole: 'hunter',
-    name: '???',
+    name: 'C208',
     textureKey: 'char_c208_unmasked',
     maxHp: 999,
     speed: 220,

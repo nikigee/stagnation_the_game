@@ -4,6 +4,8 @@ export const ENORA_ADVANCE_CREDITS = 1000;
 export const ENORA_ADVANCE_STIMS = 2;
 export const ENORA_KOSTIKA_STIMS = 1;
 
+export type EiffelDealTerms = 'mercenary_advance' | 'kostika_guarantee' | 'no_deal';
+
 export type EiffelTopicId =
   | 'nanodigital_athena'
   | 'foreignlegion_eu'
@@ -42,14 +44,23 @@ export function describeEnoraDealTerms(state: CampaignStateReader): string {
   if (terms === 'kostika_guarantee') {
     return `Kostika Safe-Release Guarantee (+${ENORA_KOSTIKA_STIMS} Stim)`;
   }
+  if (terms === 'no_deal') {
+    return 'Refused All Favors — “A Deal With the Devil Is No Deal at All”';
+  }
   return 'ForeignLegion Cordon Clearance';
 }
 
+export function describeHoustonEiffelTrust(state: CampaignStateReader): string {
+  const trust = state.getFlag<boolean>('eiffel.trustHouston');
+  if (trust === true) return 'Trusted Houston (Mitch’s Gut Read Confirmed)';
+  if (trust === false) return 'Kept Guard Up Against Houston & Verge';
+  return 'Unresolved';
+}
+
 export function describeC208Theory(state: CampaignStateReader): string {
-  const theory = state.getFlag<string>('eiffel.c208Theory', '');
-  if (theory === 'threat') return 'Hostile Cleaner — Expect Ambush at Notre Dame';
-  if (theory === 'wildcard_ally') return 'Reluctant Wildcard — Steering Us Toward the Truth';
-  if (theory === 'pawn_trap') return 'Corporate Puppeteer — Using Us as Bait';
+  if (state.getFlag('eiffel.topic.c208_phantom')) {
+    return 'Barcode Designation Identified: “C208” (Friend or Foe Unknown)';
+  }
   return 'Unresolved';
 }
 
@@ -58,7 +69,7 @@ export function getEiffelObjectiveText(state: CampaignStateReader): string {
     return 'EPISODE COMPLETE — DEPARTING FOR NOTRE DAME';
   }
   if (state.getFlag('eiffel.mitchCallStarted')) {
-    return 'MITCH CODEC [140.85] — DAMIAN’S SERVER DATA TO NYPD';
+    return 'MITCH CODEC [140.85] — DAMIAN’S DRIVES TO NEW YORK';
   }
   if (state.getFlag('eiffel.enoraDeparted')) {
     const discussed = getDiscussedTopicCount(state);

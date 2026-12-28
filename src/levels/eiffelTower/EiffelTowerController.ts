@@ -22,15 +22,17 @@ import {
   ENORA_KOSTIKA_STIMS,
   describeC208Theory,
   describeEnoraDealTerms,
+  describeHoustonEiffelTrust,
   describeNanoDigitalDisclosure,
   getDiscussedTopicCount,
   getEiffelObjectiveText,
+  type EiffelDealTerms,
   type EiffelTopicId,
 } from './eiffelRules';
 import { EIFFEL_LEVEL_DEFINITION } from './eiffelMapData';
 
 const KOSTIKA_FOREIGNLEGION_NOTE =
-  'Pulled from EU holding by ForeignLegion under "clerical errors" and fitted with a bionic compliance chip as leverage.';
+  'Transferred out of EU prison into a ForeignLegion holding cell as VP Enora’s leverage.';
 
 export class EiffelTowerController implements LevelController {
   private host: LevelHostContext;
@@ -51,8 +53,10 @@ export class EiffelTowerController implements LevelController {
       onChooseNanoDigitalDisclosure: (told) => this.handleChooseNanoDigitalDisclosure(told),
       onChooseDealTerms: (terms) => this.handleChooseDealTerms(terms),
       onEnoraDepart: () => this.handleEnoraDepart(),
+      onHoustonStepAway: () => this.handleHoustonStepAway(),
+      onHoustonReturn: () => this.handleHoustonReturn(),
       onSelectRoundtableTopic: (topic) => this.handleSelectRoundtableTopic(topic),
-      onSetC208Theory: (theory) => this.handleSetC208Theory(theory),
+      onSetHoustonTrust: (trusts) => this.handleSetHoustonTrust(trusts),
       onReturnToRoundtableHub: () => this.openRoundtableHub(),
       onStartMitchDepartureCall: () => this.handleStartMitchDepartureCall(),
       onCompleteEpisode: () => this.handleCompleteEpisode(),
@@ -230,18 +234,19 @@ export class EiffelTowerController implements LevelController {
       title: 'EIFFEL TOWER — THE DEAL IS STRUCK',
       nextLeadTitle: 'NEXT: CATHÉDRALE NOTRE-DAME DE PARIS (11:55 PM)',
       debriefParagraph:
-        'Five hundred feet above curfewed Paris, ForeignLegion Vice President Enora forced the Renegades into an off-the-books contract using Kostika’s bionic compliance chip as leverage—confirming her PMC deliberately let the ENS grow until Brussels panicked and raised the bounty. Alone above the skyline with Mitch patched in on Codec 140.85, the crew laid out every thread of the unfolding megacorp web: NanoDigital arming the ENS with PROJECT: Athena, Enora’s military-intel blind spot on Verge operative Houston, and the silent grey-poncho phantom steering them toward midnight. Armed with the complete data archive from Damian’s Suites La Rosière server, Mitch boarded the late flight back to New York to take the evidence straight to the NYPD Commissioner—leaving the Renegades less than ninety minutes to stop Vercingetorix at Notre Dame.',
+        'Five hundred feet above curfewed Paris, ForeignLegion Vice President Enora cornered the Renegades over a seafood dinner using Kostika’s EU prison transfer as leverage—openly admitting her PMC waited for the ENS crisis to drive Brussels’s bounty up. After Enora walked out and Houston stepped into a corner for an unsettling private call from his Verge higher-ups, the crew pieced the megacorp web together with Mitch over Codec 140.85: NanoDigital backing the ENS with PROJECT: Athena, the symbiosis between EU power and peacetime PMCs, Verge’s mysterious angle, and Marcus’s sighting of the barcode “C208” on the cyborg ninja’s arm. Returning pale and newly assigned full-time as a Verge “journalist,” Houston rejoined the table as Mitch boarded the last red-eye out of Charles de Gaulle—hand-carrying Damian’s Suites La Rosière drives straight to the New York DA’s office while keeping 140.85 live for Notre Dame.',
       highlights: [
         { label: 'NANODIGITAL INTEL', value: describeNanoDigitalDisclosure(state) },
         { label: 'FOREIGNLEGION CONTRACT', value: describeEnoraDealTerms(state) },
         {
           label: 'CONSPIRACY ROUNDTABLE',
-          value: `${getDiscussedTopicCount(state)} / 4 Threads Analyzed (NanoDigital, PMC, Verge, Phantom)`,
+          value: `${getDiscussedTopicCount(state)} / 4 Threads Analyzed (NanoDigital, PMC, Verge, C208)`,
         },
-        { label: 'GREY-PONCHO PHANTOM READ', value: describeC208Theory(state) },
+        { label: 'HOUSTON TRUST READ', value: describeHoustonEiffelTrust(state) },
+        { label: 'CYBORG NINJA LEAD', value: describeC208Theory(state) },
         {
           label: 'MITCH’S NEXT MOVE',
-          value: 'Red-Eye to NYPD Commissioner with Damian’s Server Data (Live on 140.85)',
+          value: 'Red-Eye from CDG to NY DA’s Office with Damian’s Drives (Live on 140.85)',
         },
       ],
       evidenceFound: state.getEvidenceCount('act1_eiffel_tower'),
@@ -323,8 +328,13 @@ export class EiffelTowerController implements LevelController {
     allies.get('marcus')?.setRotation(0.45);
     allies.get('skye')?.setPosition(616, 496);
     allies.get('skye')?.setRotation(-0.45);
-    allies.get('houston')?.setPosition(558, 472);
-    allies.get('houston')?.setRotation(-0.2);
+    if (this.host.state.getFlag('eiffel.houstonAway')) {
+      allies.get('houston')?.setPosition(345, 225);
+      allies.get('houston')?.setRotation(-Math.PI * 0.72);
+    } else {
+      allies.get('houston')?.setPosition(558, 472);
+      allies.get('houston')?.setRotation(-0.2);
+    }
     allies.get('npc_rayner')?.setPosition(825, 345);
     allies.get('npc_rayner')?.setRotation(Math.PI * 0.82);
   }
@@ -364,7 +374,7 @@ export class EiffelTowerController implements LevelController {
     this.host.saveManager.save(state.serialize());
   }
 
-  private handleChooseDealTerms(terms: 'mercenary_advance' | 'kostika_guarantee'): void {
+  private handleChooseDealTerms(terms: EiffelDealTerms): void {
     const { state } = this.host;
     if (state.getFlag('eiffel.dealAwarded')) return;
 
@@ -378,16 +388,21 @@ export class EiffelTowerController implements LevelController {
         text: `CONTRACT ADVANCE: +$${ENORA_ADVANCE_CREDITS} & +${ENORA_ADVANCE_STIMS} STIMS`,
         color: '#33ff88',
       });
-    } else {
+    } else if (terms === 'kostika_guarantee') {
       state.addStims(ENORA_KOSTIKA_STIMS);
       state.setPartyStatus(
         'kostika',
         'absent',
-        'ForeignLegion time-locked bionic chip deactivation signed — pending Notre Dame.',
+        'ForeignLegion time-locked release order signed — walks free pending Notre Dame.',
       );
       eventBus.emit('toast:show', {
         text: `KOSTIKA RELEASE LOGGED (+${ENORA_KOSTIKA_STIMS} STIM & CORDON PASS)`,
         color: '#38bdf8',
+      });
+    } else {
+      eventBus.emit('toast:show', {
+        text: 'REFUSED FOREIGNLEGION PAYOUT — PRINCIPLES HELD',
+        color: '#c084fc',
       });
     }
 
@@ -485,9 +500,27 @@ export class EiffelTowerController implements LevelController {
     dialogue.enqueue(buildRoundtableTopicDialogue(topic, state, this.callbacks));
   }
 
-  private handleSetC208Theory(theory: 'threat' | 'wildcard_ally' | 'pawn_trap'): void {
+  private handleHoustonStepAway(): void {
     const { state } = this.host;
-    state.setFlag('eiffel.c208Theory', theory);
+    state.setFlag('eiffel.houstonAway', true);
+    const houston = this.host.getPartyAllies().get('houston');
+    houston?.setPosition(345, 225);
+    houston?.setRotation(-Math.PI * 0.72);
+    this.host.saveManager.save(state.serialize());
+  }
+
+  private handleHoustonReturn(): void {
+    const { state } = this.host;
+    state.setFlag('eiffel.houstonAway', false);
+    const houston = this.host.getPartyAllies().get('houston');
+    houston?.setPosition(558, 472);
+    houston?.setRotation(-0.2);
+    this.host.saveManager.save(state.serialize());
+  }
+
+  private handleSetHoustonTrust(trusts: boolean): void {
+    const { state } = this.host;
+    state.setFlag('eiffel.trustHouston', trusts);
     this.host.refreshHUD();
     this.host.saveManager.save(state.serialize());
   }
@@ -547,11 +580,17 @@ export class EiffelTowerController implements LevelController {
   private syncRestaurantCast(): void {
     const { state } = this.host;
     const enoraGone = Boolean(state.getFlag('eiffel.enoraDeparted'));
+    const houstonAway = Boolean(state.getFlag('eiffel.houstonAway'));
 
     const spawns: PartySpawnConfig[] = [
       { id: 'marcus', x: enoraGone ? 616 : 205, y: enoraGone ? 344 : 372, angle: 0.35 },
       { id: 'skye', x: enoraGone ? 616 : 192, y: enoraGone ? 496 : 468, angle: -0.35 },
-      { id: 'houston', x: enoraGone ? 558 : 215, y: enoraGone ? 472 : 495, angle: -0.15 },
+      {
+        id: 'houston',
+        x: houstonAway ? 345 : enoraGone ? 558 : 215,
+        y: houstonAway ? 225 : enoraGone ? 472 : 495,
+        angle: houstonAway ? -Math.PI * 0.72 : -0.15,
+      },
       // Quiet affluent corporate patrons at distant tables
       {
         id: 'affluent_diner_n',

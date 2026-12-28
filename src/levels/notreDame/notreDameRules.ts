@@ -78,7 +78,7 @@ export function getNotreDameObjectiveText(
   }
 
   if (state.getFlag('notreDame.c208DuelActive')) {
-    return `SURVIVE UNMASKED ASSASSIN [${formatAirlinerTimer(duelSecondsLeft)}]`;
+    return `SURVIVE C208 [${formatAirlinerTimer(duelSecondsLeft)}]`;
   }
 
   if (state.getFlag('notreDame.draggingHouston')) {
