@@ -5,5 +5,7 @@ dist
 .vercel
 story
 examples
+WRITING_GUIDE.md
+.agents
 Suites La Rosiere - Paris 2070s.html
 *.local
