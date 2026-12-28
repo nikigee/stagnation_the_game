@@ -109,12 +109,48 @@ In group conversations, **Pliskin, Marcus, Houston, and Mitch carry the bulk of 
 - **VP Enora (ForeignLegion):** Polished, amused, effortlessly dominant. Weaponizes politeness (`"Merci."`, `"Go ahead and eat something."`) and frames violence as clean business (`"simply uneconomical"`, `"we're the soldiers of peace time"`, `"both the supply and the demand"`). Never loses her cool except for a half-heartbeat crack when genuinely surprised.
 - **Vercingetorix (ENS Prophet):** Philosophical, hypnotic, Socratic. Builds logical/spiritual ladders (`"Do you ever consider...?"`, `"What gives a machine life?"`) and lands them with stark declarative punches (`"A stone cathedral for a stone mind."`). Believes his own vision sincerely.
 - **Hades (Netrunner):** Brisk, unsentimental, purely transactional. Rapid rhetorical questions followed by blunt verdicts (`"Nope. I am annoyed, though."`, `"Doesn't matter now. He's dead."`). Controls the pace and disconnects before anyone can push back.
-- **C208:** Near-total silence (`"..."`) prior to Episode 7; chilling one-to-two-word minimalism once unmasked (`"I know."`). Let physical staging and other characters' reactions do all the talking.
+- **C208:** Near-total silence (`"..."`) prior to Episode 7; chilling one-to-three-word minimalism once unmasked (`"I know."`, `"...You're irrelevant..."`). Let physical staging and other characters' reactions do all the talking.
 - **Media / Broadcasts (News Anchors, Politicians):** Crisp, realistic public-affairs cadence—framing events through competing narratives (*"For some, confirmation... to others, a conspiracy... and to a few, the end..."*).
 
 ---
 
-## 5. Pre-Flight Polish Checklist (Run Before Finalizing Any Dialogue)
+## 5. Annotated Creator Revisions (Case Studies)
+
+Real before-and-after edits from [`notreDameDialogues.ts`](./src/data/dialogues/notreDameDialogues.ts) showing exactly how to turn competent draft dialogue into the creator's authentic voice:
+
+### A. Strip "AI-Cyberpunk" Seasoning & Redundant Tech Specs
+- **Before:** `“HEY! OVER HERE, YOU CHROME PSYCHO!”` / `emergency Nano-Stim` / `Magnesium flash-smoke` / `a fireball ripping through pressurized cabin steel at thirty-five thousand feet... frequency 140.85`
+- **After:** `“HEY! OVER HERE, YOU PSYCHO!”` / `emergency stimpack` / `flash-bang` / `a fireball ripping through the feed... the connection`
+- **Why:** Forced cyberpunk slang (`chrome`), invented military jargon (`magnesium flash-smoke`), and omniscient technical specs (`pressurized cabin steel at thirty-five thousand feet`) slow down urgency and feel artificially written. Plain, everyday words keep high-stakes moments raw and immediate—and stay locked to what the characters can actually perceive (hearing the feed cut out, not seeing cabin steel from Paris).
+
+### B. Antagonist Confidence Over Defensive Back-and-Forth
+- **Before (Vercingetorix):** `“Well. I was expecting this.”` and `“And you're not? You've killed plenty -- I can feel how it weighs down your soul. The only difference between me and you is that I continue to defy the system, and you sweep for it...”`
+- **After (Vercingetorix):** `“And so it comes to this.”` and `“I'm both. Unlike you, I continue to defy the system...”`
+- **Why:** Drops stock-villain casualness (`Well.`) for mythic fatalism. Even more importantly, strong ideological antagonists don't trade petty *"no, you're a killer too"* deflections—calmly owning Houston's accusation (`"I'm both."`) makes Vercingetorix far more formidable, cuts ~20 words of bloat, and avoids prematurely leaking Houston's past.
+
+### C. Raw Shock Over Analytical Exposition (And Saving Beats for Later)
+- **Before (Marcus):** `“Wait—did his plane just...? No... no *fucking* way. He was over the Atlantic—they took down an entire airliner just to shut him up?!”`
+- **After (Marcus):** `“Wait—did his plane just...? No... no *fucking* way.”`
+- **Why:** In the first second of tragedy, real people freeze in disbelief—they don't deliver a clean geopolitical summary of what happened. Trimming the second sentence also preserves the realization (`"Did they take down a plane just to silence him...?"`) for Pliskin in the quieter riverbank aftermath scene.
+
+### D. Second-Person Interiority & Protecting Skye's Silence
+- **Before:** `SKYE: “The carrier signal is completely flat... *nothing* coming back on 140.85. Pliskin... he’s gone...”` (and later: `Skye flashes optic interference across the altar`)
+- **After:** `NARRATOR: You wait for a moment, hoping that something -- anything -- will come through on the frequency. But your hope is just met with deafening silence. You have to accept it... he's gone...` (and removing Skye's flashy altar distraction)
+- **Why:** Honors the rule that **Skye is intentionally quiet and low-key**. Giving a deeply personal beat (Mitch's death) to second-person narration instead of a clinical radio readout keeps emotional ownership with Pliskin and creates a devastating pause before action snaps back in.
+
+### E. Visceral Perspective Over "Action-Trailer" Adjectives
+- **Before:** `In a blinding cyan-magenta blur, C208 slips straight past your gunfire and skewers Houston clean through the torso—ripping her mono-katana free and leaving him bleeding out across the shattered mosaic.`
+- **After:** `Without warning, C208 slips straight past your gunfire. You turn around, only to see her mono-katana buried clean-through Houston's torso. She rips it out, leaving him bleeding out across the mosaic. You panic.` → `C208: “...You're irrelevant...”`
+- **Why:** Cuts flashy visual clichés (`blinding cyan-magenta blur`) in favor of Pliskin's lived perspective (`You turn around... You panic.`). Because Pliskin is normally unflappable, a blunt two-word `You panic.` sells C208's terror better than a paragraph of choreography—and her whispered `"...You're irrelevant..."` frames the strike as cold, terrifying dismissal rather than anger.
+
+### F. Grounded Urgency Over Quest-Marker Dialogue
+- **Before (Pliskin):** `“Hold on to my shoulder—I'm dragging you out of here. Back through the Choir Gate, straight out the way we came! MOVE!”`
+- **After (Pliskin):** `“You're not dead yet. Hold on to my shoulder—I'm dragging you out of here. Let's go!”`
+- **Why:** Let the HUD objective and level design handle turn-by-turn directions; keep spoken lines rooted in human stakes and character voice (`"You're not dead yet."`), never tutorial GPS prompts.
+
+---
+
+## 6. Pre-Flight Polish Checklist (Run Before Finalizing Any Dialogue)
 
 1. **The 15% Cut Pass:** Re-read every line and trim redundant clauses, over-explanations, and melodramatic adjectives. If a simpler phrase says the same thing with more bite, use it.
 2. **Crutch-Word Deduplication:** Make sure two different characters in the same scene aren't sharing the same filler phrase (`"at the moment"`, `"right now"`, `"basically"`, `"I have no damn idea"`). Give each speaker their own rhythm.
