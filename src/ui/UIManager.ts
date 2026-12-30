@@ -7,6 +7,7 @@ import { DialogueUI } from './DialogueUI';
 import { DossierUI } from './DossierUI';
 import { ModalsUI } from './ModalsUI';
 import { BaystateMapUI } from './BaystateMapUI';
+import { BusTransitOverlay } from './BusTransitOverlay';
 
 export class UIManager {
   private services: AppServices;
@@ -16,6 +17,7 @@ export class UIManager {
   readonly dossier: DossierUI;
   readonly modals: ModalsUI;
   readonly baystateMap: BaystateMapUI;
+  readonly busTransit: BusTransitOverlay;
   private crtOverlay: HTMLElement | null;
   private cinematicHud: HTMLDivElement;
   private cinKicker: HTMLElement;
@@ -61,6 +63,7 @@ export class UIManager {
     this.modals = new ModalsUI(root, services);
     this.mainMenu = new MainMenuUI(root, services);
     this.baystateMap = new BaystateMapUI(root, services);
+    this.busTransit = new BusTransitOverlay(root);
 
     this.applySettings();
     this.bindEvents();

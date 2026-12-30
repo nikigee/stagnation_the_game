@@ -2734,6 +2734,336 @@ export class TextureFactory {
         ctx.fillRect(x, 6, 5, h - 12);
       }
     });
+
+    // ================= EPISODE 10A & 10B: ALL-FOODS, DEX PENTHOUSE & MEDICAL CENTER =================
+    createCanvasTex(scene, 'tile_factory_floor', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#120d11';
+      ctx.fillRect(0, 0, w, h);
+      // Stained industrial grating & drain grates
+      ctx.strokeStyle = '#291c22';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = 'rgba(255, 42, 75, 0.05)';
+      ctx.fillRect(8, 8, w - 16, 4);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.07)';
+      for (let y = 18; y < h - 8; y += 12) {
+        ctx.fillRect(6, y, w - 12, 2);
+      }
+    });
+
+    createCanvasTex(scene, 'tile_penthouse_marble', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#10101a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+      // Subtle luxury marble diagonal vein
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.09)';
+      ctx.beginPath();
+      ctx.moveTo(4, 52);
+      ctx.lineTo(58, 10);
+      ctx.stroke();
+    });
+
+    createCanvasTex(scene, 'char_maelstrom_royce', 52, 52, (ctx) => {
+      // Hulking heavy-chassis Maelstrom boss Royce
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.beginPath();
+      ctx.ellipse(26, 28, 16, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.ellipse(26, 26, 15, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      // Oversized chrome exo-shoulders
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(14, 8, 18, 7);
+      ctx.fillRect(14, 37, 18, 7);
+      ctx.fillStyle = '#ff5a1f';
+      ctx.fillRect(18, 10, 8, 3);
+      ctx.fillRect(18, 39, 8, 3);
+      // Blazing red multi-optic borg skull
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(28, 26, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(29, 20, 6, 3.5);
+      ctx.fillRect(29, 24.5, 6, 3.5);
+      ctx.fillRect(29, 29, 5, 2.5);
+      // Heavy rotary/plasma cannon
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(31, 30, 17, 5);
+    });
+
+    createCanvasTex(scene, 'char_dex', 46, 46, (ctx) => {
+      // Heavyweight fixer Dexter DeShawn: crimson vest, gold chains, dark shades
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(23, 25, 13, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.ellipse(23, 23, 12, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#5c341d';
+      ctx.beginPath();
+      ctx.arc(24, 23, 6.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Gold-rimmed shades
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(26, 18, 3.5, 10);
+    });
+
+    createCanvasTex(scene, 'char_penthouse_guest', 40, 40, (ctx) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 9.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#312e81';
+      ctx.beginPath();
+      ctx.ellipse(20, 20, 9, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#d6b296';
+      ctx.beginPath();
+      ctx.arc(21, 20, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const makeJoytoyTex = (key: string, coat: string, trim: string, hair: string) => {
+      createCanvasTex(scene, key, 40, 40, (ctx) => {
+        ctx.fillStyle = 'rgba(0,0,0,0.36)';
+        ctx.beginPath();
+        ctx.ellipse(20, 22, 9.5, 11.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.ellipse(20, 20, 9, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = trim;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = '#e5be9e';
+        ctx.beginPath();
+        ctx.arc(21, 20, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = hair;
+        ctx.beginPath();
+        ctx.arc(19, 20, 5.4, Math.PI * 0.45, Math.PI * 1.55);
+        ctx.fill();
+      });
+    };
+
+    makeJoytoyTex('char_joytoy_1', '#831843', '#f43f8e', '#18181b');
+    makeJoytoyTex('char_joytoy_2', '#164e63', '#00f0ff', '#f472b6');
+    makeJoytoyTex('char_joytoy_3', '#4c1d95', '#c084fc', '#fbbf24');
+
+    createCanvasTex(scene, 'char_princess_soldier', 42, 42, (ctx) => {
+      // Sharp armed former-Joytoy enforcer for Princess's Gang
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(21, 23, 10.5, 12.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#3b0764';
+      ctx.beginPath();
+      ctx.ellipse(21, 21, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f43f8e';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#e2bea0';
+      ctx.beginPath();
+      ctx.arc(22, 21, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(23, 18, 3.5, 6);
+      // Compact SMG held at ready
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(25, 24, 12, 3);
+    });
+
+    createCanvasTex(scene, 'prop_flathead_crate', 60, 46, (ctx, w, h) => {
+      // Open military tech vault case holding the 4-legged Flathead spider-bot!
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Flathead spider-bot chassis & articulated legs
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(14, 12);
+      ctx.lineTo(46, 34);
+      ctx.moveTo(46, 12);
+      ctx.lineTo(14, 34);
+      ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(20, 14, 20, 18);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(26, 19, 8, 8);
+    });
+
+    createCanvasTex(scene, 'prop_conveyor_belt', 152, 46, (ctx, w, h) => {
+      ctx.fillStyle = '#1f161b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Moving slat ribs + synth-meat trays
+      ctx.fillStyle = '#334155';
+      for (let x = 10; x < w - 12; x += 16) {
+        ctx.fillRect(x, 6, 4, h - 12);
+      }
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(28, 12, 24, 22);
+      ctx.fillRect(92, 12, 24, 22);
+    });
+
+    createCanvasTex(scene, 'prop_penthouse_couch', 176, 54, (ctx, w, h) => {
+      ctx.fillStyle = '#1e1b2e';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Plush segmented cushions
+      ctx.fillStyle = '#2e2646';
+      ctx.fillRect(8, 14, 48, 32);
+      ctx.fillRect(62, 14, 52, 32);
+      ctx.fillRect(120, 14, 48, 32);
+    });
+
+    createCanvasTex(scene, 'prop_grand_illusion_marquee', 148, 42, (ctx, w, h) => {
+      ctx.fillStyle = '#1a0b24';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(10, 10, w - 20, 4);
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(16, 26, w - 32, 5);
+    });
+
+    // ---- Short Circuit (Ep. 11) NPCs & Props ----
+    createCanvasTex(scene, 'npc_livewire', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#231f20',
+        accent: '#fbbf24',
+        skin: '#5f3b26',
+        hair: '#14110f',
+        weapon: 'none',
+        visor: true,
+      });
+    });
+
+    createCanvasTex(scene, 'npc_netrunner_vex', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#0f272e',
+        accent: '#2dd4bf',
+        skin: '#c48f70',
+        hair: '#1e293b',
+        weapon: 'none',
+        headphones: true,
+      });
+    });
+
+    createCanvasTex(scene, 'npc_netrunner_kestrel', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#2e1065',
+        accent: '#c084fc',
+        skin: '#e2c2ab',
+        hair: '#f43f8e',
+        weapon: 'none',
+        visor: true,
+      });
+    });
+
+    createCanvasTex(scene, 'npc_netrunner_null', 40, 40, (ctx) => {
+      drawTopDownHumanoid(ctx, {
+        coat: '#18181b',
+        accent: '#38bdf8',
+        skin: '#9d7258',
+        hair: '#09090b',
+        weapon: 'none',
+        headphones: true,
+      });
+    });
+
+    createCanvasTex(scene, 'prop_netrunner_icebath', 84, 52, (ctx, w, h) => {
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Chilled water basin
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.fillRect(14, 14, w - 28, h - 28);
+      // Floating ice blocks & cooling coils
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+      ctx.fillRect(18, 16, 10, 8);
+      ctx.fillRect(48, 22, 12, 7);
+      ctx.fillRect(32, 28, 9, 6);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(w - 10, 6, 4, h - 12);
+    });
+
+    createCanvasTex(scene, 'prop_server_rack', 46, 92, (ctx, w, h) => {
+      ctx.fillStyle = '#0b0f19';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      for (let i = 0; i < 6; i++) {
+        const y = 8 + i * 13;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(6, y, w - 12, 9);
+        ctx.fillStyle = i % 3 === 0 ? '#00f0ff' : i % 3 === 1 ? '#2dd4bf' : '#f43f8e';
+        ctx.fillRect(9, y + 3, 4, 3);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(16, y + 3, 18, 2);
+      }
+    });
+
+    createCanvasTex(scene, 'prop_black_suv', 156, 74, (ctx, w, h) => {
+      // Heavy ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+      ctx.fillRect(6, 10, w - 8, h - 8);
+      // Matte obsidian armored SUV chassis
+      ctx.fillStyle = '#090b10';
+      ctx.fillRect(4, 6, w - 12, h - 16);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 6, w - 12, h - 16);
+      // Tinted windshield & roof rack
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(32, 12, 92, h - 28);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(46, 16, 62, h - 36);
+      // Thin Princess magenta trim accent along flank
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(12, 9, w - 28, 2);
+      ctx.fillRect(12, h - 15, w - 28, 2);
+      // Headlights (facing left / west toward crew)
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(2, 12, 5, 11);
+      ctx.fillRect(2, h - 27, 5, 11);
+      // Tail lights
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(w - 11, 13, 4, 10);
+      ctx.fillRect(w - 11, h - 27, 4, 10);
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

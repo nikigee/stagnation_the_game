@@ -28,6 +28,9 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_notre_dame: 'notre_dame_plaza',
   act2_atlantic_crossing: 'vtol_cabin',
   act2_baystate_arrival: 'east_marina_concourse',
+  act2_flathead: 'all_foods_factory',
+  act2_interview_joytoys: 'medical_center_strip',
+  act2_short_circuit: 'short_circuit_bar',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -72,7 +75,12 @@ export function createInitialSaveData(
       status: 'injured',
       note: 'Bandaged after C208’s katana wound inside Notre Dame—stiff, guarded, and masking a low mood.',
     };
-  } else if (levelId === 'act2_baystate_arrival') {
+  } else if (
+    levelId === 'act2_baystate_arrival' ||
+    levelId === 'act2_flathead' ||
+    levelId === 'act2_interview_joytoys' ||
+    levelId === 'act2_short_circuit'
+  ) {
     party.kostika = {
       id: 'kostika',
       status: 'absent',
@@ -87,7 +95,10 @@ export function createInitialSaveData(
   const isLateAct1OrAct2Direct =
     levelId === 'act1_notre_dame' ||
     levelId === 'act2_atlantic_crossing' ||
-    levelId === 'act2_baystate_arrival';
+    levelId === 'act2_baystate_arrival' ||
+    levelId === 'act2_flathead' ||
+    levelId === 'act2_interview_joytoys' ||
+    levelId === 'act2_short_circuit';
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
@@ -103,6 +114,9 @@ export function createInitialSaveData(
       'act1_notre_dame',
       'act2_atlantic_crossing',
       'act2_baystate_arrival',
+      'act2_flathead',
+      'act2_interview_joytoys',
+      'act2_short_circuit',
     ],
     completedLevels: [],
     flags:
@@ -110,7 +124,26 @@ export function createInitialSaveData(
         ? { 'notreDame.mitchLost': true }
         : levelId === 'act2_baystate_arrival'
           ? { 'notreDame.mitchLost': true, 'ep8.completed': true }
-          : {},
+          : levelId === 'act2_short_circuit'
+            ? {
+                'notreDame.mitchLost': true,
+                'ep8.completed': true,
+                'ep9.completed': true,
+                'act2.lead.dexUnlocked': true,
+                'act2.lead.princessUnlocked': true,
+                'act2.done.dex_robot': true,
+                'act2.done.interview_joytoys': true,
+                'act2.dexTextSent': true,
+              }
+          : levelId === 'act2_flathead' || levelId === 'act2_interview_joytoys'
+            ? {
+                'notreDame.mitchLost': true,
+                'ep8.completed': true,
+                'ep9.completed': true,
+                'act2.lead.dexUnlocked': true,
+                'act2.lead.princessUnlocked': true,
+              }
+            : {},
     evidence: [],
     lore: defaultLore,
     player: {

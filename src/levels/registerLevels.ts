@@ -17,6 +17,12 @@ import { ATLANTIC_CROSSING_LEVEL_DEFINITION } from './atlanticCrossing/atlanticC
 import { AtlanticCrossingController } from './atlanticCrossing/AtlanticCrossingController';
 import { BAYSTATE_ARRIVAL_LEVEL_DEFINITION } from './baystateArrival/baystateArrivalMapData';
 import { BaystateArrivalController } from './baystateArrival/BaystateArrivalController';
+import { FLATHEAD_LEVEL_DEFINITION } from './flathead/flatheadMapData';
+import { FlatheadController } from './flathead/FlatheadController';
+import { INTERVIEW_JOYTOYS_LEVEL_DEFINITION } from './interviewJoytoys/interviewJoytoysMapData';
+import { InterviewJoytoysController } from './interviewJoytoys/InterviewJoytoysController';
+import { SHORT_CIRCUIT_LEVEL_DEFINITION } from './shortCircuit/shortCircuitMapData';
+import { ShortCircuitController } from './shortCircuit/ShortCircuitController';
 
 let registered = false;
 
@@ -67,5 +73,20 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: BAYSTATE_ARRIVAL_LEVEL_DEFINITION,
     createController: (host) => new BaystateArrivalController(host),
+  });
+
+  levelRegistry.register({
+    definition: FLATHEAD_LEVEL_DEFINITION,
+    createController: (host) => new FlatheadController(host),
+  });
+
+  levelRegistry.register({
+    definition: INTERVIEW_JOYTOYS_LEVEL_DEFINITION,
+    createController: (host) => new InterviewJoytoysController(host),
+  });
+
+  levelRegistry.register({
+    definition: SHORT_CIRCUIT_LEVEL_DEFINITION,
+    createController: (host) => new ShortCircuitController(host),
   });
 }

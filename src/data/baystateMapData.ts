@@ -1559,28 +1559,50 @@ export function getActiveBaystatePins(
       id: 'pin_act2_dex_lead',
       type: 'main_mission',
       title: 'STEAL DEX’S FLATHEAD',
-      subtitle: 'ACT II LEAD // NORTHSIDE DISTRICT — MAELSTROM TURF',
+      subtitle: 'EP. 10A // NORTHSIDE — ALL-FOODS FACTORY',
       districtId: 'northside',
       x: 344,
       y: 256,
       description:
-        'Fixer Dexter DeShawn wants a Flathead-model robot lifted from Maelstrom in Northside District—hardware he “allegedly” already paid for. Deliver the bot, and Dex puts feelers out for Hades.',
-      actionLabel: 'MARK FIRST LEAD (EP. 10)',
+        'Fixer Dexter DeShawn wants a Flathead-model robot lifted from Maelstrom’s All-Foods plant in Northside District—hardware he “allegedly” already paid for. Deliver the bot, and Dex puts feelers out for Hades.',
+      actionLabel: 'DEPLOY: ALL-FOODS FACTORY ▶',
+      targetLevelId: 'act2_flathead',
     });
   }
 
-  if (state.getFlag('act2.lead.princessUnlocked') && !state.getFlag('act2.done.meet_princess')) {
+  if (state.getFlag('act2.lead.princessUnlocked') && !state.getFlag('act2.done.interview_joytoys')) {
     pins.push({
       id: 'pin_act2_princess_lead',
       type: 'main_mission',
       title: 'FIND AN IN WITH PRINCESS',
-      subtitle: 'ACT II LEAD // MEDICAL CENTER — INTERVIEW JOYTOYS',
+      subtitle: 'EP. 10B // MEDICAL CENTER — STREET INQUIRIES',
       districtId: 'medical_center',
       x: 686,
       y: 518,
       description:
-        'Princess’s Gang runs Baystate City’s sex industry—and seems like the only local syndicate sane enough to talk business. Head to Medical Center, interview Joytoys on the strip, and earn an introduction to Princess.',
-      actionLabel: 'MARK FIRST LEAD (EP. 10)',
+        'Princess’s Gang runs Baystate City’s sex industry—and seems like the only local syndicate sane enough to talk business. Head to Medical Center, interview local Joytoys on the strip, and earn an introduction to Princess.',
+      actionLabel: 'DEPLOY: MEDICAL CENTER ▶',
+      targetLevelId: 'act2_interview_joytoys',
+    });
+  }
+
+  if (
+    state.getFlag('act2.done.dex_robot') &&
+    state.getFlag('act2.done.interview_joytoys') &&
+    !state.getFlag('act2.done.short_circuit')
+  ) {
+    pins.push({
+      id: 'pin_act2_short_circuit',
+      type: 'main_mission',
+      title: 'SHORT CIRCUIT',
+      subtitle: 'EP. 11 // MEDICAL CENTER — ARGUS INC. ROOFTOP BAR',
+      districtId: 'medical_center',
+      x: 642,
+      y: 616,
+      description:
+        'Dexter DeShawn texted over a tip: Short Circuit—the netrunner bar sitting atop Argus Inc. owned by Livewire. If anyone in Baystate City knows Hades, they drink there.',
+      actionLabel: 'LAUNCH: SHORT CIRCUIT (EP. 11)',
+      targetLevelId: 'act2_short_circuit',
     });
   }
 

@@ -764,6 +764,61 @@ export class SoundEngine {
           }
           if (this.step % 8 === 0) this.kick(now);
           if (this.step % 8 === 4) this.noise(0.045, 2200, 0.032, 'music');
+        } else if (this.mode === 'all_foods_factory') {
+          // Gritty Maelstrom industrial dark-techno: pounding distorted bass & metallic clanks
+          const riff = [41.2, 41.2, 48.99, 41.2, 43.65, 41.2, 36.71, 41.2];
+          if (this.step % 2 === 0) {
+            this.tone(riff[(this.step / 2) % riff.length], 'sawtooth', 0.13, 0.11, 520, 'music');
+          }
+          if (this.step % 4 === 0) this.kick(now);
+          if (this.step % 4 === 2) this.noise(0.07, 1300, 0.068, 'music');
+          if (this.step % 8 === 6) {
+            this.tone(164.81, 'square', 0.09, 0.035, 980, 'music');
+          }
+        } else if (this.mode === 'dex_penthouse') {
+          // Warm velvet luxury high-rise synth overlooking Baystate skyline
+          if (this.step % 16 === 0) {
+            const lounge = [
+              [65.41, 98.0, 123.47, 164.81],   // Cmaj9
+              [55.0, 82.41, 110.0, 146.83],    // Am9
+              [58.27, 87.31, 116.54, 155.56],  // Bbmaj7
+              [48.99, 73.42, 110.0, 146.83],   // G13sus
+            ];
+            const chord = lounge[Math.floor(this.step / 16) % lounge.length];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 2.2, 0.032, 540, 'music');
+            }
+          }
+          if (this.step % 8 === 4) {
+            const notes = [293.66, 329.63, 261.63, 246.94];
+            this.tone(notes[Math.floor(this.step / 8) % notes.length], 'sine', 0.55, 0.022, 920, 'music');
+          }
+        } else if (this.mode === 'short_circuit_bar') {
+          // Moody rooftop netrunner bar: cool electric-cyan downtempo pulse + muffled lo-fi chords
+          const bass = [55.0, 55.0, 65.41, 55.0, 49.0, 49.0, 58.27, 46.25];
+          if (this.step % 4 === 0) {
+            const bf = bass[Math.floor(this.step / 4) % bass.length];
+            this.tone(bf, 'triangle', 0.36, 0.055, 320, 'music');
+          }
+          if (this.step % 16 === 0) {
+            const pad = [
+              [110.0, 130.81, 164.81, 196.0],   // Am7
+              [98.0, 123.47, 146.83, 185.0],    // Gmaj7
+              [87.31, 110.0, 130.81, 164.81],   // Fmaj7
+              [82.41, 103.83, 123.47, 146.83],  // E7
+            ];
+            const chord = pad[Math.floor(this.step / 16) % pad.length];
+            for (const f of chord) {
+              this.tone(f, 'sine', 2.0, 0.024, 680, 'music');
+            }
+          }
+          if (this.step % 8 === 6) {
+            const arp = [329.63, 392.0, 293.66, 349.23];
+            this.tone(arp[Math.floor(this.step / 8) % arp.length], 'sine', 0.22, 0.018, 1200, 'music');
+          }
+          if (this.step % 16 === 8) {
+            this.noise(0.035, 1800, 0.022, 'music');
+          }
         }
 
         this.step++;

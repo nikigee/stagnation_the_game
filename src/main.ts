@@ -212,10 +212,15 @@ function bootstrap(): void {
 
   eventBus.on('map:travel', ({ targetLevelId }) => {
     if (targetLevelId && levelRegistry.get(targetLevelId)) {
-      eventBus.emit('scene:launch-level', {
-        levelId: targetLevelId,
-        fromSave: false,
-        carryOver: true,
+      const nextZoneId = levelRegistry.get(targetLevelId)!.definition.defaultZoneId;
+      state.advanceToChapter(targetLevelId, nextZoneId);
+      saveManager.save(state.serialize());
+      ui.busTransit.play(targetLevelId, () => {
+        eventBus.emit('scene:launch-level', {
+          levelId: targetLevelId,
+          fromSave: false,
+          carryOver: true,
+        });
       });
     }
   });

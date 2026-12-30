@@ -402,6 +402,97 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'Indexing Baystate City’s five major gangs ruled out Maelstrom, the Bozos, Tyger Claws, and the Weng Fang Tong. Only Princess’s Gang seemed halfway reasonable—and since Princess runs the city’s sex industry, interviewing Joytoys in Medical Center is the cleanest way to earn an introduction.',
     loreUnlocks: ['gang_bozos', 'gang_tyger_claws', 'gang_weng_fang_tong', 'gang_princess'],
   },
+
+  // ================= ACT II, EPISODE 10A — ALL-FOODS: THE FLATHEAD =================
+  {
+    id: 'ep10a_all_foods_breach',
+    levelId: 'act2_flathead',
+    order: 1,
+    shortTitle: 'All-Foods Plant — Maelstrom Stronghold',
+    title: '1. Northside All-Foods — Red-Lit Synth-Meat Slaughterhouse',
+    detail:
+      'Maelstrom turned an abandoned Northside All-Foods synth-meat processing plant into an armed chop-shop—guards crammed into loading bays and conveyor floors under pulsing crimson industrial strobes.',
+  },
+  {
+    id: 'ep10a_flathead_bot',
+    levelId: 'act2_flathead',
+    order: 2,
+    shortTitle: 'Flathead Spider-Bot Recovered From Royce',
+    title: '2. Flathead Prototype — Dropped Royce & Secured the Hardware',
+    detail:
+      'After dropping heavily chromed Maelstrom lieutenant Royce in the back cyber-vault, the Renegades secured Dexter DeShawn’s sleek wall-climbing Flathead combat-recon robot.',
+    loreUnlocks: ['flathead_bot'],
+  },
+  {
+    id: 'ep10a_dex_penthouse_pitch',
+    levelId: 'act2_flathead',
+    order: 3,
+    shortTitle: 'Dexter’s Medical Center Penthouse — Big Job Ahead',
+    title: '3. High Above the Smog — Dex Pays Out & Teases the Next Big Score',
+    detail:
+      'High above Baystate City behind panoramic skyline glass, Dexter DeShawn paid $1,500 for the Flathead and promised a “big-boy mission” ahead once his feelers catch wind of Hades.',
+  },
+
+  // ================= ACT II, EPISODE 10B — MEDICAL CENTER: STREET INQUIRIES =================
+  {
+    id: 'ep10b_medical_center_pulse',
+    levelId: 'act2_interview_joytoys',
+    order: 1,
+    shortTitle: 'Medical Center — Skyscraper Megacity Reality',
+    title: '1. Medical Center — Neon Towers, Skyways & The Grand Illusion',
+    detail:
+      'Packed with solos, tech workers, and corporate clinics, Medical Center is Baystate City’s beating neon core—home to The Grand Illusion rock club, Crisis Medical Center, and hundreds of desperate workers trying to stay above water.',
+    loreUnlocks: ['grand_illusion_club'],
+  },
+  {
+    id: 'ep10b_princess_protection',
+    levelId: 'act2_interview_joytoys',
+    order: 2,
+    shortTitle: 'Joytoy Interviews — Princess’s Protection Tax & Origins',
+    title: '2. Street Word — From Back Alley Brawlers to Princess’s Gang',
+    detail:
+      'Interviewing Joytoys along the strip revealed why locals respect Princess over the Weng Fang Tong: she murdered the abusive leader of the decayed Back Alley Brawlers and turned the crew into a protective syndicate—though once you pay her protection tax, pulling out isn’t easy.',
+    loreUnlocks: ['back_alley_brawlers'],
+  },
+  {
+    id: 'ep10b_princess_warning',
+    levelId: 'act2_interview_joytoys',
+    order: 3,
+    shortTitle: 'Princess’s Gang Soldiers — Back Off Warning',
+    title: '3. Armed Warning — Princess’s Enforcers Clock the Crew',
+    detail:
+      'Asking too many questions brought three sharp, armed former Joytoys stepping out of the rain to warn the Renegades off the strip—putting Pliskin and the crew squarely on Princess’s radar.',
+  },
+
+  // ================= EP. 11 — SHORT CIRCUIT =================
+  {
+    id: 'ep11_netrunner_culture',
+    levelId: 'act2_short_circuit',
+    order: 1,
+    shortTitle: 'Short Circuit — Netrunner Bar & Culture',
+    title: '1. Short Circuit — Above Argus Inc., Deep-Dive Burnouts & Black ICE',
+    detail:
+      'Dexter DeShawn’s tip led to Short Circuit, a glass-walled rooftop netrunner bar above Argus Inc. owned by Livewire. Everyone drinks off the grid, trades horror stories about Black ICE and failing ice-bath rigs, and stays well clear of open corporate subnets.',
+    loreUnlocks: ['short_circuit_bar', 'livewire_bartender'],
+  },
+  {
+    id: 'ep11_hades_streetcred',
+    levelId: 'act2_short_circuit',
+    order: 2,
+    shortTitle: 'Word on Hades — Top 10 NA, Gone Silent',
+    title: '2. Netrunner Chatter — Talented Newcomer, Radio Silent Since New Year',
+    detail:
+      'Livewire actually knows Hades personally—calling her seriously talented for her age, though he’s quietly worried after she went completely silent on the net-forums around the start of the year. The regulars place “Hades” in the top ten on the North American Net: helpful, capable, still a newcomer beside the late greats—and most assume she’s a guy.',
+  },
+  {
+    id: 'ep11_princess_suv_ambush',
+    levelId: 'act2_short_circuit',
+    order: 3,
+    shortTitle: 'Street Exit — Black SUV Ambush',
+    title: '3. Argus Inc. Alley — Princess’s Gang Pulls Up',
+    detail:
+      'Stepping out into the rain behind Argus Inc., the crew was boxed in by a black SUV and armed soldiers from Princess’s Gang. No gunfire—just an invitation that wasn’t really a question: get in the back. Princess wants to talk.',
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -775,6 +866,41 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Dexter DeShawn (Baystate Fixer)',
     summary:
       'A smooth-talking, heavyweight fixer recently returned to Baystate City after time off the grid. Well-connected across black-market networks from Massachusetts to Paris’s La Pitt, always hunting hungry crews for high-payout corporate gigs.',
+  },
+  {
+    id: 'flathead_bot',
+    category: 'tech',
+    title: 'Flathead Recon Spider-Bot',
+    summary:
+      'A compact military-grade spider-bot engineered to crawl ventilation shafts, bypass physical locks, and jack directly into closed corporate subnets—highly prized by fixers planning high-security hotel or vault heists.',
+  },
+  {
+    id: 'back_alley_brawlers',
+    category: 'faction',
+    title: 'Back Alley Brawlers & Slaughterhouse',
+    summary:
+      'Originally street vigilantes formed after the psychotic Slaughterhouse gang massacred a Baystate subway station, the Brawlers rotted into a brutal forced trafficking ring—until their leader’s abused partner killed him and rebuilt the syndicate into Princess’s Gang.',
+  },
+  {
+    id: 'grand_illusion_club',
+    category: 'location',
+    title: 'The Grand Illusion (Medical Center)',
+    summary:
+      'One of the hottest rock clubs on the East Coast, tucked into Medical Center’s neon core. Famously strict weapon-check trust policy at the door—rumored to have been quietly bankrolled decades ago by rock legends Johnny Silverhand and Kerry Eurodyne.',
+  },
+  {
+    id: 'short_circuit_bar',
+    category: 'location',
+    title: 'Short Circuit (Argus Inc. Rooftop Bar)',
+    summary:
+      'A dimly lit, rain-lashed rooftop bar perched above Argus Inc. in Medical Center where Baystate City’s working netrunners drink off the clock. Known for lukewarm synth-whiskey, chilled ice-bath booths in the back, and a strict house rule: leave your decks holstered on the floor.',
+  },
+  {
+    id: 'livewire_bartender',
+    category: 'person',
+    title: 'Livewire (Owner of Short Circuit)',
+    summary:
+      'A smooth, jazzy veteran ex-runner who traded deep-dives for bartending above Argus Inc. Pours slow, speaks easy, and actually knows Hades in person—growing quietly worried ever since she vanished off the net-forums around the start of the year.',
   },
 ];
 

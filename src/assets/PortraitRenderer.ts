@@ -359,6 +359,78 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#18181b',
     accent: '#ff2a4b',
   },
+  maelstrom_royce: {
+    bg: '#24040a',
+    grid: 'rgba(255,90,31,0.28)',
+    skin: '#475569',
+    hair: '#09090b',
+    coat: '#18181b',
+    accent: '#ff2a4b',
+  },
+  joytoy_1: {
+    bg: '#1f0816',
+    grid: 'rgba(244,63,142,0.22)',
+    skin: '#d9a986',
+    hair: '#18181b',
+    coat: '#831843',
+    accent: '#f43f8e',
+  },
+  joytoy_2: {
+    bg: '#081822',
+    grid: 'rgba(0,240,255,0.2)',
+    skin: '#e5be9e',
+    hair: '#f472b6',
+    coat: '#164e63',
+    accent: '#00f0ff',
+  },
+  joytoy_3: {
+    bg: '#150b24',
+    grid: 'rgba(192,132,252,0.22)',
+    skin: '#a97458',
+    hair: '#fbbf24',
+    coat: '#4c1d95',
+    accent: '#c084fc',
+  },
+  princess_soldier: {
+    bg: '#1c0820',
+    grid: 'rgba(244,63,142,0.24)',
+    skin: '#d6ac8d',
+    hair: '#18181b',
+    coat: '#3b0764',
+    accent: '#f43f8e',
+  },
+  livewire: {
+    bg: '#161108',
+    grid: 'rgba(251,191,36,0.2)',
+    skin: '#5f3b26',
+    hair: '#14110f',
+    coat: '#231f20',
+    accent: '#fbbf24',
+  },
+  netrunner_vex: {
+    bg: '#071a1c',
+    grid: 'rgba(45,212,191,0.2)',
+    skin: '#c48f70',
+    hair: '#1e293b',
+    coat: '#0f272e',
+    accent: '#2dd4bf',
+  },
+  netrunner_kestrel: {
+    bg: '#140a24',
+    grid: 'rgba(192,132,252,0.22)',
+    skin: '#e2c2ab',
+    hair: '#f43f8e',
+    coat: '#2e1065',
+    accent: '#c084fc',
+  },
+  netrunner_null: {
+    bg: '#090d16',
+    grid: 'rgba(56,189,248,0.2)',
+    skin: '#9d7258',
+    hair: '#09090b',
+    coat: '#18181b',
+    accent: '#38bdf8',
+  },
 };
 
 export function drawCodecPortrait(
@@ -874,13 +946,22 @@ export function drawCodecPortrait(
       ctx.fillRect(55, 53, 14, 3);
       ctx.fillStyle = '#ff5a1f';
       ctx.fillRect(67, 53, 3, 3);
-    } else if (who === 'maelstrom_gang') {
+    } else if (who === 'maelstrom_gang' || who === 'maelstrom_royce') {
       // Exposed chrome face-plate seam & jagged borg jaw bolts
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(31, 31, 34, 16);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(31, 31, 34, 16);
+      ctx.fillStyle = who === 'maelstrom_royce' ? '#1e293b' : '#334155';
+      ctx.fillRect(30, 30, 36, 18);
+      ctx.strokeStyle = who === 'maelstrom_royce' ? '#ff5a1f' : '#cbd5e1';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(30, 30, 36, 18);
+    } else if (who === 'princess_soldier') {
+      // High neon-piped tactical collar
+      ctx.strokeStyle = '#f43f8e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(30, 66);
+      ctx.lineTo(48, 76);
+      ctx.lineTo(66, 66);
+      ctx.stroke();
     }
 
     // Eyes / Cyber-visor
@@ -978,22 +1059,32 @@ export function drawCodecPortrait(
       ctx.strokeRect(50, 36, 13, 7);
       ctx.fillStyle = '#fbbf24';
       ctx.fillRect(46, 38, 4, 2);
-    } else if (who === 'maelstrom_gang') {
-      // Iconic Maelstrom 6-node glowing crimson multi-optic visor cluster!
+    } else if (who === 'maelstrom_gang' || who === 'maelstrom_royce') {
+      // Iconic Maelstrom glowing crimson multi-optic visor cluster!
       ctx.fillStyle = '#09090b';
-      ctx.fillRect(33, 34, 30, 11);
+      ctx.fillRect(32, 33, 32, 13);
       ctx.fillStyle = '#ff2a4b';
       for (const [ox, oy, r] of [
-        [37, 37, 2.4],
-        [43, 41, 2.1],
-        [48, 37, 2.8],
+        [37, 37, 2.5],
+        [43, 41, 2.2],
+        [48, 37, who === 'maelstrom_royce' ? 3.5 : 2.8],
         [54, 41, 2.2],
-        [59, 37, 2.4],
+        [59, 37, 2.5],
       ]) {
         ctx.beginPath();
         ctx.arc(ox, oy, r, 0, Math.PI * 2);
         ctx.fill();
       }
+      if (who === 'maelstrom_royce') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(46, 35, 4, 4);
+      }
+    } else if (who === 'princess_soldier') {
+      // Sharp magenta neon street-visor
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(34, 37, 28, 5);
+      ctx.fillStyle = '#fbcfe8';
+      ctx.fillRect(38, 39, 20, 2);
     } else if (who === 'street_runner') {
       // Sleek cyan netrunner optic visor
       ctx.fillStyle = '#00f0ff';

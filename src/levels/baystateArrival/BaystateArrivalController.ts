@@ -70,22 +70,19 @@ export class BaystateArrivalController implements LevelController {
 
     this.initSkywayStreaks();
 
-    this.unsubMapTravel = eventBus.on('map:travel', ({ pinId }) => {
+    this.unsubMapTravel = eventBus.on('map:travel', ({ pinId, targetLevelId }) => {
       if (this.host.state.getCurrentLevelId() !== 'act2_baystate_arrival') return;
       if (pinId === 'pin_act2_princess_lead') {
         this.host.state.setFlag('act2.selectedFirstLead', 'princess');
-        this.host.saveManager.save(this.host.state.serialize());
-        eventBus.emit('toast:show', {
-          text: 'LEAD MARKED: INTERVIEW JOYTOYS IN MEDICAL CENTER (PRINCESS) — EP. 10',
-          color: '#f43f8e',
-        });
       } else if (pinId === 'pin_act2_dex_lead') {
         this.host.state.setFlag('act2.selectedFirstLead', 'dex');
+      }
+      if (targetLevelId) {
+        // Launching directly into Ep. 10A or Ep. 10B from the live Holomap cleanly completes Ep. 9!
+        this.waitingForFirstMapClose = false;
+        this.host.state.setFlag('ep9.completed', true);
+        this.host.state.markLevelCompleted('act2_baystate_arrival');
         this.host.saveManager.save(this.host.state.serialize());
-        eventBus.emit('toast:show', {
-          text: 'LEAD MARKED: STEAL DEX’S FLATHEAD FROM MAELSTROM (NORTHSIDE) — EP. 10',
-          color: '#fbbf24',
-        });
       }
     });
 
@@ -360,7 +357,8 @@ export class BaystateArrivalController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'NEXT: EPISODE 10 — NORTHSIDE FLATHEAD / MEDICAL CENTER JOYTOYS',
+      openBaystateMap: true,
+      nextLevelLabel: 'OPEN BAYSTATE CITY MAP ▶',
     };
   }
 

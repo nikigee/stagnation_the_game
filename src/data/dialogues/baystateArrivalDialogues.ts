@@ -124,7 +124,7 @@ export function buildBaystateRamenOpeningDialogue(
       portrait: 'dex',
       mode: 'codec',
       freq: 'FIXER // BAYSTATE NET',
-      text: '“Not off the top of my head—girl keeps her footprints clean. Tell you what, though: I’ll put some feelers out for ya. In the meantime, y’all need work and I got a job. Gang violence, crazies on the street, no jobs worth a damn—I give you jobs, you give me bodies, we rise above all that smog.”',
+      text: '“Not off the top of my head—girl keeps her footprints clean. Tell you what, though: I’ll put some feelers out for ya. In the meantime, y’all need credits and I need reliable muscle.”',
     },
     {
       speaker: 'DEXTER DESHAWN',

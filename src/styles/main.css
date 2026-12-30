@@ -1877,3 +1877,255 @@ body.dialogue-open #controls-hint {
     font-size: 10px;
   }
 }
+
+/* ================= BAYSTATE CITY CROWDED BUS TRANSIT ================= */
+.bus-transit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: radial-gradient(circle at 50% 42%, #111827 0%, #03060f 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bus-transit-overlay.hidden {
+  display: none;
+}
+
+.bus-cabin {
+  width: min(920px, 95vw);
+  background: rgba(9, 14, 26, 0.96);
+  border: 2px solid #fbbf24;
+  border-radius: 10px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 28px rgba(251, 191, 36, 0.16);
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: bus-rumble 0.24s infinite alternate ease-in-out;
+}
+
+@keyframes bus-rumble {
+  from { transform: translateY(0px); }
+  to { transform: translateY(1.8px); }
+}
+
+.bus-ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+  padding-bottom: 8px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 12px;
+}
+
+.bus-badge {
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid #fbbf24;
+  color: #fbbf24;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.bus-route {
+  color: #00f0ff;
+  letter-spacing: 0.8px;
+  font-weight: bold;
+}
+
+.bus-eta {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.bus-window-band {
+  position: relative;
+  height: 112px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(180deg, #070b18 0%, #0f172a 70%, #1e1b4b 100%);
+}
+
+.bus-skyline-scroll {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0 38px, rgba(0, 240, 255, 0.22) 38px 42px, transparent 42px 110px),
+    linear-gradient(90deg, transparent 0 70px, rgba(244, 63, 142, 0.24) 70px 76px, transparent 76px 150px),
+    linear-gradient(90deg, transparent 0 18px, rgba(15, 23, 42, 0.95) 18px 82px, transparent 82px 130px);
+  background-size: 220px 100%, 310px 100%, 190px 100%;
+  animation: bus-pass 1.6s linear infinite;
+}
+
+@keyframes bus-pass {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: -220px 0, -310px 0, -190px 0; }
+}
+
+.bus-rain-streak {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -70deg,
+    rgba(148, 163, 184, 0.08) 0px,
+    rgba(148, 163, 184, 0.08) 1px,
+    transparent 1px,
+    transparent 24px
+  );
+  animation: bus-rain 0.55s linear infinite;
+}
+
+@keyframes bus-rain {
+  from { background-position: 0 0; }
+  to { background-position: -48px 24px; }
+}
+
+.bus-straps {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+}
+
+.bus-strap {
+  width: 6px;
+  height: 44px;
+  border-left: 2px solid #94a3b8;
+  border-bottom: 6px solid #475569;
+  transform-origin: top center;
+  animation: bus-sway 0.95s ease-in-out infinite alternate;
+}
+
+.bus-strap:nth-child(even) {
+  animation-delay: -0.4s;
+}
+
+@keyframes bus-sway {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+
+.bus-bench {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 14px 12px 10px;
+}
+
+.bus-rider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 -8px;
+  transition: transform 0.2s;
+}
+
+.bus-rider canvas {
+  width: 92px;
+  height: 92px;
+  border-radius: 6px;
+  border: 2px solid rgba(0, 240, 255, 0.45);
+  background: #060b16;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.bus-rider span {
+  margin-top: 5px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #e2e8f0;
+}
+
+.bus-npc-sil {
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.48;
+  margin: 0 6px;
+}
+
+.bus-sil-head {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #334155;
+  margin-bottom: 4px;
+}
+
+.bus-sil-body {
+  width: 58px;
+  height: 48px;
+  border-radius: 14px 14px 4px 4px;
+  background: #1e293b;
+}
+
+.bus-sil-label {
+  margin-top: 5px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.bus-caption-box {
+  background: rgba(5, 8, 18, 0.92);
+  border-left: 3px solid #00f0ff;
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+
+.bus-caption-speaker {
+  font-family: "Share Tech Mono", monospace;
+  font-size: 11px;
+  font-weight: bold;
+  color: #00f0ff;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.bus-caption-line {
+  font-family: "Share Tech Mono", monospace;
+  font-size: 14px;
+  color: #f8fafc;
+  line-height: 1.45;
+}
+
+.bus-caption-note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.bus-skip-btn {
+  align-self: flex-end;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid #fbbf24;
+  color: #fbbf24;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+}
+
+.bus-skip-btn:hover {
+  background: rgba(251, 191, 36, 0.28);
+  color: #fff;
+}

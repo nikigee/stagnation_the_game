@@ -148,9 +148,11 @@ export class ModalsUI {
     const highlightsHtml = data.highlights
       .map((h) => `<b>${h.label}:</b> ${h.value}<br/>`)
       .join('');
-    const continueBtnHtml = data.nextLevelId
-      ? `<button type="button" class="primary-btn" id="btn-vic-continue">${data.nextLevelLabel ?? 'CONTINUE TO NEXT EPISODE ▶'}</button>`
-      : '';
+    const continueBtnHtml = data.openBaystateMap
+      ? `<button type="button" class="primary-btn" id="btn-vic-open-map">${data.nextLevelLabel ?? 'OPEN BAYSTATE CITY MAP ▶'}</button>`
+      : data.nextLevelId
+        ? `<button type="button" class="primary-btn" id="btn-vic-continue">${data.nextLevelLabel ?? 'CONTINUE TO NEXT EPISODE ▶'}</button>`
+        : '';
 
     this.victoryBackdrop.innerHTML = `
       <div class="modal-panel" style="max-width:660px;">
@@ -172,13 +174,18 @@ export class ModalsUI {
         <div class="modal-actions">
           <button type="button" class="secondary-btn" id="btn-vic-explore">KEEP EXPLORING</button>
           <button type="button" class="secondary-btn" id="btn-vic-replay">REPLAY EPISODE</button>
-          <button type="button" class="${data.nextLevelId ? 'secondary-btn' : 'primary-btn'}" id="btn-vic-menu">MAIN MENU</button>
+          <button type="button" class="${data.nextLevelId || data.openBaystateMap ? 'secondary-btn' : 'primary-btn'}" id="btn-vic-menu">MAIN MENU</button>
           ${continueBtnHtml}
         </div>
       </div>
     `;
     this.victoryBackdrop.classList.add('open');
 
+    this.victoryBackdrop.querySelector('#btn-vic-open-map')?.addEventListener('click', () => {
+      eventBus.emit('audio:sfx', { name: 'holo_beep' });
+      eventBus.emit('modal:close', { id: 'victory' });
+      eventBus.emit('map:open', { debugPreview: false, returnMusicMode: 'baystate_streets' });
+    });
     this.victoryBackdrop.querySelector('#btn-vic-continue')?.addEventListener('click', () => {
       if (!data.nextLevelId) return;
       eventBus.emit('audio:sfx', { name: 'ui_click' });

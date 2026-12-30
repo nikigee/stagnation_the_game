@@ -10,6 +10,9 @@ export type LevelId =
   | 'act1_notre_dame'
   | 'act2_atlantic_crossing'
   | 'act2_baystate_arrival'
+  | 'act2_flathead'
+  | 'act2_interview_joytoys'
+  | 'act2_short_circuit'
   | 'act2_kuroshita_heist'
   | 'act2_little_china'
   | 'act2_nanodigital_hq'
@@ -24,6 +27,7 @@ export interface ChapterMeta {
   act: ActNumber;
   actTitle: string;
   chapterNumber: number;
+  episodeBadge?: string;
   title: string;
   location: string;
   timestamp: string;
@@ -117,7 +121,10 @@ export type MusicMode =
   | 'c208_pursuit'
   | 'baystate_map'
   | 'vtol_crossing'
-  | 'baystate_streets';
+  | 'baystate_streets'
+  | 'all_foods_factory'
+  | 'dex_penthouse'
+  | 'short_circuit_bar';
 
 export interface WeaponSpec {
   id: WeaponId;
@@ -161,7 +168,8 @@ export type EnemyType =
   | 'vercingetorix_boss'
   | 'c208_hunter'
   | 'maelstrom_gunner'
-  | 'maelstrom_psycho';
+  | 'maelstrom_psycho'
+  | 'maelstrom_royce';
 
 export type EnemyAIRole =
   | 'rifleman'
@@ -239,7 +247,16 @@ export type PortraitId =
   | 'dex'
   | 'street_vendor'
   | 'street_runner'
-  | 'maelstrom_gang';
+  | 'maelstrom_gang'
+  | 'maelstrom_royce'
+  | 'joytoy_1'
+  | 'joytoy_2'
+  | 'joytoy_3'
+  | 'princess_soldier'
+  | 'livewire'
+  | 'netrunner_vex'
+  | 'netrunner_kestrel'
+  | 'netrunner_null';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;
@@ -523,4 +540,5 @@ export interface VictorySummaryData {
   eurocredits: number;
   nextLevelId?: LevelId;
   nextLevelLabel?: string;
+  openBaystateMap?: boolean;
 }
