@@ -57,6 +57,17 @@ describe('Act II: Baystate City Interactive Tactical Map', () => {
     expect(findDistrictAtPoint(90, 800)?.id).toBe('bcu');
     expect(findDistrictAtPoint(310, 810)?.id).toBe('lake_park');
     expect(findDistrictAtPoint(980, 1000)?.id).toBe('combat_zone');
+    // Westhill stays strictly within its tight residential loop rectangle (92..332, 442..492)
+    expect(findDistrictAtPoint(212, 467)?.id).toBe('westhill');
+    expect(findDistrictAtPoint(130, 410)?.id).toBe('suburb_b');
+    expect(findDistrictAtPoint(250, 410)?.id).toBe('suburb_a');
+    // Suburb A wraps seamlessly around the NW shoulder of Corporate Centre
+    expect(findDistrictAtPoint(380, 425)?.id).toBe('suburb_a');
+    // Bank Block wraps around Corporate Centre's eastern arc all the way down to meet Japantown
+    expect(findDistrictAtPoint(565, 440)?.id).toBe('bank_block');
+    expect(findDistrictAtPoint(634, 608)?.id).toBe('bank_block');
+    expect(findDistrictAtPoint(612, 694)?.id).toBe('bank_block');
+    expect(findDistrictAtPoint(605, 735)?.id).toBe('japantown');
     // Open Massachusetts Bay water returns null
     expect(findDistrictAtPoint(1480, 520)).toBeNull();
     // Bunker point sits cleanly inside Little China polygon

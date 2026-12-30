@@ -116,6 +116,19 @@ export const MEGACITY_WIDTH_KM = 305;
 export const CORPORATE_CENTRE_ORIGIN = { x: 452, y: 608, outerRadius: 158 };
 export const NEW_HARBOR_MEGATOWER_ORIGIN = { x: 1004, y: 364, radius: 68 };
 
+function corporateArcPoints(startDeg: number, endDeg: number, steps: number): MapVec2[] {
+  const pts: MapVec2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const deg = startDeg + ((endDeg - startDeg) * i) / steps;
+    const rad = (deg * Math.PI) / 180;
+    pts.push({
+      x: Math.round(CORPORATE_CENTRE_ORIGIN.x + Math.cos(rad) * CORPORATE_CENTRE_ORIGIN.outerRadius),
+      y: Math.round(CORPORATE_CENTRE_ORIGIN.y + Math.sin(rad) * CORPORATE_CENTRE_ORIGIN.outerRadius),
+    });
+  }
+  return pts;
+}
+
 /**
  * Faithful outer Massachusetts state-line / coastal megacity silhouette traced from story/baystatecity.png.
  */
@@ -436,17 +449,17 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     archetype: 'MID-TIER RESIDENTIAL LOOP',
     securityLevel: 'MODERATE-HIGH // GATED',
     color: '#60a5fa',
-    glowColor: 'rgba(96, 165, 250, 0.35)',
-    labelPos: { x: 196, y: 458 },
+    glowColor: 'rgba(96, 165, 250, 0.38)',
+    labelPos: { x: 212, y: 467 },
     polygon: [
-      { x: 88, y: 384 },
-      { x: 352, y: 388 },
-      { x: 352, y: 506 },
-      { x: 88, y: 506 },
+      { x: 92, y: 442 },
+      { x: 332, y: 442 },
+      { x: 332, y: 492 },
+      { x: 92, y: 492 },
     ],
     buildingStyle: 'suburban_grid',
     description:
-      'Enclosed residential terraces looped by elevated commuter roads, housing corporate analysts and middle managers priced out of Corporate Centre.',
+      'Enclosed residential loop rising between Suburb A and Suburb B, housing mid-level corporate analysts commuting into Corporate Centre.',
     seed: 108,
   },
   {
@@ -459,9 +472,11 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     labelPos: { x: 88, y: 572 },
     polygon: [
       { x: 10, y: 384 },
-      { x: 88, y: 384 },
-      { x: 88, y: 506 },
-      { x: 174, y: 506 },
+      { x: 174, y: 384 },
+      { x: 174, y: 442 },
+      { x: 92, y: 442 },
+      { x: 92, y: 492 },
+      { x: 174, y: 492 },
       { x: 174, y: 694 },
       { x: 10, y: 694 },
     ],
@@ -476,18 +491,22 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     archetype: 'INNER COMMUTER SUBURBS',
     securityLevel: 'MODERATE // CORPORATE BUFFER',
     color: '#60a5fa',
-    glowColor: 'rgba(96, 165, 250, 0.34)',
-    labelPos: { x: 254, y: 562 },
+    glowColor: 'rgba(96, 165, 250, 0.36)',
+    labelPos: { x: 244, y: 562 },
     polygon: [
-      { x: 174, y: 506 },
-      { x: 344, y: 506 },
-      { x: 306, y: 585 },
-      { x: 312, y: 694 },
+      { x: 174, y: 384 },
+      { x: 262, y: 384 },
+      { x: 438, y: 392 },
+      ...corporateArcPoints(-90, -213, 12),
       { x: 174, y: 694 },
+      { x: 174, y: 492 },
+      { x: 332, y: 492 },
+      { x: 332, y: 442 },
+      { x: 174, y: 442 },
     ],
     buildingStyle: 'suburban_grid',
     description:
-      'Orderly residential blocks sitting in the long shadow of Corporate Centre’s golden towers—quiet on the surface, surveilled on every corner.',
+      'Orderly residential blocks wrapping cleanly around the northwestern edge of Corporate Centre—quiet on the surface, surveilled on every corner.',
     seed: 110,
   },
   {
@@ -497,17 +516,19 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     securityLevel: 'MAXIMUM // CORP HIGHSEC',
     color: '#fbbf24',
     glowColor: 'rgba(251, 191, 36, 0.42)',
-    labelPos: { x: 556, y: 444 },
+    labelPos: { x: 566, y: 442 },
     polygon: [
-      { x: 468, y: 392 },
+      { x: 438, y: 392 },
       { x: 616, y: 398 },
-      { x: 626, y: 492 },
-      { x: 544, y: 492 },
-      { x: 494, y: 458 },
+      { x: 648, y: 486 },
+      { x: 672, y: 574 },
+      { x: 656, y: 668 },
+      { x: 618, y: 718 },
+      ...corporateArcPoints(42, -90, 12),
     ],
     buildingStyle: 'skyscrapers',
     description:
-      'Armored clearinghouses, credit exchanges, and private bullion towers ringing the northern rim of Corporate Centre behind biometric checkpoints.',
+      'Armored clearinghouses, credit exchanges, and private bullion towers wrapping the eastern arc of Corporate Centre from the northern highway down to Japantown.',
     seed: 111,
   },
   {
@@ -518,8 +539,8 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     color: '#f59e0b',
     glowColor: 'rgba(245, 158, 11, 0.48)',
     labelPos: { x: 452, y: 646 },
-    polygon: Array.from({ length: 24 }, (_, i) => {
-      const a = (i / 24) * Math.PI * 2;
+    polygon: Array.from({ length: 32 }, (_, i) => {
+      const a = (i / 32) * Math.PI * 2;
       return {
         x: Math.round(CORPORATE_CENTRE_ORIGIN.x + Math.cos(a) * CORPORATE_CENTRE_ORIGIN.outerRadius),
         y: Math.round(CORPORATE_CENTRE_ORIGIN.y + Math.sin(a) * CORPORATE_CENTRE_ORIGIN.outerRadius),
@@ -537,16 +558,17 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     securityLevel: 'HIGH // TRAUMA & BCPD',
     color: '#a855f7',
     glowColor: 'rgba(168, 85, 247, 0.42)',
-    labelPos: { x: 734, y: 604 },
+    labelPos: { x: 742, y: 598 },
     labelAngle: 1.05,
     polygon: [
       { x: 616, y: 398 },
       { x: 766, y: 404 },
       { x: 806, y: 688 },
       { x: 686, y: 696 },
-      { x: 602, y: 650 },
-      { x: 616, y: 560 },
-      { x: 626, y: 492 },
+      { x: 618, y: 718 },
+      { x: 656, y: 668 },
+      { x: 672, y: 574 },
+      { x: 648, y: 486 },
     ],
     buildingStyle: 'skyscrapers',
     description:
@@ -610,9 +632,7 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     labelPos: { x: 318, y: 760 },
     polygon: [
       { x: 174, y: 694 },
-      { x: 312, y: 694 },
-      { x: 376, y: 752 },
-      { x: 468, y: 770 },
+      ...corporateArcPoints(147, 90, 8),
       { x: 504, y: 916 },
       { x: 174, y: 916 },
     ],
@@ -631,9 +651,8 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     labelPos: { x: 590, y: 822 },
     labelAngle: 0.78,
     polygon: [
-      { x: 468, y: 770 },
-      { x: 576, y: 720 },
-      { x: 602, y: 650 },
+      ...corporateArcPoints(90, 42, 7),
+      { x: 618, y: 718 },
       { x: 686, y: 696 },
       { x: 686, y: 916 },
       { x: 504, y: 916 },
@@ -1020,8 +1039,8 @@ export const BAYSTATE_LANDMARKS: BaystateLandmark[] = [
     id: 'lm_grand_illusion',
     name: 'THE GRAND ILLUSION',
     districtId: 'medical_center',
-    x: 734,
-    y: 626,
+    x: 744,
+    y: 642,
     color: '#e879f9',
     minZoom: 2.0,
     category: 'nightlife',
@@ -1030,8 +1049,8 @@ export const BAYSTATE_LANDMARKS: BaystateLandmark[] = [
     id: 'lm_short_circuit',
     name: 'SHORT CIRCUIT',
     districtId: 'medical_center',
-    x: 646,
-    y: 604,
+    x: 686,
+    y: 636,
     color: '#00f0ff',
     minZoom: 2.25,
     category: 'nightlife',
@@ -1190,8 +1209,8 @@ export function getActiveBaystatePins(
       title: 'FIND HADES',
       subtitle: 'ACT II MAIN OP // MEDICAL CENTER',
       districtId: 'medical_center',
-      x: 672,
-      y: 514,
+      x: 690,
+      y: 518,
       description:
         'Touchdown in Baystate City. Follow the netrunner lead into the neon heart of Medical Center before NanoDigital’s sweep teams lock onto Skye’s signal.',
       actionLabel: 'DEPLOY MISSION',
@@ -1503,7 +1522,7 @@ export function generateDistrictBuildings(district: BaystateDistrict): BuildingF
               ? 42
               : 24;
 
-  const isInsideSafe = (px: number, py: number, pad = 9): boolean => {
+  const isInsideSafe = (px: number, py: number, pad = 6): boolean => {
     if (!pointInPolygon(px, py, district.polygon)) return false;
     if (
       !pointInPolygon(px - pad, py - pad, district.polygon) ||
@@ -1514,7 +1533,7 @@ export function generateDistrictBuildings(district: BaystateDistrict): BuildingF
     // Keep Corporate Centre circle clear from neighboring districts
     if (
       Math.hypot(px - CORPORATE_CENTRE_ORIGIN.x, py - CORPORATE_CENTRE_ORIGIN.y) <
-      CORPORATE_CENTRE_ORIGIN.outerRadius + 10
+      CORPORATE_CENTRE_ORIGIN.outerRadius + 6
     ) {
       return false;
     }
@@ -1538,7 +1557,7 @@ export function generateDistrictBuildings(district: BaystateDistrict): BuildingF
       if (style === 'parkland' && rand() > 0.28) continue;
       if (style === 'combat_zone' && rand() > 0.62) continue;
       if (style === 'coastal_estates' && rand() > 0.58) continue;
-      if (!isInsideSafe(px, py, 8)) continue;
+      if (!isInsideSafe(px, py, style === 'skyscrapers' || district.id === 'suburb_a' ? 5 : 7)) continue;
 
       const w =
         style === 'studio_lots'
