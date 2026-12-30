@@ -341,7 +341,8 @@ export class AtlanticCrossingController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'NEXT: ACT II, EP. 09 — BAYSTATE CITY (COMING NEXT)',
+      nextLevelId: 'act2_baystate_arrival',
+      nextLevelLabel: 'CONTINUE → ACT II, EP. 09: THE OTHER SIDE OF MIDNIGHT',
     };
   }
 

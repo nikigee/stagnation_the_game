@@ -51,6 +51,7 @@ export interface GameEvents {
   'modal:toggle': { id: ModalId };
   'map:open': { debugPreview?: boolean; returnMusicMode?: MusicMode };
   'map:close': void;
+  'map:closed': { selectedPinId?: string | null };
   'map:travel': {
     pinId: string;
     pinType: 'main_mission' | 'side_gig' | 'bunker';

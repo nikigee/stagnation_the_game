@@ -187,6 +187,11 @@ export class BaystateMapUI {
     this.debugBarEl.classList.toggle('hidden', !this.debugPreview);
     this.syncDebugToggleLabel();
     this.refreshMapData();
+    if (!this.debugPreview && this.pins.length >= 2) {
+      // Frame Northside (Dex's Flathead) + Medical Center (Princess Joytoys) + East Marina (Drop Point) cleanly!
+      this.camera = { x: 695, y: 405, zoom: 1.24 };
+      this.targetCamera = { x: 695, y: 405, zoom: 1.24 };
+    }
     this.hidePopup();
     this.hoverTagEl.classList.add('hidden');
 
@@ -205,6 +210,7 @@ export class BaystateMapUI {
 
   hide(): void {
     if (!this.open) return;
+    const lastSelectedPin = this.selectedPinId;
     this.open = false;
     this.stopLoop();
     this.pressedKeys.clear();
@@ -220,6 +226,7 @@ export class BaystateMapUI {
     if (this.returnMusicMode === 'menu') {
       eventBus.emit('audio:rain', { level: 0.06 });
     }
+    eventBus.emit('map:closed', { selectedPinId: lastSelectedPin });
   }
 
   private refreshMapData(): void {

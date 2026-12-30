@@ -9,6 +9,7 @@ export type LevelId =
   | 'act1_eiffel_tower'
   | 'act1_notre_dame'
   | 'act2_atlantic_crossing'
+  | 'act2_baystate_arrival'
   | 'act2_kuroshita_heist'
   | 'act2_little_china'
   | 'act2_nanodigital_hq'
@@ -115,7 +116,8 @@ export type MusicMode =
   | 'boss_vercingetorix'
   | 'c208_pursuit'
   | 'baystate_map'
-  | 'vtol_crossing';
+  | 'vtol_crossing'
+  | 'baystate_streets';
 
 export interface WeaponSpec {
   id: WeaponId;
@@ -157,7 +159,9 @@ export type EnemyType =
   | 'ens_zealot'
   | 'ens_heavy'
   | 'vercingetorix_boss'
-  | 'c208_hunter';
+  | 'c208_hunter'
+  | 'maelstrom_gunner'
+  | 'maelstrom_psycho';
 
 export type EnemyAIRole =
   | 'rifleman'
@@ -231,7 +235,11 @@ export type PortraitId =
   | 'c208'
   | 'vercingetorix'
   | 'hades_anon'
-  | 'pilot_radio';
+  | 'pilot_radio'
+  | 'dex'
+  | 'street_vendor'
+  | 'street_runner'
+  | 'maelstrom_gang';
 
 export interface PartyMemberProfile {
   id: PartyMemberId;

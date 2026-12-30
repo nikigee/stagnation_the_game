@@ -79,7 +79,7 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
     expect(combinedText).not.toContain('hercules');
   });
 
-  it('exposes Ep. 1–8 (Act I + Act II Opener Across the Atlantic) as playable while scaffolding all 3 Acts', () => {
+  it('exposes Ep. 1–9 (Act I + Act II Episodes 8–9) as playable while scaffolding all 3 Acts', () => {
     const playable = CAMPAIGN_CHAPTERS.filter((c) => c.status === 'playable');
     expect(playable.map((c) => c.id)).toEqual([
       'act1_halo_grotto',
@@ -90,6 +90,7 @@ describe('Suites La Rosière Progression & Canon Integrity', () => {
       'act1_eiffel_tower',
       'act1_notre_dame',
       'act2_atlantic_crossing',
+      'act2_baystate_arrival',
     ]);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 2)).toBe(true);
     expect(CAMPAIGN_CHAPTERS.some((c) => c.act === 3)).toBe(true);

@@ -1553,7 +1553,37 @@ export function getActiveBaystatePins(
     return pins;
   }
 
-  // Live Act II story mission pin hooks (ready for Act II episode controllers to activate via flags)
+  // Live Act II story mission pin hooks (Episode 9 onward — parallel CP2077-style leads!)
+  if (state.getFlag('act2.lead.dexUnlocked') && !state.getFlag('act2.done.dex_robot')) {
+    pins.push({
+      id: 'pin_act2_dex_lead',
+      type: 'main_mission',
+      title: 'STEAL DEX’S FLATHEAD',
+      subtitle: 'ACT II LEAD // NORTHSIDE DISTRICT — MAELSTROM TURF',
+      districtId: 'northside',
+      x: 344,
+      y: 256,
+      description:
+        'Fixer Dexter DeShawn wants a Flathead-model robot lifted from Maelstrom in Northside District—hardware he “allegedly” already paid for. Deliver the bot, and Dex puts feelers out for Hades.',
+      actionLabel: 'MARK FIRST LEAD (EP. 10)',
+    });
+  }
+
+  if (state.getFlag('act2.lead.princessUnlocked') && !state.getFlag('act2.done.meet_princess')) {
+    pins.push({
+      id: 'pin_act2_princess_lead',
+      type: 'main_mission',
+      title: 'FIND AN IN WITH PRINCESS',
+      subtitle: 'ACT II LEAD // MEDICAL CENTER — INTERVIEW JOYTOYS',
+      districtId: 'medical_center',
+      x: 686,
+      y: 518,
+      description:
+        'Princess’s Gang runs Baystate City’s sex industry—and seems like the only local syndicate sane enough to talk business. Head to Medical Center, interview Joytoys on the strip, and earn an introduction to Princess.',
+      actionLabel: 'MARK FIRST LEAD (EP. 10)',
+    });
+  }
+
   const activeMissionId = state.getFlag<string>('act2.activeMissionId');
   if (activeMissionId === 'act2_kuroshita_heist') {
     pins.push({

@@ -327,6 +327,38 @@ const PALETTES: Record<PortraitId, PortraitPalette> = {
     coat: '#1e3a8a',
     accent: '#38bdf8',
   },
+  dex: {
+    bg: '#1c1205',
+    grid: 'rgba(251,191,36,0.22)',
+    skin: '#5c341d',
+    hair: '#18181b',
+    coat: '#422006',
+    accent: '#fbbf24',
+  },
+  street_vendor: {
+    bg: '#191008',
+    grid: 'rgba(251,146,60,0.18)',
+    skin: '#d9a984',
+    hair: '#27272a',
+    coat: '#334155',
+    accent: '#fb923c',
+  },
+  street_runner: {
+    bg: '#071422',
+    grid: 'rgba(0,240,255,0.2)',
+    skin: '#d4b499',
+    hair: '#1e1b4b',
+    coat: '#0f172a',
+    accent: '#00f0ff',
+  },
+  maelstrom_gang: {
+    bg: '#1c050a',
+    grid: 'rgba(255,42,75,0.24)',
+    skin: '#64748b',
+    hair: '#09090b',
+    coat: '#18181b',
+    accent: '#ff2a4b',
+  },
 };
 
 export function drawCodecPortrait(
@@ -825,6 +857,30 @@ export function drawCodecPortrait(
       ctx.moveTo(64, 42);
       ctx.lineTo(52, 52);
       ctx.stroke();
+    } else if (who === 'dex') {
+      // Heavyweight Night-City fixer: plush fur collar, gold chain, trimmed beard & gold cigar ember
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(20, 62, 56, 14);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(48, 72, 13, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      // Full beard contour
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(34, 49, 28, 12);
+      // Glowing cigar tip
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(55, 53, 14, 3);
+      ctx.fillStyle = '#ff5a1f';
+      ctx.fillRect(67, 53, 3, 3);
+    } else if (who === 'maelstrom_gang') {
+      // Exposed chrome face-plate seam & jagged borg jaw bolts
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(31, 31, 34, 16);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(31, 31, 34, 16);
     }
 
     // Eyes / Cyber-visor
@@ -911,6 +967,39 @@ export function drawCodecPortrait(
       ctx.fillRect(52, 38, 6, 3);
     } else if (who === 'hades_anon') {
       // Fully obscured shadowy silhouette — no facial features visible
+    } else if (who === 'dex') {
+      // Flashy gold-rimmed cyber-shades
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(33, 36, 13, 7);
+      ctx.fillRect(50, 36, 13, 7);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(33, 36, 13, 7);
+      ctx.strokeRect(50, 36, 13, 7);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(46, 38, 4, 2);
+    } else if (who === 'maelstrom_gang') {
+      // Iconic Maelstrom 6-node glowing crimson multi-optic visor cluster!
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(33, 34, 30, 11);
+      ctx.fillStyle = '#ff2a4b';
+      for (const [ox, oy, r] of [
+        [37, 37, 2.4],
+        [43, 41, 2.1],
+        [48, 37, 2.8],
+        [54, 41, 2.2],
+        [59, 37, 2.4],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(ox, oy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (who === 'street_runner') {
+      // Sleek cyan netrunner optic visor
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(35, 37, 26, 5);
+      ctx.fillStyle = '#cffafe';
+      ctx.fillRect(38, 39, 20, 2);
     } else if (who === 'houston') {
       ctx.fillStyle = 'rgba(226,232,240,0.65)';
       ctx.fillRect(36, 39, 9, 2);

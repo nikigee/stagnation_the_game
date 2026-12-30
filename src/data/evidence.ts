@@ -360,6 +360,48 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'Banking low beneath Atlantic cloud cover, Air-Rich outlined the target ahead: Baystate City—the world’s first megacity, swallowing the length of Massachusetts from the Atlantic coast to the Badlands—and a quiet nocturnal approach toward East Marina.',
     loreUnlocks: ['baystate_city_megacity'],
   },
+
+  // ================= ACT II, EPISODE 9 — THE OTHER SIDE OF MIDNIGHT =================
+  {
+    id: 'ep9_east_marina_touchdown',
+    levelId: 'act2_baystate_arrival',
+    order: 1,
+    shortTitle: 'Su-Su Ramen — Touchdown & Rich’s Referral',
+    title: '1. Baystate City Touchdown — Ramen Shop & Air-Rich’s Tip',
+    detail:
+      'Over synth-udon beneath Baystate City’s towering neon billboards, the crew realized they had zero leads on Hades and dwindling credits. Pliskin phoned Air-Rich—who isn’t a Baystate local, but passed along heavyweight fixer Dexter DeShawn’s encrypted line.',
+    loreUnlocks: ['baystate_city_megacity'],
+  },
+  {
+    id: 'ep9_dex_deshawn_call',
+    levelId: 'act2_baystate_arrival',
+    order: 2,
+    shortTitle: 'Dexter DeShawn — Northside Flathead Job',
+    title: '2. Dexter DeShawn — Steal a Flathead Robot From Maelstrom',
+    detail:
+      'Fixer Dexter DeShawn already knew the crew’s buzz from La Pitt. He offered to put feelers out for Hades—and pitched a starter gig to steal a Flathead-model robot from Maelstrom in Northside District (hardware Dex “allegedly” already paid for).',
+    loreUnlocks: ['dexter_deshawn'],
+  },
+  {
+    id: 'ep9_maelstrom_welcome',
+    levelId: 'act2_baystate_arrival',
+    order: 3,
+    shortTitle: 'Maelstrom Ambush at Dataterm Plaza',
+    title: '3. Maelstrom Street Welcome — Chrome Fanatics by the Dataterm',
+    detail:
+      'Walking east down the boulevard on Marcus’s suggestion to check the local gangs, the Renegades walked straight into four heavily borged Maelstrom fanatics stripping a courier van beside the public Dataterm.',
+    loreUnlocks: ['gang_maelstrom'],
+  },
+  {
+    id: 'ep9_baystate_gang_index',
+    levelId: 'act2_baystate_arrival',
+    order: 4,
+    shortTitle: 'Dataterm Gang Index — Interview Joytoys for Princess',
+    title: '4. Public Dataterm — Princess’s Gang & Medical Center Lead',
+    detail:
+      'Indexing Baystate City’s five major gangs ruled out Maelstrom, the Bozos, Tyger Claws, and the Weng Fang Tong. Only Princess’s Gang seemed halfway reasonable—and since Princess runs the city’s sex industry, interviewing Joytoys in Medical Center is the cleanest way to earn an introduction.',
+    loreUnlocks: ['gang_bozos', 'gang_tyger_claws', 'gang_weng_fang_tong', 'gang_princess'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -691,6 +733,48 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Baystate City (World’s First Megacity)',
     summary:
       'A colossal east-coast sprawl swallowing Massachusetts from the Atlantic docks of East Marina and New Harbor’s self-contained Megatower out to the western Badlands. Home to NanoDigital’s global headquarters at the center of Corporate Centre, dense skyscraper medical blocks, decaying Old Boston, and Little China’s pre-corporate pedestrian alleys.',
+  },
+  {
+    id: 'gang_maelstrom',
+    category: 'faction',
+    title: 'Maelstrom (Baystate Borg Fanatics)',
+    summary:
+      'Hyper-augmented industrial cyber-gang infamous for ripping out their own faces for red multi-optic sensor arrays, hijacking corporate shipments, and flirting openly with cyberpsychosis.',
+  },
+  {
+    id: 'gang_bozos',
+    category: 'faction',
+    title: 'The Bozos (Biosculpted Prank Killers)',
+    summary:
+      'A deeply unhinged biosculpted clown gang haunting Baystate’s alleys and transit corridors. Their idea of a street prank runs straight through acid seltzers, booby-trapped payphones, and lethal ambushes.',
+  },
+  {
+    id: 'gang_tyger_claws',
+    category: 'faction',
+    title: 'Tyger Claws (Japantown Syndicate)',
+    summary:
+      'A territorial, razor-disciplined street syndicate running clubs, protection rackets, and neon bike crews across Japantown. High-end hardware, zero patience for outsiders.',
+  },
+  {
+    id: 'gang_weng_fang_tong',
+    category: 'faction',
+    title: 'Weng Fang Tong (Little China Cartel)',
+    summary:
+      'A ruthless organized crime cartel entrenched in Little China’s gambling dens, loan-sharking rings, and coercive trafficking joints—locked in a bitter turf struggle over the district.',
+  },
+  {
+    id: 'gang_princess',
+    category: 'faction',
+    title: 'Princess’s Gang',
+    summary:
+      'Led by the sharp-tongued street boss Princess, this fast-growing crew protects sex workers across Baystate City, hates corporations, and recently planted an outpost in Little China’s Hong Kong Market. Ruthless if crossed—but far saner than the rest of the street.',
+  },
+  {
+    id: 'dexter_deshawn',
+    category: 'person',
+    title: 'Dexter DeShawn (Baystate Fixer)',
+    summary:
+      'A smooth-talking, heavyweight fixer recently returned to Baystate City after time off the grid. Well-connected across black-market networks from Massachusetts to Paris’s La Pitt, always hunting hungry crews for high-payout corporate gigs.',
   },
 ];
 

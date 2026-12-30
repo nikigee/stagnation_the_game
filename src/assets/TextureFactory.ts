@@ -2454,6 +2454,286 @@ export class TextureFactory {
         ctx.fillRect(8, y, w - 16, 8);
       }
     });
+
+    // ================= EPISODE 9 (ACT II): BAYSTATE CITY — EAST MARINA CONCOURSE =================
+    createCanvasTex(scene, 'tile_baystate_asphalt', 96, 96, (ctx, w, h) => {
+      ctx.fillStyle = '#0a0d16';
+      ctx.fillRect(0, 0, w, h);
+      // Rain-slick reflective wet sheen streaks (Night City cyan & magenta bounce)
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.045)';
+      ctx.fillRect(0, 14, w, 14);
+      ctx.fillStyle = 'rgba(244, 63, 142, 0.045)';
+      ctx.fillRect(0, 56, w, 16);
+      // Fine wet asphalt grit
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      for (let i = 0; i < 18; i++) {
+        ctx.fillRect((i * 29) % w, (i * 43) % h, 2, 2);
+      }
+      // Subtle road lane seam
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    });
+
+    createCanvasTex(scene, 'tile_baystate_pier', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+      ctx.fillRect(6, 6, w - 12, 10);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.06)';
+      ctx.fillRect(6, h - 12, w - 12, 4);
+    });
+
+    createCanvasTex(scene, 'tile_baystate_sidewalk', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#151b2c';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#26324d';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.05)';
+      ctx.fillRect(4, 4, w - 8, 3);
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.04)';
+      ctx.fillRect(4, h - 8, w - 8, 3);
+    });
+
+    createCanvasTex(scene, 'char_maelstrom_gunner', 40, 40, (ctx) => {
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 11, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Matte-black leather + exposed chrome shoulder plates
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.ellipse(20, 20, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff2a4b';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(14, 9, 10, 4);
+      ctx.fillRect(14, 27, 10, 4);
+      // Chrome face-plate + glowing red multi-optic cluster
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(21, 20, 5.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(22, 16, 4.5, 2.2);
+      ctx.fillRect(22, 19.2, 4.5, 2.2);
+      ctx.fillRect(22, 22.2, 4, 2);
+      // Compact SMG barrel
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(24, 23, 12, 3);
+    });
+
+    createCanvasTex(scene, 'char_maelstrom_psycho', 44, 44, (ctx) => {
+      // Hulking chrome-mangled Maelstrom borg
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
+      ctx.beginPath();
+      ctx.ellipse(22, 24, 13, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#27272a';
+      ctx.beginPath();
+      ctx.ellipse(22, 22, 12, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff5a1f';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      // Heavy chrome pauldrons
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(14, 8, 13, 5);
+      ctx.fillRect(14, 31, 13, 5);
+      // Borg headplate with blazing crimson optical cluster
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(23, 22, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(24, 17, 5, 3);
+      ctx.fillRect(24, 21, 5, 3);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(25, 24.5, 3.5, 2);
+      // Heavy street shotgun barrel
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(26, 25, 14, 4);
+    });
+
+    createCanvasTex(scene, 'char_street_vendor', 40, 40, (ctx) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.36)';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.ellipse(20, 20, 9.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#f1c29b';
+      ctx.beginPath();
+      ctx.arc(21, 20, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(18, 15, 7, 3);
+    });
+
+    createCanvasTex(scene, 'char_street_runner', 40, 40, (ctx) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.ellipse(20, 20, 9.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#d4b499';
+      ctx.beginPath();
+      ctx.arc(21, 20, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(22, 17, 4, 6);
+    });
+
+    createCanvasTex(scene, 'prop_vtol_landed', 196, 120, (ctx, w, h) => {
+      // Twin wings & rear tail fins
+      ctx.fillStyle = '#162033';
+      ctx.fillRect(68, 6, 48, h - 12);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(68, 6, 48, h - 12);
+      // Twin cooling turbine nacelles
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(64, 4, 52, 16);
+      ctx.fillRect(64, h - 20, 52, 16);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(64, 4, 52, 16);
+      ctx.strokeRect(64, h - 20, 52, 16);
+      // Main smuggler VTOL hull
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(22, 28, w - 52, h - 56);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(22, 28, w - 52, h - 56);
+      // Tapered nose canopy
+      ctx.fillStyle = '#0f2942';
+      ctx.beginPath();
+      ctx.moveTo(w - 30, 32);
+      ctx.lineTo(w - 6, h / 2);
+      ctx.lineTo(w - 30, h - 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.stroke();
+      // Lowered rear cargo ramp
+      ctx.fillStyle = '#293548';
+      ctx.fillRect(4, 38, 18, h - 76);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.fillRect(8, 42, 10, 6);
+      ctx.fillRect(8, h - 48, 10, 6);
+    });
+
+    createCanvasTex(scene, 'prop_baystate_dataterm', 50, 58, (ctx, w, h) => {
+      // Kiosk base & glowing cyber terminal pedestal
+      ctx.fillStyle = '#090f1d';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      // Bright holographic screen face
+      ctx.fillStyle = '#0c2742';
+      ctx.fillRect(10, 10, w - 20, 26);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(13, 14, 20, 3);
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(13, 20, 15, 3);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(13, 26, 22, 3);
+      // Input pad & card slot
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(10, 40, w - 20, 10);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(14, 43, 12, 4);
+    });
+
+    createCanvasTex(scene, 'prop_noodle_stand', 124, 54, (ctx, w, h) => {
+      // Glowing Baystate street noodle booth
+      ctx.fillStyle = '#1b1026';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Awning stripes
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(6, 6, w - 12, 18);
+      ctx.fillStyle = '#fb923c';
+      for (let x = 10; x < w - 14; x += 22) {
+        ctx.fillRect(x, 6, 10, 18);
+      }
+      // Serving counter & warm bowls
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(8, 28, w - 16, 18);
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.arc(32, 37, 5, 0, Math.PI * 2);
+      ctx.arc(62, 37, 5, 0, Math.PI * 2);
+      ctx.arc(92, 37, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    createCanvasTex(scene, 'prop_cargo_van', 116, 58, (ctx, w, h) => {
+      // Hijacked Baystate courier van
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(4, 6, w - 8, h - 12);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 6, w - 8, h - 12);
+      // Roof ribs
+      ctx.fillStyle = '#293548';
+      ctx.fillRect(14, 12, 62, h - 24);
+      // Windshield
+      ctx.fillStyle = '#0f2942';
+      ctx.fillRect(82, 12, 20, h - 24);
+      // Flashing red/amber hazard corner lights
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(4, 10, 5, 9);
+      ctx.fillRect(4, h - 19, 5, 9);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(w - 9, 10, 5, 9);
+      ctx.fillRect(w - 9, h - 19, 5, 9);
+    });
+
+    createCanvasTex(scene, 'prop_container_cyan', 124, 52, (ctx, w, h) => {
+      ctx.fillStyle = '#0d2238';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      for (let x = 10; x < w - 12; x += 14) {
+        ctx.fillRect(x, 6, 5, h - 12);
+      }
+    });
+
+    createCanvasTex(scene, 'prop_container_magenta', 124, 52, (ctx, w, h) => {
+      ctx.fillStyle = '#271029';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#f43f8e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = 'rgba(244, 63, 142, 0.16)';
+      for (let x = 10; x < w - 12; x += 14) {
+        ctx.fillRect(x, 6, 5, h - 12);
+      }
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

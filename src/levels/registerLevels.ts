@@ -15,6 +15,8 @@ import { NOTRE_DAME_LEVEL_DEFINITION } from './notreDame/notreDameMapData';
 import { NotreDameController } from './notreDame/NotreDameController';
 import { ATLANTIC_CROSSING_LEVEL_DEFINITION } from './atlanticCrossing/atlanticCrossingMapData';
 import { AtlanticCrossingController } from './atlanticCrossing/AtlanticCrossingController';
+import { BAYSTATE_ARRIVAL_LEVEL_DEFINITION } from './baystateArrival/baystateArrivalMapData';
+import { BaystateArrivalController } from './baystateArrival/BaystateArrivalController';
 
 let registered = false;
 
@@ -60,5 +62,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: ATLANTIC_CROSSING_LEVEL_DEFINITION,
     createController: (host) => new AtlanticCrossingController(host),
+  });
+
+  levelRegistry.register({
+    definition: BAYSTATE_ARRIVAL_LEVEL_DEFINITION,
+    createController: (host) => new BaystateArrivalController(host),
   });
 }

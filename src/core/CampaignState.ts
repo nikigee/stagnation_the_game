@@ -27,6 +27,7 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_eiffel_tower: 'eiffel_restaurant',
   act1_notre_dame: 'notre_dame_plaza',
   act2_atlantic_crossing: 'vtol_cabin',
+  act2_baystate_arrival: 'east_marina_concourse',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -71,9 +72,22 @@ export function createInitialSaveData(
       status: 'injured',
       note: 'Bandaged after C208’s katana wound inside Notre Dame—stiff, guarded, and masking a low mood.',
     };
+  } else if (levelId === 'act2_baystate_arrival') {
+    party.kostika = {
+      id: 'kostika',
+      status: 'absent',
+      note: 'Left behind in Paris after the Notre Dame crisis.',
+    };
+    party.houston = {
+      id: 'houston',
+      status: 'active',
+      note: 'Still stiff beneath fresh bandages after Notre Dame, scanning Baystate City’s streets with quiet tension.',
+    };
   }
   const isLateAct1OrAct2Direct =
-    levelId === 'act1_notre_dame' || levelId === 'act2_atlantic_crossing';
+    levelId === 'act1_notre_dame' ||
+    levelId === 'act2_atlantic_crossing' ||
+    levelId === 'act2_baystate_arrival';
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
@@ -88,9 +102,15 @@ export function createInitialSaveData(
       'act1_eiffel_tower',
       'act1_notre_dame',
       'act2_atlantic_crossing',
+      'act2_baystate_arrival',
     ],
     completedLevels: [],
-    flags: levelId === 'act2_atlantic_crossing' ? { 'notreDame.mitchLost': true } : {},
+    flags:
+      levelId === 'act2_atlantic_crossing'
+        ? { 'notreDame.mitchLost': true }
+        : levelId === 'act2_baystate_arrival'
+          ? { 'notreDame.mitchLost': true, 'ep8.completed': true }
+          : {},
     evidence: [],
     lore: defaultLore,
     player: {

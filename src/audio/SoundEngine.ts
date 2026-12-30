@@ -732,6 +732,38 @@ export class SoundEngine {
             const notes = [220.0, 261.63, 246.94, 196.0];
             this.tone(notes[Math.floor(this.step / 16) % notes.length], 'sine', 0.65, 0.016, 900, 'music');
           }
+        } else if (this.mode === 'baystate_streets') {
+          // Night-City synthwave pulse: driving minor-key arpeggio + sub-bass + glittering neon chords
+          const bassLine = [65.41, 65.41, 77.78, 65.41, 51.91, 51.91, 58.27, 48.99];
+          if (this.step % 2 === 0) {
+            const bf = bassLine[Math.floor(this.step / 4) % bassLine.length];
+            this.tone(bf, 'sawtooth', 0.14, 0.068, 460, 'music');
+          }
+          if (this.step % 16 === 0) {
+            const neonPads = [
+              [130.81, 155.56, 196.0, 233.08], // Cm7
+              [103.83, 130.81, 155.56, 196.0], // Abmaj7
+              [116.54, 146.83, 174.61, 233.08], // Bbadd9
+              [98.0, 123.47, 146.83, 196.0],   // G7sus / dark turnaround
+            ];
+            const chord = neonPads[Math.floor(this.step / 16) % neonPads.length];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 1.85, 0.026, 820, 'music');
+            }
+          }
+          if (this.step % 4 === 2) {
+            const arp = [261.63, 311.13, 392.0, 466.16, 392.0, 311.13, 293.66, 233.08];
+            this.tone(
+              arp[Math.floor(this.step / 4) % arp.length],
+              'triangle',
+              0.24,
+              0.028,
+              1500,
+              'music',
+            );
+          }
+          if (this.step % 8 === 0) this.kick(now);
+          if (this.step % 8 === 4) this.noise(0.045, 2200, 0.032, 'music');
         }
 
         this.step++;
