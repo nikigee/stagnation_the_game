@@ -8,6 +8,7 @@ export type LevelId =
   | 'act1_la_pitt'
   | 'act1_eiffel_tower'
   | 'act1_notre_dame'
+  | 'act2_atlantic_crossing'
   | 'act2_kuroshita_heist'
   | 'act2_little_china'
   | 'act2_nanodigital_hq'
@@ -113,7 +114,8 @@ export type MusicMode =
   | 'notre_dame_siege'
   | 'boss_vercingetorix'
   | 'c208_pursuit'
-  | 'baystate_map';
+  | 'baystate_map'
+  | 'vtol_crossing';
 
 export interface WeaponSpec {
   id: WeaponId;

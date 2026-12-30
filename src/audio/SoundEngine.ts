@@ -710,6 +710,28 @@ export class SoundEngine {
             // Subtle distant holomap sonar ping
             this.tone(783.99, 'sine', 0.35, 0.014, 1800, 'music');
           }
+        } else if (this.mode === 'vtol_crossing') {
+          // Midnight Atlantic VTOL cabin camp ambience: warm twin-turbine sub-hum + mellow nocturnal synth pads
+          if (this.step % 16 === 0) {
+            const cabinChords = [
+              [55.0, 82.41, 130.81, 164.81],   // Am9 warm nocturnal
+              [48.99, 73.42, 123.47, 146.83],  // G6 drift
+              [43.65, 65.41, 110.0, 130.81],   // Fmaj7 melancholy
+              [41.2, 65.41, 98.0, 123.47],     // Em7 resolve
+            ];
+            const chord = cabinChords[Math.floor(this.step / 16) % cabinChords.length];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 2.3, 0.032, 380, 'music');
+            }
+          }
+          if (this.step % 4 === 0) {
+            // Steady twin-engine turbine thrum through fuselage bulkhead
+            this.tone(55.0, 'sine', 0.56, 0.048, 190, 'music');
+          }
+          if (this.step % 16 === 8) {
+            const notes = [220.0, 261.63, 246.94, 196.0];
+            this.tone(notes[Math.floor(this.step / 16) % notes.length], 'sine', 0.65, 0.016, 900, 'music');
+          }
         }
 
         this.step++;

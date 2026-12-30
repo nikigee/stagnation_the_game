@@ -2285,6 +2285,175 @@ export class TextureFactory {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(66, 9, 16, h - 18);
     });
+
+    // ================= EPISODE 8 (ACT II OPENER): ATLANTIC VTOL CABIN =================
+    createCanvasTex(scene, 'tile_atlantic_clouds', 128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#040711';
+      ctx.fillRect(0, 0, w, h);
+      // Subtle atmospheric night-sky wind strata (no repetitive oval polka-dots)
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(15, 29, 58, 0.14)');
+      grad.addColorStop(0.5, 'rgba(4, 7, 17, 0)');
+      grad.addColorStop(1, 'rgba(15, 29, 58, 0.14)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Sparse high-altitude starlight glints
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.18)';
+      ctx.fillRect(22, 18, 1.5, 1.5);
+      ctx.fillRect(102, 54, 1.5, 1.5);
+      ctx.fillRect(58, 112, 1.5, 1.5);
+    });
+
+    createCanvasTex(scene, 'tile_vtol_deck', 64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#121826';
+      ctx.fillRect(0, 0, w, h);
+      // Riveted aerospace deck plates
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = '#1a2335';
+      ctx.fillRect(4, 4, w - 8, h - 8);
+      // Subtle floor tread ribs
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+      for (let y = 10; y < h - 8; y += 10) {
+        ctx.fillRect(8, y, w - 16, 2);
+      }
+      // Corner rivets
+      ctx.fillStyle = '#334155';
+      for (const [rx, ry] of [
+        [6, 6],
+        [w - 8, 6],
+        [6, h - 8],
+        [w - 8, h - 8],
+      ]) {
+        ctx.fillRect(rx, ry, 2, 2);
+      }
+    });
+
+    createCanvasTex(scene, 'char_rich', 40, 40, (ctx) => {
+      // Air-Rich: shearling-collar brown aviator jacket, pilot goggles on dark hair
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(20, 22, 11, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.ellipse(20, 20, 10, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Shearling collar
+      ctx.fillStyle = '#e7d5b8';
+      ctx.beginPath();
+      ctx.arc(20, 20, 8, 0, Math.PI * 2);
+      ctx.fill();
+      // Head & aviator goggles
+      ctx.fillStyle = '#f1c29b';
+      ctx.beginPath();
+      ctx.arc(21, 20, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#291d14';
+      ctx.beginPath();
+      ctx.arc(19.5, 20, 6, Math.PI * 0.45, Math.PI * 1.55);
+      ctx.fill();
+      // Flight goggles pushed up on forehead
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(21, 15.5, 3.5, 3.2);
+      ctx.fillRect(21, 21.3, 3.5, 3.2);
+    });
+
+    createCanvasTex(scene, 'prop_cockpit_console', 46, 150, (ctx, w, h) => {
+      ctx.fillStyle = '#0a0f1c';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Glowing holographic flight radar & engine gauges
+      ctx.fillStyle = '#0f2942';
+      ctx.fillRect(8, 12, 30, 36);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(12, 20, 22, 3);
+      ctx.fillRect(12, 28, 16, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(8, 56, 30, 38);
+      ctx.strokeStyle = '#33ff88';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(23, 75, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(10, 106, 12, 8);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(26, 106, 10, 8);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(10, 122, 26, 10);
+    });
+
+    createCanvasTex(scene, 'prop_vtol_bench', 96, 30, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Padded jumpseat ribs
+      ctx.fillStyle = '#293548';
+      for (let x = 8; x < w - 12; x += 28) {
+        ctx.fillRect(x, 6, 22, h - 12);
+      }
+      // Harness straps
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(17, 6, 3, h - 12);
+      ctx.fillRect(45, 6, 3, h - 12);
+      ctx.fillRect(73, 6, 3, h - 12);
+    });
+
+    createCanvasTex(scene, 'prop_med_locker', 68, 34, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#33ff88';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Medical cross & gear bay compartments
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(8, 7, 24, h - 14);
+      ctx.fillStyle = '#33ff88';
+      ctx.fillRect(18, 10, 4, 14);
+      ctx.fillRect(13, 15, 14, 4);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(38, 7, 22, h - 14);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(42, 14, 14, 5);
+    });
+
+    createCanvasTex(scene, 'prop_codec_pack', 44, 34, (ctx) => {
+      // Canvas tactical rucksack + silent dark Codec handset with tiny crimson no-carrier LED
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(4, 5, 24, 24);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(4, 5, 24, 24);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(28, 10, 12, 16);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(28, 10, 12, 16);
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(32, 13, 4, 3);
+    });
+
+    createCanvasTex(scene, 'prop_cargo_ramp', 36, 176, (ctx, w, h) => {
+      ctx.fillStyle = '#172030';
+      ctx.fillRect(2, 2, w - 4, h - 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      // Yellow/black industrial ramp chevron stripes
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+      for (let y = 10; y < h - 12; y += 20) {
+        ctx.fillRect(8, y, w - 16, 8);
+      }
+    });
   }
 
   private static generateVfx(scene: Phaser.Scene): void {

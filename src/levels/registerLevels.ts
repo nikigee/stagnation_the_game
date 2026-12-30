@@ -13,6 +13,8 @@ import { EIFFEL_LEVEL_DEFINITION } from './eiffelTower/eiffelMapData';
 import { EiffelTowerController } from './eiffelTower/EiffelTowerController';
 import { NOTRE_DAME_LEVEL_DEFINITION } from './notreDame/notreDameMapData';
 import { NotreDameController } from './notreDame/NotreDameController';
+import { ATLANTIC_CROSSING_LEVEL_DEFINITION } from './atlanticCrossing/atlanticCrossingMapData';
+import { AtlanticCrossingController } from './atlanticCrossing/AtlanticCrossingController';
 
 let registered = false;
 
@@ -53,5 +55,10 @@ export function registerAllLevels(): void {
   levelRegistry.register({
     definition: NOTRE_DAME_LEVEL_DEFINITION,
     createController: (host) => new NotreDameController(host),
+  });
+
+  levelRegistry.register({
+    definition: ATLANTIC_CROSSING_LEVEL_DEFINITION,
+    createController: (host) => new AtlanticCrossingController(host),
   });
 }

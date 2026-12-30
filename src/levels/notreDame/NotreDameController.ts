@@ -934,7 +934,8 @@ export class NotreDameController implements LevelController {
       shotsFired: stats.shotsFired,
       restarts: stats.restarts,
       eurocredits: state.getCredits(),
-      nextLevelLabel: 'END OF ACT I — ACT II: BAYSTATE CITY (COMING NEXT)',
+      nextLevelId: 'act2_atlantic_crossing',
+      nextLevelLabel: 'CONTINUE → ACT II, EP. 08: ACROSS THE ATLANTIC',
     };
   }
 

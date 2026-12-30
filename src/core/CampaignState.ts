@@ -26,6 +26,7 @@ const DEFAULT_ZONES: Partial<Record<LevelId, string>> = {
   act1_la_pitt: 'la_pitt_surface',
   act1_eiffel_tower: 'eiffel_restaurant',
   act1_notre_dame: 'notre_dame_plaza',
+  act2_atlantic_crossing: 'vtol_cabin',
 };
 
 const KOSTIKA_ARREST_NOTE =
@@ -59,8 +60,20 @@ export function createInitialSaveData(
       status: 'absent',
       note: KOSTIKA_FOREIGNLEGION_NOTE,
     };
+  } else if (levelId === 'act2_atlantic_crossing') {
+    party.kostika = {
+      id: 'kostika',
+      status: 'absent',
+      note: 'Left behind in Paris after the Notre Dame crisis.',
+    };
+    party.houston = {
+      id: 'houston',
+      status: 'injured',
+      note: 'Bandaged after C208’s katana wound inside Notre Dame—stiff, guarded, and masking a low mood.',
+    };
   }
-  const isNotreDameDirect = levelId === 'act1_notre_dame';
+  const isLateAct1OrAct2Direct =
+    levelId === 'act1_notre_dame' || levelId === 'act2_atlantic_crossing';
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
@@ -74,9 +87,10 @@ export function createInitialSaveData(
       'act1_la_pitt',
       'act1_eiffel_tower',
       'act1_notre_dame',
+      'act2_atlantic_crossing',
     ],
     completedLevels: [],
-    flags: {},
+    flags: levelId === 'act2_atlantic_crossing' ? { 'notreDame.mitchLost': true } : {},
     evidence: [],
     lore: defaultLore,
     player: {
@@ -86,16 +100,16 @@ export function createInitialSaveData(
       ammo: {
         pistol_9mm: 12,
         combat_knife: 0,
-        ens_shotgun: isNotreDameDirect ? 6 : 0,
-        smg_tech_assault: isNotreDameDirect ? 25 : 0,
-        rifle_fn_ral: isNotreDameDirect ? 20 : 0,
+        ens_shotgun: isLateAct1OrAct2Direct ? 6 : 0,
+        smg_tech_assault: isLateAct1OrAct2Direct ? 25 : 0,
+        rifle_fn_ral: isLateAct1OrAct2Direct ? 20 : 0,
         rail_carbine_m88: 0,
       },
-      unlockedWeapons: isNotreDameDirect
+      unlockedWeapons: isLateAct1OrAct2Direct
         ? ['pistol_9mm', 'combat_knife', 'ens_shotgun', 'smg_tech_assault', 'rifle_fn_ral']
         : ['pistol_9mm', 'combat_knife'],
-      stims: isNotreDameDirect ? 3 : 2,
-      eurocredits: levelId === 'act1_la_pitt' ? 2250 : isNotreDameDirect ? 1200 : 250,
+      stims: isLateAct1OrAct2Direct ? 3 : 2,
+      eurocredits: levelId === 'act1_la_pitt' ? 2250 : isLateAct1OrAct2Direct ? 1200 : 250,
     },
     party,
     stats: {
@@ -134,6 +148,7 @@ export class CampaignState implements CampaignStateReader {
       'act1_la_pitt',
       'act1_eiffel_tower',
       'act1_notre_dame',
+      'act2_atlantic_crossing',
     ] as LevelId[]) {
       if (!this.data.unlockedLevels.includes(id)) {
         this.data.unlockedLevels.push(id);
@@ -211,6 +226,17 @@ export class CampaignState implements CampaignStateReader {
         id: 'kostika',
         status: 'absent',
         note: KOSTIKA_FOREIGNLEGION_NOTE,
+      };
+    } else if (nextLevelId === 'act2_atlantic_crossing') {
+      this.data.party.kostika = {
+        id: 'kostika',
+        status: 'absent',
+        note: 'Left behind in Paris after the Notre Dame crisis.',
+      };
+      this.data.party.houston = {
+        id: 'houston',
+        status: 'injured',
+        note: 'Bandaged after C208’s katana wound inside Notre Dame—stiff, guarded, and masking a low mood.',
       };
     } else if (nextLevelId === 'act1_notre_dame') {
       const existingNote = this.data.party.kostika?.note;

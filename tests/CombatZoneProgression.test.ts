@@ -529,7 +529,7 @@ describe('Episode 4: State of Emergency & Eastern Combat Zone', () => {
     }
 
     const mainMenuSrc = fs.readFileSync(path.join(rootDir, 'src/ui/MainMenuUI.ts'), 'utf8');
-    expect(mainMenuSrc).toContain('ACT I COMPLETE (EP. 1 – EP. 7 PLAYABLE)');
+    expect(mainMenuSrc).toContain('EP. 1 – EP. 8 PLAYABLE (ACT II BEGINS)');
     expect(mainMenuSrc).toContain("c.status === 'playable'");
   });
 

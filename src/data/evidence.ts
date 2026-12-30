@@ -320,6 +320,46 @@ export const EVIDENCE_LIST: EvidenceItem[] = [
       'As Notre Dame burned and ForeignLegion AVs claimed credit, the encrypted chat client inside Skye’s virus flared online. Netrunner Hades confirmed NanoDigital is behind PROJECT: Athena and C208—warning that the crew is now hunted forever unless they find her in Baystate City, prompting Pliskin to call Air-Rich for covert passage across the Atlantic.',
     loreUnlocks: ['hades_extraction_pact'],
   },
+
+  // ================= ACT II, EPISODE 8 — ACROSS THE ATLANTIC (VTOL) =================
+  {
+    id: 'ep8_marcus_crew',
+    levelId: 'act2_atlantic_crossing',
+    order: 1,
+    shortTitle: 'Marcus — Neo-Jacobins in Exile & Murals',
+    title: '1. Marcus — Neo-Jacobins in Germany & Leaving Paris Behind',
+    detail:
+      'Aboard Rich’s VTOL, Marcus opened up about his muralist roots and the fallout from Paris: his Neo-Jacobin “amis” had to flee to Germany with Elise’s grandmother, and Dominique was picked up by EU authorities before making parole. Mitch’s death cracked Marcus’s black-and-white view of authority—locking all his anger onto PROJECT: Athena instead.',
+    loreUnlocks: ['neo_jacobins_exile'],
+  },
+  {
+    id: 'ep8_houston_silence',
+    levelId: 'act2_atlantic_crossing',
+    order: 2,
+    shortTitle: 'Houston — Quiet Stoicism Over the Atlantic',
+    title: '2. Houston — Bandaged Rib, Cold Control & Unspoken Weight',
+    detail:
+      'Nursing a bandaged torso from C208’s blade inside Notre Dame, Houston sat stiffly apart in the cargo bay—quiet, offbeat, and masking whatever weighed on him behind clipped composure and dry deflections.',
+  },
+  {
+    id: 'ep8_skye_virus_ocean',
+    levelId: 'act2_atlantic_crossing',
+    order: 3,
+    shortTitle: 'Skye — Quiet Over Open Ocean & No-Poz',
+    title: '3. Skye — Virus Hum Easing Over Open Water',
+    detail:
+      'Tucked quietly in the rear of the VTOL with headphones half-off, Skye noted Damian’s unstable virus buzzed slightly quieter far from city networks—though they’ll need fresh Neuropozyne soon once boots hit Baystate City.',
+  },
+  {
+    id: 'ep8_baystate_approach',
+    levelId: 'act2_atlantic_crossing',
+    order: 4,
+    shortTitle: 'Air-Rich — Baystate City Smuggling Approach',
+    title: '4. Air-Rich — Dropping Under Radar into Baystate City',
+    detail:
+      'Banking low beneath Atlantic cloud cover, Air-Rich outlined the target ahead: Baystate City—the world’s first megacity, swallowing the length of Massachusetts from the Atlantic coast to the Badlands—and a quiet nocturnal approach toward East Marina.',
+    loreUnlocks: ['baystate_city_megacity'],
+  },
 ];
 
 export const EVIDENCE_BY_ID: Record<string, EvidenceItem> = Object.fromEntries(
@@ -637,6 +677,20 @@ export const LORE_ENTRIES: LoreEntry[] = [
     title: 'Hades [ONLINE] — Baystate City Summons',
     summary:
       'Breaking silence through the chat window embedded inside Skye’s virus minutes after Notre Dame burned, netrunner Hades revealed NanoDigital is behind PROJECT: Athena and challenged the hunted Renegades to find her in Baystate City—leaving Pliskin to call Air-Rich for a no-questions-asked flight across the Atlantic.',
+  },
+  {
+    id: 'neo_jacobins_exile',
+    category: 'faction',
+    title: 'The Neo-Jacobins (Marcus’s Paris Crew)',
+    summary:
+      'A tight-knit Paris street gang formed by Marcus and his “amis” (Elise, Dominique, Jean, Ralph, Guy, and Louie)—originally funding petty rebellion by salvaging discarded implants. Caught in the EU crackdown after Notre Dame, the crew fled to Germany to lay low with Elise’s grandmother while Dominique remains out on parole.',
+  },
+  {
+    id: 'baystate_city_megacity',
+    category: 'location',
+    title: 'Baystate City (World’s First Megacity)',
+    summary:
+      'A colossal east-coast sprawl swallowing Massachusetts from the Atlantic docks of East Marina and New Harbor’s self-contained Megatower out to the western Badlands. Home to NanoDigital’s global headquarters at the center of Corporate Centre, dense skyscraper medical blocks, decaying Old Boston, and Little China’s pre-corporate pedestrian alleys.',
   },
 ];
 
