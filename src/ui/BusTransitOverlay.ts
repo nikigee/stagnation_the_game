@@ -62,12 +62,18 @@ export class BusTransitOverlay {
   private animFrame: number | null = null;
   private banterIdx = 0;
   private active = false;
+  private readyToDismiss = false;
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('div');
     this.root.className = 'bus-transit-overlay hidden';
     parent.appendChild(this.root);
     this.bindKeys();
+    this.root.addEventListener('click', (e) => {
+      if (!this.active || !this.readyToDismiss) return;
+      if ((e.target as HTMLElement)?.closest('#btn-bus-skip')) return;
+      this.finish();
+    });
   }
 
   isActive(): boolean {
@@ -142,7 +148,7 @@ export class BusTransitOverlay {
         </div>
 
         <button type="button" class="bus-skip-btn" id="btn-bus-skip">
-          [SPACE / CLICK] ARRIVE NOW ▶
+          PRESS ANY KEY / CLICK TO CONTINUE ▶
         </button>
       </div>
     `;
@@ -171,17 +177,11 @@ export class BusTransitOverlay {
       this.finish();
     });
 
-    this.root.addEventListener(
-      'click',
-      (e) => {
-        if ((e.target as HTMLElement)?.closest('#btn-bus-skip')) return;
-        this.finish();
-      },
-      { once: true },
-    );
-
-    // Auto-finish after 4.6 seconds if player sits back and watches the bus ride
-    this.timer = window.setTimeout(() => this.finish(), 4600);
+    // Wait for any key or click (short debounce avoids swallowing the launch click/key)
+    this.readyToDismiss = false;
+    this.timer = window.setTimeout(() => {
+      this.readyToDismiss = true;
+    }, 250);
   }
 
   finish(): void {
@@ -193,6 +193,7 @@ export class BusTransitOverlay {
 
   private cleanup(): void {
     this.active = false;
+    this.readyToDismiss = false;
     this.onFinish = null;
     if (this.timer !== null) {
       window.clearTimeout(this.timer);
@@ -207,12 +208,10 @@ export class BusTransitOverlay {
 
   private bindKeys(): void {
     window.addEventListener('keydown', (e) => {
-      if (!this.active) return;
-      const key = e.key.toLowerCase();
-      if (key === ' ' || key === 'enter' || key === 'e' || key === 'escape') {
-        e.preventDefault();
-        this.finish();
-      }
+      if (!this.active || !this.readyToDismiss) return;
+      if (e.repeat) return;
+      e.preventDefault();
+      this.finish();
     });
   }
 }
