@@ -684,6 +684,32 @@ export class SoundEngine {
           if (this.step % 2 === 1) this.noise(0.03, 6200, 0.045, 'music');
           const bladeArp = [392, 415.3, 587.33, 415.3, 392, 622.25, 587.33, 415.3];
           this.tone(bladeArp[this.step % bladeArp.length], 'square', 0.065, 0.05, 2800, 'music');
+        } else if (this.mode === 'baystate_map') {
+          // Calm, hypnotic tactical holomap dark-synth ambience (deep sub pads + soft radar sonar pings)
+          if (this.step % 16 === 0) {
+            const pads = [
+              [65.41, 98.0, 155.56],    // Cm9 dark shimmer
+              [58.27, 87.31, 138.59],   // Bbm6
+              [51.91, 77.78, 123.47],   // Abmaj7
+              [61.74, 92.5, 146.83],    // Bdim/G7 tension
+            ];
+            const chord = pads[Math.floor(this.step / 16) % pads.length];
+            for (const f of chord) {
+              this.tone(f, 'triangle', 2.2, 0.036, 520, 'music');
+            }
+          }
+          if (this.step % 8 === 0) {
+            const bass = [65.41, 65.41, 58.27, 51.91];
+            this.tone(bass[Math.floor(this.step / 8) % bass.length], 'sine', 0.55, 0.055, 340, 'music');
+          }
+          if (this.step % 16 === 6) {
+            const arp = [392.0, 466.16, 523.25, 311.13];
+            this.tone(arp[Math.floor(this.step / 16) % arp.length], 'sine', 0.45, 0.018, 1400, 'music');
+          }
+          if (this.step % 32 === 22) {
+            // Subtle distant holomap sonar ping
+            this.tone(783.99, 'sine', 0.35, 0.014, 1800, 'music');
+          }
         }
 
         this.step++;
@@ -1044,6 +1070,15 @@ export class SoundEngine {
         this.tone(784, 'square', 0.055, 0.11, 2400);
         window.setTimeout(() => this.tone(1046.5, 'square', 0.055, 0.11, 2600), 65);
         window.setTimeout(() => this.tone(1567.98, 'triangle', 0.14, 0.14, 3400), 130);
+        break;
+      case 'map_hover':
+        // Crisp low-volume tactical sector hover tick
+        this.tone(1120, 'sine', 0.032, 0.045, 2600);
+        break;
+      case 'map_zoom':
+        // Soft holomap optic lens shift hum
+        this.tone(520, 'triangle', 0.048, 0.055, 1600);
+        window.setTimeout(() => this.tone(680, 'sine', 0.04, 0.04, 1900), 28);
         break;
     }
   }

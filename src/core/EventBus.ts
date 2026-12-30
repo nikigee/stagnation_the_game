@@ -49,6 +49,14 @@ export interface GameEvents {
   'modal:open': { id: ModalId; data?: VictorySummaryData };
   'modal:close': { id?: ModalId };
   'modal:toggle': { id: ModalId };
+  'map:open': { debugPreview?: boolean; returnMusicMode?: MusicMode };
+  'map:close': void;
+  'map:travel': {
+    pinId: string;
+    pinType: 'main_mission' | 'side_gig' | 'bunker';
+    districtId: string;
+    targetLevelId?: LevelId;
+  };
   'cutscene:active': { active: boolean };
   'audio:mode': { mode: MusicMode };
   'audio:rain': { level: number };

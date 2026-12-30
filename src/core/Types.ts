@@ -89,7 +89,9 @@ export type SfxName =
   | 'katana_slash'
   | 'codec_static'
   | 'jet_flyby'
-  | 'console_hack';
+  | 'console_hack'
+  | 'map_hover'
+  | 'map_zoom';
 
 export type MusicMode =
   | 'menu'
@@ -110,7 +112,8 @@ export type MusicMode =
   | 'conspiracy_debrief'
   | 'notre_dame_siege'
   | 'boss_vercingetorix'
-  | 'c208_pursuit';
+  | 'c208_pursuit'
+  | 'baystate_map';
 
 export interface WeaponSpec {
   id: WeaponId;

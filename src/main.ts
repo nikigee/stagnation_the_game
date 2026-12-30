@@ -210,10 +210,21 @@ function bootstrap(): void {
     game.scene.start('LevelScene', { levelId: nextLevelId, fromSave: false });
   });
 
+  eventBus.on('map:travel', ({ targetLevelId }) => {
+    if (targetLevelId && levelRegistry.get(targetLevelId)) {
+      eventBus.emit('scene:launch-level', {
+        levelId: targetLevelId,
+        fromSave: false,
+        carryOver: true,
+      });
+    }
+  });
+
   eventBus.on('scene:return-menu', () => {
     dialogue.clear();
     ui.dossier.close();
     ui.modals.closeAll();
+    ui.baystateMap.hide();
     ui.hud.setVisible(false);
     eventBus.emit('cinematic:hud', { visible: false });
     eventBus.emit('cutscene:active', { active: false });

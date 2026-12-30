@@ -6,6 +6,7 @@ import { HUDUI } from './HUDUI';
 import { DialogueUI } from './DialogueUI';
 import { DossierUI } from './DossierUI';
 import { ModalsUI } from './ModalsUI';
+import { BaystateMapUI } from './BaystateMapUI';
 
 export class UIManager {
   private services: AppServices;
@@ -14,6 +15,7 @@ export class UIManager {
   readonly dialogueUI: DialogueUI;
   readonly dossier: DossierUI;
   readonly modals: ModalsUI;
+  readonly baystateMap: BaystateMapUI;
   private crtOverlay: HTMLElement | null;
   private cinematicHud: HTMLDivElement;
   private cinKicker: HTMLElement;
@@ -58,6 +60,7 @@ export class UIManager {
     this.dossier = new DossierUI(root, services);
     this.modals = new ModalsUI(root, services);
     this.mainMenu = new MainMenuUI(root, services);
+    this.baystateMap = new BaystateMapUI(root, services);
 
     this.applySettings();
     this.bindEvents();
@@ -105,6 +108,14 @@ export class UIManager {
 
     eventBus.on('modal:close', ({ id }) => {
       this.closeModal(id);
+    });
+
+    eventBus.on('map:open', (opts) => {
+      this.baystateMap.show(opts);
+    });
+
+    eventBus.on('map:close', () => {
+      this.baystateMap.hide();
     });
 
     eventBus.on('modal:toggle', ({ id }) => {
@@ -170,10 +181,32 @@ export class UIManager {
     window.addEventListener('keydown', (e) => {
       const key = e.key.toLowerCase();
 
-      // Quick mute hotkey works anywhere
-      if (key === 'm') {
+      // Debug / Main Menu Baystate City Holomap shortcut: Ctrl+Shift+M, Cmd+Shift+M, or Alt+M
+      const isMapShortcut =
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'm') ||
+        (e.altKey && !e.ctrlKey && !e.metaKey && key === 'm');
+
+      if (isMapShortcut) {
+        if (this.baystateMap.isOpen()) {
+          e.preventDefault();
+          this.baystateMap.hide();
+          return;
+        }
+        if (this.mainMenu.isVisible()) {
+          e.preventDefault();
+          this.baystateMap.show({ debugPreview: true, returnMusicMode: 'menu' });
+          return;
+        }
+      }
+
+      // Quick mute hotkey works anywhere (plain M only — never swallow modifier shortcuts)
+      if (key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const cur = this.services.settingsManager.get();
         this.services.settingsManager.update({ muted: !cur.muted });
+        return;
+      }
+
+      if (this.baystateMap.isOpen()) {
         return;
       }
 
