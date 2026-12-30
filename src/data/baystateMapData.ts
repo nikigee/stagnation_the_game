@@ -70,6 +70,27 @@ export interface HarborBeacon {
   periodSec: number;
 }
 
+export interface NeighborStateRegion {
+  id: string;
+  name: string;
+  labelPos: MapVec2;
+  polygon: MapVec2[];
+}
+
+export interface BadlandsRegionDef {
+  id: 'badlands' | 'cape_cod';
+  name: string;
+  archetype: string;
+  securityLevel: string;
+  color: string;
+  labelPos: MapVec2;
+  polygon: MapVec2[];
+  contourLoops: MapVec2[][];
+  highwayPoints: MapVec2[];
+  islands?: MapVec2[][];
+  description: string;
+}
+
 export interface BuildingFootprint {
   x: number;
   y: number;
@@ -180,10 +201,39 @@ export const BAYSTATE_PERIMETER_POLY: MapVec2[] = [
   { x: 1276, y: 868 },
   { x: 1252, y: 904 },
   { x: 1246, y: 932 },
-  // South Coast drop into Combat Zone & Outlands
+  // South Coast drop into Combat Zone, Buzzards Bay & iconic Cape Cod hook
   { x: 1288, y: 960 },
   { x: 1344, y: 1006 },
   { x: 1374, y: 1076 },
+  // Inner Cape Cod Bay shoreline curling east & north to Provincetown
+  { x: 1412, y: 1106 },
+  { x: 1478, y: 1126 },
+  { x: 1546, y: 1118 },
+  { x: 1582, y: 1084 },
+  { x: 1584, y: 1022 },
+  { x: 1564, y: 974 },
+  { x: 1534, y: 958 },
+  { x: 1514, y: 932 },
+  { x: 1538, y: 912 },
+  { x: 1578, y: 920 },
+  // Outer Atlantic Cape Cod forearm curving south to Chatham & west along Nantucket Sound
+  { x: 1618, y: 958 },
+  { x: 1644, y: 1020 },
+  { x: 1656, y: 1086 },
+  { x: 1638, y: 1142 },
+  { x: 1592, y: 1170 },
+  { x: 1516, y: 1188 },
+  { x: 1422, y: 1198 },
+  { x: 1334, y: 1188 },
+  // Buzzards Bay / South Coast heading west back to the Rhode Island border
+  { x: 1264, y: 1168 },
+  { x: 1196, y: 1148 },
+  { x: 1124, y: 1174 },
+  { x: 1046, y: 1158 },
+  { x: 964, y: 1172 },
+  { x: 878, y: 1154 },
+  { x: 796, y: 1166 },
+  { x: 726, y: 1152 },
   { x: 696, y: 1076 },
   // Southern state border notch (RI / CT border line)
   { x: 696, y: 916 },
@@ -193,7 +243,7 @@ export const BAYSTATE_PERIMETER_POLY: MapVec2[] = [
 ];
 
 /**
- * Subtle bathymetry / offshore contour polylines radiating east into Massachusetts Bay.
+ * Subtle bathymetry / offshore contour polylines radiating east into Massachusetts Bay & around Cape Cod.
  */
 export const OCEAN_CONTOUR_LINES: MapVec2[][] = [
   [
@@ -211,9 +261,16 @@ export const OCEAN_CONTOUR_LINES: MapVec2[][] = [
     { x: 1228, y: 678 },
     { x: 1302, y: 752 },
     { x: 1344, y: 828 },
-    { x: 1316, y: 906 },
-    { x: 1384, y: 974 },
-    { x: 1430, y: 1076 },
+    { x: 1334, y: 918 },
+    { x: 1414, y: 998 },
+    { x: 1492, y: 1058 },
+    { x: 1528, y: 1028 },
+    { x: 1476, y: 944 },
+    { x: 1516, y: 868 },
+    { x: 1624, y: 886 },
+    { x: 1696, y: 994 },
+    { x: 1702, y: 1146 },
+    { x: 1620, y: 1244 },
   ],
   [
     { x: 1248, y: 12 },
@@ -226,10 +283,11 @@ export const OCEAN_CONTOUR_LINES: MapVec2[][] = [
     { x: 1152, y: 598 },
     { x: 1264, y: 634 },
     { x: 1364, y: 726 },
-    { x: 1418, y: 834 },
-    { x: 1396, y: 916 },
-    { x: 1474, y: 1010 },
-    { x: 1506, y: 1076 },
+    { x: 1428, y: 822 },
+    { x: 1546, y: 816 },
+    { x: 1676, y: 868 },
+    { x: 1756, y: 1010 },
+    { x: 1754, y: 1196 },
   ],
   [
     { x: 1352, y: 12 },
@@ -237,11 +295,11 @@ export const OCEAN_CONTOUR_LINES: MapVec2[][] = [
     { x: 1468, y: 278 },
     { x: 1482, y: 392 },
     { x: 1384, y: 492 },
-    { x: 1308, y: 562 },
-    { x: 1378, y: 642 },
-    { x: 1476, y: 752 },
-    { x: 1534, y: 882 },
-    { x: 1568, y: 1076 },
+    { x: 1348, y: 584 },
+    { x: 1456, y: 682 },
+    { x: 1608, y: 766 },
+    { x: 1754, y: 868 },
+    { x: 1830, y: 1094 },
   ],
 ];
 
@@ -281,6 +339,262 @@ export const CHARLES_RIVER_PATH: MapVec2[] = [
   { x: 912, y: 554 },
   { x: 956, y: 540 },
   { x: 1004, y: 516 },
+];
+
+/**
+ * The Badlands — the desolate rural western half of Massachusetts stretching from Baystate City's
+ * western perimeter wall all the way to the New York border. Sparse topographic terrain, zero city clutter.
+ */
+export const BADLANDS_REGION: BadlandsRegionDef = {
+  id: 'badlands',
+  name: 'THE BADLANDS',
+  archetype: 'WESTERN MASSACHUSETTS WASTES',
+  securityLevel: 'NONE // UNINCORPORATED',
+  color: '#c2845a',
+  labelPos: { x: -215, y: 530 },
+  polygon: [
+    { x: -430, y: 168 },
+    { x: 10, y: 178 },
+    { x: 10, y: 916 },
+    { x: -448, y: 916 },
+    { x: -464, y: 542 },
+  ],
+  contourLoops: [
+    // Berkshire / Western hills faint topographic rings
+    [
+      { x: -378, y: 274 },
+      { x: -292, y: 248 },
+      { x: -210, y: 286 },
+      { x: -236, y: 354 },
+      { x: -346, y: 358 },
+      { x: -396, y: 318 },
+    ],
+    [
+      { x: -348, y: 292 },
+      { x: -288, y: 276 },
+      { x: -254, y: 306 },
+      { x: -282, y: 332 },
+      { x: -342, y: 326 },
+    ],
+    [
+      { x: -382, y: 632 },
+      { x: -268, y: 604 },
+      { x: -162, y: 658 },
+      { x: -178, y: 768 },
+      { x: -296, y: 814 },
+      { x: -396, y: 742 },
+    ],
+    [
+      { x: -332, y: 668 },
+      { x: -254, y: 652 },
+      { x: -212, y: 702 },
+      { x: -258, y: 758 },
+      { x: -338, y: 734 },
+    ],
+    [
+      { x: -145, y: 454 },
+      { x: -64, y: 434 },
+      { x: -28, y: 492 },
+      { x: -78, y: 556 },
+      { x: -158, y: 526 },
+    ],
+  ],
+  highwayPoints: [
+    { x: 10, y: 384 },
+    { x: -115, y: 392 },
+    { x: -262, y: 416 },
+    { x: -456, y: 434 },
+  ],
+  description:
+    'Beyond Baystate City’s western perimeter wall, the rest of Massachusetts stretches out into scorched farmland, dead towns, and empty highway running clear to the New York state line.',
+};
+
+/**
+ * Cape Cod & South Coast Outlands — the hooked southeastern tip of Massachusetts beyond the Combat Zone,
+ * half-submerged and battered after the 2050s Arctic sea rise, plus Martha's Vineyard & Nantucket remnants.
+ */
+export const CAPE_COD_OUTLANDS: BadlandsRegionDef = {
+  id: 'cape_cod',
+  name: 'CAPE COD // FLOODED OUTLANDS',
+  archetype: 'SUBMERGED COASTAL WASTES',
+  securityLevel: 'NONE // UNINCORPORATED',
+  color: '#c2845a',
+  labelPos: { x: 1472, y: 1054 },
+  polygon: [
+    { x: 1374, y: 1076 },
+    { x: 1412, y: 1106 },
+    { x: 1478, y: 1126 },
+    { x: 1546, y: 1118 },
+    { x: 1582, y: 1084 },
+    { x: 1584, y: 1022 },
+    { x: 1564, y: 974 },
+    { x: 1534, y: 958 },
+    { x: 1514, y: 932 },
+    { x: 1538, y: 912 },
+    { x: 1578, y: 920 },
+    { x: 1618, y: 958 },
+    { x: 1644, y: 1020 },
+    { x: 1656, y: 1086 },
+    { x: 1638, y: 1142 },
+    { x: 1592, y: 1170 },
+    { x: 1516, y: 1188 },
+    { x: 1422, y: 1198 },
+    { x: 1334, y: 1188 },
+    { x: 1264, y: 1168 },
+    { x: 1196, y: 1148 },
+    { x: 1124, y: 1174 },
+    { x: 1046, y: 1158 },
+    { x: 964, y: 1172 },
+    { x: 878, y: 1154 },
+    { x: 796, y: 1166 },
+    { x: 726, y: 1152 },
+    { x: 696, y: 1076 },
+  ],
+  contourLoops: [
+    [
+      { x: 1396, y: 1134 },
+      { x: 1492, y: 1146 },
+      { x: 1574, y: 1138 },
+      { x: 1602, y: 1154 },
+      { x: 1494, y: 1174 },
+      { x: 1384, y: 1164 },
+    ],
+    [
+      { x: 1606, y: 988 },
+      { x: 1626, y: 1046 },
+      { x: 1624, y: 1106 },
+      { x: 1602, y: 1094 },
+      { x: 1602, y: 1024 },
+    ],
+    [
+      { x: 845, y: 1104 },
+      { x: 975, y: 1108 },
+      { x: 1095, y: 1114 },
+      { x: 1042, y: 1142 },
+      { x: 868, y: 1136 },
+    ],
+  ],
+  highwayPoints: [
+    { x: 1292, y: 1076 },
+    { x: 1392, y: 1148 },
+    { x: 1554, y: 1154 },
+    { x: 1622, y: 1072 },
+    { x: 1572, y: 946 },
+  ],
+  islands: [
+    // Martha's Vineyard remnant
+    [
+      { x: 1286, y: 1236 },
+      { x: 1334, y: 1220 },
+      { x: 1378, y: 1238 },
+      { x: 1358, y: 1266 },
+      { x: 1304, y: 1262 },
+    ],
+    // Nantucket remnant
+    [
+      { x: 1502, y: 1252 },
+      { x: 1544, y: 1244 },
+      { x: 1576, y: 1258 },
+      { x: 1554, y: 1276 },
+      { x: 1510, y: 1270 },
+    ],
+  ],
+  description:
+    'The hooked southeastern tip of Massachusetts beyond the Combat Zone—half-submerged after the 2050s sea rise into rusted seawalls, abandoned beach towns, and smuggler coves.',
+};
+
+/**
+ * Neighboring US States rendered as muted grey out-of-bounds territories framing Massachusetts.
+ */
+export const NEIGHBOR_STATES: NeighborStateRegion[] = [
+  {
+    id: 'state_vermont',
+    name: 'VERMONT',
+    labelPos: { x: 86, y: 58 },
+    polygon: [
+      { x: -455, y: -1200 },
+      { x: 495, y: -1200 },
+      { x: 446, y: -110 },
+      { x: 426, y: 66 },
+      { x: 438, y: 192 },
+      { x: 265, y: 184 },
+      { x: 10, y: 178 },
+      { x: -430, y: 168 },
+    ],
+  },
+  {
+    id: 'state_new_hampshire',
+    name: 'NEW HAMPSHIRE',
+    labelPos: { x: 706, y: 56 },
+    polygon: [
+      { x: 495, y: -1200 },
+      { x: 1380, y: -1200 },
+      { x: 1210, y: -480 },
+      { x: 1126, y: -210 },
+      { x: 1084, y: -102 },
+      { x: 1044, y: 16 },
+      { x: 992, y: 40 },
+      { x: 958, y: 80 },
+      { x: 912, y: 68 },
+      { x: 868, y: 84 },
+      { x: 858, y: 126 },
+      { x: 822, y: 160 },
+      { x: 775, y: 204 },
+      { x: 600, y: 198 },
+      { x: 438, y: 192 },
+      { x: 426, y: 66 },
+      { x: 446, y: -110 },
+    ],
+  },
+  {
+    id: 'state_new_york',
+    name: 'NEW YORK',
+    labelPos: { x: -645, y: 540 },
+    polygon: [
+      { x: -2400, y: -1200 },
+      { x: -455, y: -1200 },
+      { x: -430, y: 168 },
+      { x: -464, y: 542 },
+      { x: -448, y: 916 },
+      { x: -462, y: 1440 },
+      { x: -680, y: 1620 },
+      { x: -2400, y: 2200 },
+    ],
+  },
+  {
+    id: 'state_connecticut',
+    name: 'CONNECTICUT',
+    labelPos: { x: -14, y: 1046 },
+    polygon: [
+      { x: -448, y: 916 },
+      { x: 10, y: 916 },
+      { x: 176, y: 916 },
+      { x: 448, y: 916 },
+      { x: 448, y: 1188 },
+      { x: 428, y: 1365 },
+      { x: 120, y: 1396 },
+      { x: -190, y: 1445 },
+      { x: -462, y: 1440 },
+    ],
+  },
+  {
+    id: 'state_rhode_island',
+    name: 'RHODE ISLAND',
+    labelPos: { x: 572, y: 1034 },
+    polygon: [
+      { x: 448, y: 916 },
+      { x: 696, y: 916 },
+      { x: 696, y: 1076 },
+      { x: 726, y: 1152 },
+      { x: 696, y: 1244 },
+      { x: 642, y: 1286 },
+      { x: 598, y: 1262 },
+      { x: 562, y: 1316 },
+      { x: 492, y: 1346 },
+      { x: 428, y: 1365 },
+      { x: 448, y: 1188 },
+    ],
+  },
 ];
 
 /**
@@ -586,6 +900,9 @@ export const BAYSTATE_DISTRICTS: BaystateDistrict[] = [
     labelAngle: 0.72,
     polygon: [
       { x: 766, y: 404 },
+      { x: 786, y: 404 },
+      { x: 784, y: 292 },
+      { x: 884, y: 292 },
       { x: 888, y: 404 },
       { x: 966, y: 448 },
       { x: 1044, y: 452 },
@@ -1158,6 +1475,8 @@ export const BAYSTATE_HARBOR_BEACONS: HarborBeacon[] = [
   { id: 'hb_old_boston_mouth', x: 1004, y: 514, color: '#38bdf8', phase: 1.5, periodSec: 2.4 },
   { id: 'hb_charter_north', x: 1188, y: 694, color: '#fbbf24', phase: 0.9, periodSec: 2.5 },
   { id: 'hb_charter_tip', x: 1284, y: 826, color: '#ff2a4b', phase: 1.8, periodSec: 2.0 },
+  { id: 'hb_provincetown_tip', x: 1544, y: 924, color: '#c2845a', phase: 0.3, periodSec: 2.8 },
+  { id: 'hb_chatham_elbow', x: 1646, y: 1126, color: '#ff2a4b', phase: 1.4, periodSec: 2.4 },
 ];
 
 /**
@@ -1355,21 +1674,52 @@ export function findDistrictAtPoint(x: number, y: number): BaystateDistrict | nu
     if (d.id === 'corporate_centre') continue;
     if (pointInPolygon(x, y, d.polygon)) return d;
   }
+  if (pointInPolygon(x, y, BADLANDS_REGION.polygon)) {
+    return {
+      id: BADLANDS_REGION.id,
+      name: BADLANDS_REGION.name,
+      archetype: BADLANDS_REGION.archetype,
+      securityLevel: BADLANDS_REGION.securityLevel,
+      color: BADLANDS_REGION.color,
+      glowColor: 'rgba(194, 132, 90, 0.3)',
+      labelPos: BADLANDS_REGION.labelPos,
+      polygon: BADLANDS_REGION.polygon,
+      buildingStyle: 'parkland',
+      description: BADLANDS_REGION.description,
+      seed: 0,
+    };
+  }
+  if (pointInPolygon(x, y, CAPE_COD_OUTLANDS.polygon)) {
+    return {
+      id: CAPE_COD_OUTLANDS.id,
+      name: CAPE_COD_OUTLANDS.name,
+      archetype: CAPE_COD_OUTLANDS.archetype,
+      securityLevel: CAPE_COD_OUTLANDS.securityLevel,
+      color: CAPE_COD_OUTLANDS.color,
+      glowColor: 'rgba(194, 132, 90, 0.3)',
+      labelPos: CAPE_COD_OUTLANDS.labelPos,
+      polygon: CAPE_COD_OUTLANDS.polygon,
+      buildingStyle: 'parkland',
+      description: CAPE_COD_OUTLANDS.description,
+      seed: 0,
+    };
+  }
   return null;
 }
 
 /**
- * Converts logical map coordinates [0..1600, 0..1086] to authentic Massachusetts latitude/longitude.
+ * Converts logical map coordinates to authentic Massachusetts / New England latitude & longitude.
  */
 export function worldToMassachusettsCoords(x: number, y: number): {
   lat: number;
   lon: number;
   formatted: string;
 } {
-  const nx = Math.max(0, Math.min(1, x / MAP_WIDTH));
-  const ny = Math.max(0, Math.min(1, y / MAP_HEIGHT));
-  const lat = 42.88 - ny * 1.24; // ~42.88° N (NH border) -> ~41.64° N (South Coast)
-  const lon = 73.50 - nx * 2.92; // ~73.50° W (NY border) -> ~70.58° W (Mass Bay)
+  // x=-450 (NY/MA border ~73.50° W) -> x=1290 (Atlantic Coast ~70.58° W)
+  const nx = (x - -450) / (1290 - -450);
+  const ny = (y - 178) / (916 - 178);
+  const lat = 42.88 - ny * 0.86;
+  const lon = 73.50 - nx * 2.92;
   return {
     lat,
     lon,

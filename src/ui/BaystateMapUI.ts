@@ -21,12 +21,12 @@ export interface OpenBaystateMapOptions {
   returnMusicMode?: MusicMode;
 }
 
-const MIN_ZOOM = 0.78;
+const MIN_ZOOM = 0.52;
 const MAX_ZOOM = 5.2;
 const DEFAULT_CAMERA: MapCameraState = {
-  x: MAP_WIDTH * 0.49,
-  y: MAP_HEIGHT * 0.51,
-  zoom: 1.0,
+  x: MAP_WIDTH * 0.46,
+  y: MAP_HEIGHT * 0.55,
+  zoom: 0.89,
 };
 
 export class BaystateMapUI {
@@ -829,8 +829,8 @@ export class BaystateMapUI {
   }
 
   private clampCamera(cam: MapCameraState): void {
-    cam.x = Math.max(-90, Math.min(MAP_WIDTH + 90, cam.x));
-    cam.y = Math.max(-70, Math.min(MAP_HEIGHT + 70, cam.y));
+    cam.x = Math.max(-560, Math.min(MAP_WIDTH + 340, cam.x));
+    cam.y = Math.max(-180, Math.min(MAP_HEIGHT + 340, cam.y));
     cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom));
   }
 

@@ -1,15 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { CampaignState } from '@/core/CampaignState';
 import {
+  BADLANDS_REGION,
   BAYSTATE_DISTRICTS,
   BAYSTATE_DISTRICTS_BY_ID,
   BAYSTATE_LANDMARKS,
   BAYSTATE_PERIMETER_POLY,
   BAYSTATE_ROADS,
   BUNKER_MAP_POS,
+  CAPE_COD_OUTLANDS,
   CORPORATE_CENTRE_ORIGIN,
   MAP_HEIGHT,
   MAP_WIDTH,
+  NEIGHBOR_STATES,
   NEW_HARBOR_MEGATOWER_ORIGIN,
   computeScaleBarKm,
   findDistrictAtPoint,
@@ -52,6 +55,7 @@ describe('Act II: Baystate City Interactive Tactical Map', () => {
     ).toBe('new_harbor');
     expect(findDistrictAtPoint(695, 550)?.id).toBe('medical_center');
     expect(findDistrictAtPoint(880, 520)?.id).toBe('old_boston');
+    expect(findDistrictAtPoint(835, 345)?.id).toBe('old_boston');
     expect(findDistrictAtPoint(930, 800)?.id).toBe('studio_city');
     expect(findDistrictAtPoint(1170, 820)?.id).toBe('charter_hill');
     expect(findDistrictAtPoint(90, 800)?.id).toBe('bcu');
@@ -68,6 +72,25 @@ describe('Act II: Baystate City Interactive Tactical Map', () => {
     expect(findDistrictAtPoint(634, 608)?.id).toBe('bank_block');
     expect(findDistrictAtPoint(612, 694)?.id).toBe('bank_block');
     expect(findDistrictAtPoint(605, 735)?.id).toBe('japantown');
+
+    // Western Massachusetts Badlands, Cape Cod Outlands & 5 muted grey out-of-bounds neighboring states
+    expect(BADLANDS_REGION.polygon.length).toBeGreaterThanOrEqual(4);
+    expect(findDistrictAtPoint(-220, 530)?.id).toBe('badlands');
+    expect(CAPE_COD_OUTLANDS.polygon.length).toBeGreaterThanOrEqual(20);
+    expect(findDistrictAtPoint(1520, 1150)?.id).toBe('cape_cod');
+    expect(findDistrictAtPoint(1620, 1040)?.id).toBe('cape_cod');
+    expect(NEIGHBOR_STATES.map((s) => s.name)).toEqual([
+      'VERMONT',
+      'NEW HAMPSHIRE',
+      'NEW YORK',
+      'CONNECTICUT',
+      'RHODE ISLAND',
+    ]);
+    // Neighboring states remain strictly out-of-bounds (not selectable city districts)
+    expect(findDistrictAtPoint(80, 60)).toBeNull();
+    expect(findDistrictAtPoint(700, 60)).toBeNull();
+    expect(findDistrictAtPoint(560, 1020)).toBeNull();
+    expect(findDistrictAtPoint(-640, 540)).toBeNull();
     // Open Massachusetts Bay water returns null
     expect(findDistrictAtPoint(1480, 520)).toBeNull();
     // Bunker point sits cleanly inside Little China polygon

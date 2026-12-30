@@ -1,4 +1,5 @@
 import {
+  BADLANDS_REGION,
   BAYSTATE_DISTRICTS,
   BAYSTATE_HARBOR_BEACONS,
   BAYSTATE_LAKE_ISLAND_POLY,
@@ -6,13 +7,16 @@ import {
   BAYSTATE_LANDMARKS,
   BAYSTATE_PERIMETER_POLY,
   BAYSTATE_ROADS,
+  CAPE_COD_OUTLANDS,
   CHARLES_RIVER_PATH,
   CORPORATE_CENTRE_ORIGIN,
   MAP_HEIGHT,
   MAP_WIDTH,
+  NEIGHBOR_STATES,
   NEW_HARBOR_MEGATOWER_ORIGIN,
   OCEAN_CONTOUR_LINES,
   generateDistrictBuildings,
+  type BadlandsRegionDef,
   type BaystateDistrict,
   type BaystatePin,
   type BaystateRoad,
@@ -195,8 +199,25 @@ export class BaystateMapRenderer {
     // 3. Offshore ocean bathymetry contour rings (Massachusetts Bay)
     this.drawOceanContours(ctx, invScale, timeSec);
 
-    // 4. Massachusetts megacity base landmass silhouette
+    // 3b. Neighboring US States (muted grey out-of-bounds blocks) & Western MA Badlands
+    this.drawNeighborStates(ctx, invScale);
+    this.drawWastelandRegion(
+      ctx,
+      BADLANDS_REGION,
+      invScale,
+      state.hoveredDistrictId === BADLANDS_REGION.id,
+      state.selectedDistrictId === BADLANDS_REGION.id,
+    );
+
+    // 4. Massachusetts megacity base landmass silhouette + Cape Cod Outlands tip
     this.drawLandmassSilhouette(ctx);
+    this.drawWastelandRegion(
+      ctx,
+      CAPE_COD_OUTLANDS,
+      invScale,
+      state.hoveredDistrictId === CAPE_COD_OUTLANDS.id,
+      state.selectedDistrictId === CAPE_COD_OUTLANDS.id,
+    );
 
     // 5. District fills, semantic-zoom architectural wireframes & special landmarks
     const buildingAlpha = smoothstep(1.02, 2.05, camera.zoom);
@@ -356,6 +377,124 @@ export class BaystateMapRenderer {
       this.tracePolyline(ctx, pts, false);
       ctx.stroke();
     });
+    ctx.restore();
+  }
+
+  private drawNeighborStates(
+    ctx: CanvasRenderingContext2D,
+    invScale: number,
+  ): void {
+    ctx.save();
+    for (const region of NEIGHBOR_STATES) {
+      // Muted dark grey out-of-bounds landmass fill
+      this.tracePolyline(ctx, region.polygon, true);
+      ctx.fillStyle = 'rgba(28, 33, 46, 0.42)';
+      ctx.fill();
+
+      // Subtle diagonal out-of-bounds video-game map hatch inside state block (clamped to visible world bounds)
+      ctx.save();
+      this.tracePolyline(ctx, region.polygon, true);
+      ctx.clip();
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const p of region.polygon) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      minX = Math.max(-1800, minX);
+      maxX = Math.min(2000, maxX);
+      minY = Math.max(-1000, minY);
+      maxY = Math.min(1800, maxY);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+      ctx.lineWidth = Math.max(0.7, 1.0 * invScale);
+      const step = 36;
+      const span = maxY - minY;
+      ctx.beginPath();
+      for (let x = minX - span; x <= maxX + span; x += step) {
+        ctx.moveTo(x, minY);
+        ctx.lineTo(x + span, maxY);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Subtle muted dashed state border outline
+      ctx.save();
+      this.tracePolyline(ctx, region.polygon, true);
+      ctx.setLineDash([8 * invScale, 6 * invScale]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 1.25 * invScale;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  private drawWastelandRegion(
+    ctx: CanvasRenderingContext2D,
+    region: BadlandsRegionDef,
+    invScale: number,
+    isHovered: boolean,
+    isSelected: boolean,
+  ): void {
+    const active = isHovered || isSelected;
+    ctx.save();
+
+    // Desolate dusty wasteland wash covering rural/flooded Massachusetts outside the megacity core
+    this.tracePolyline(ctx, region.polygon, true);
+    ctx.fillStyle = active ? 'rgba(86, 52, 34, 0.28)' : 'rgba(52, 34, 24, 0.19)';
+    ctx.fill();
+
+    // Sparse faint wasteland elevation contour loops (empty hills/dunes, zero city grid)
+    ctx.save();
+    this.tracePolyline(ctx, region.polygon, true);
+    ctx.clip();
+    ctx.strokeStyle = active
+      ? 'rgba(217, 152, 108, 0.28)'
+      : 'rgba(194, 132, 90, 0.16)';
+    ctx.lineWidth = 1.05 * invScale;
+    for (const loop of region.contourLoops) {
+      this.tracePolyline(ctx, loop, true);
+      ctx.stroke();
+    }
+
+    // Lonely dashed wasteland highway cutting through the outskirts
+    ctx.strokeStyle = 'rgba(194, 132, 90, 0.42)';
+    ctx.lineWidth = 1.9 * invScale;
+    ctx.setLineDash([12 * invScale, 8 * invScale]);
+    this.tracePolyline(ctx, region.highwayPoints, false);
+    ctx.stroke();
+    ctx.restore();
+
+    // Dusty rust-amber outer perimeter border
+    this.tracePolyline(ctx, region.polygon, true);
+    ctx.strokeStyle = active
+      ? 'rgba(234, 179, 132, 0.85)'
+      : 'rgba(194, 132, 90, 0.46)';
+    ctx.lineWidth = (active ? 2.1 : 1.45) * invScale;
+    if (active) {
+      ctx.shadowColor = '#c2845a';
+      ctx.shadowBlur = 14;
+    }
+    ctx.stroke();
+
+    // Optional offshore islands (Martha's Vineyard & Nantucket remnants off Cape Cod)
+    if (region.islands) {
+      ctx.shadowBlur = 0;
+      for (const island of region.islands) {
+        this.tracePolyline(ctx, island, true);
+        ctx.fillStyle = active ? 'rgba(86, 52, 34, 0.26)' : 'rgba(42, 28, 22, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = active
+          ? 'rgba(234, 179, 132, 0.8)'
+          : 'rgba(194, 132, 90, 0.48)';
+        ctx.lineWidth = 1.25 * invScale;
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -828,20 +967,87 @@ export class BaystateMapRenderer {
     viewH: number,
   ): void {
     ctx.save();
-    // Top-left "← TO BADLANDS" matching story/baystatecity.png
-    const badlands = this.worldToScreen(155, 134, camera, viewW, viewH);
-    const fontSize = Math.max(10, Math.min(18, 12.5 * Math.pow(camera.zoom, 0.45)));
-    ctx.font = `bold ${fontSize.toFixed(1)}px "Courier New", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(125, 211, 252, 0.85)';
-    ctx.shadowColor = '#00f0ff';
-    ctx.shadowBlur = 8;
-    ctx.fillText('← TO BADLANDS', badlands.x, badlands.y);
 
-    // Bottom-left stylized BAYSTATE CITY map watermark (in void below B.C.U / Lake Park)
-    const titlePt = this.worldToScreen(312, 988, camera, viewW, viewH);
-    const titleSize = Math.max(13, Math.min(34, 21 * Math.pow(camera.zoom, 0.55)));
+    // Muted out-of-bounds neighboring US State labels
+    const stateFontSize = Math.max(10, Math.min(18, 12.5 * Math.pow(camera.zoom, 0.35)));
+    for (const region of NEIGHBOR_STATES) {
+      const pt = this.worldToScreen(region.labelPos.x, region.labelPos.y, camera, viewW, viewH);
+      if (pt.x < -140 || pt.x > viewW + 140 || pt.y < -60 || pt.y > viewH + 60) continue;
+
+      ctx.font = `bold ${stateFontSize.toFixed(1)}px "Courier New", monospace`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(3, 5, 10, 0.82)';
+      ctx.strokeText(region.name, pt.x, pt.y);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
+      ctx.fillText(region.name, pt.x, pt.y);
+
+      ctx.font = `bold ${Math.max(8, stateFontSize * 0.62).toFixed(1)}px "Courier New", monospace`;
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.38)';
+      ctx.fillText('[OUT OF SECTOR]', pt.x, pt.y + stateFontSize * 1.05);
+    }
+
+    // Desolate Western Massachusetts Badlands label
+    const badCenter = this.worldToScreen(
+      BADLANDS_REGION.labelPos.x,
+      BADLANDS_REGION.labelPos.y,
+      camera,
+      viewW,
+      viewH,
+    );
+    if (badCenter.x > -180 && badCenter.x < viewW + 180 && badCenter.y > -80 && badCenter.y < viewH + 80) {
+      const bSize = Math.max(11, Math.min(20, 14 * Math.pow(camera.zoom, 0.38)));
+      ctx.font = `bold ${bSize.toFixed(1)}px "Courier New", monospace`;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(3, 5, 10, 0.88)';
+      ctx.strokeText('THE BADLANDS', badCenter.x, badCenter.y);
+      ctx.fillStyle = 'rgba(217, 152, 108, 0.78)';
+      ctx.fillText('THE BADLANDS', badCenter.x, badCenter.y);
+
+      if (camera.zoom >= 0.72) {
+        ctx.font = `bold ${Math.max(7.5, bSize * 0.56).toFixed(1)}px "Courier New", monospace`;
+        ctx.fillStyle = 'rgba(194, 132, 90, 0.52)';
+        ctx.fillText('WESTERN MASSACHUSETTS // THE WASTES', badCenter.x, badCenter.y + bSize * 1.08);
+      }
+    }
+
+    // Cape Cod Outlands subtle peninsula label
+    const capePt = this.worldToScreen(
+      CAPE_COD_OUTLANDS.labelPos.x,
+      CAPE_COD_OUTLANDS.labelPos.y,
+      camera,
+      viewW,
+      viewH,
+    );
+    if (capePt.x > -160 && capePt.x < viewW + 160 && capePt.y > -60 && capePt.y < viewH + 60) {
+      const cSize = Math.max(8, Math.min(16, 11 * Math.pow(camera.zoom, 0.38)));
+      ctx.font = `bold ${cSize.toFixed(1)}px "Courier New", monospace`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(3, 5, 10, 0.9)';
+      ctx.strokeText('CAPE COD OUTLANDS', capePt.x, capePt.y);
+      ctx.fillStyle = 'rgba(217, 152, 108, 0.78)';
+      ctx.fillText('CAPE COD OUTLANDS', capePt.x, capePt.y);
+    }
+
+    // Subtle westbound Badlands highway indicator just above the western city wall
+    const badGate = this.worldToScreen(118, 154, camera, viewW, viewH);
+    const gateFont = Math.max(9.5, Math.min(15, 11.2 * Math.pow(camera.zoom, 0.4)));
+    ctx.font = `bold ${gateFont.toFixed(1)}px "Courier New", monospace`;
+    ctx.fillStyle = 'rgba(217, 152, 108, 0.82)';
+    ctx.shadowColor = '#c2845a';
+    ctx.shadowBlur = 6;
+    ctx.fillText('← TO BADLANDS', badGate.x, badGate.y);
+
+    // Ocean label & Baystate City megacity watermark in open Massachusetts Bay
+    const bayPt = this.worldToScreen(1392, 475, camera, viewW, viewH);
+    ctx.shadowBlur = 0;
+    ctx.font = `bold ${Math.max(9, Math.min(15, 11 * Math.pow(camera.zoom, 0.4))).toFixed(1)}px "Courier New", monospace`;
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+    ctx.fillText('MASSACHUSETTS BAY', bayPt.x, bayPt.y);
+
+    const titlePt = this.worldToScreen(1392, 548, camera, viewW, viewH);
+    const titleSize = Math.max(11, Math.min(26, 15.5 * Math.pow(camera.zoom, 0.48)));
     ctx.font = `700 ${titleSize.toFixed(1)}px "Ethnocentric", "Courier New", monospace`;
     ctx.fillStyle = 'rgba(125, 211, 252, 0.72)';
     ctx.shadowColor = '#38bdf8';
@@ -849,15 +1055,9 @@ export class BaystateMapRenderer {
     ctx.fillText('BAYSTATE CITY', titlePt.x, titlePt.y);
 
     ctx.shadowBlur = 0;
-    ctx.font = `bold ${Math.max(8, titleSize * 0.42).toFixed(1)}px "Courier New", monospace`;
-    ctx.fillStyle = 'rgba(168, 85, 247, 0.7)';
-    ctx.fillText("WORLD'S FIRST MEGACITY // MASSACHUSETTS SECTOR", titlePt.x, titlePt.y + titleSize * 0.95);
-
-    // Ocean label in Massachusetts Bay
-    const bayPt = this.worldToScreen(1375, 515, camera, viewW, viewH);
-    ctx.font = `bold ${Math.max(9, Math.min(15, 11 * Math.pow(camera.zoom, 0.4))).toFixed(1)}px "Courier New", monospace`;
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-    ctx.fillText('MASSACHUSETTS BAY', bayPt.x, bayPt.y);
+    ctx.font = `bold ${Math.max(7.5, titleSize * 0.48).toFixed(1)}px "Courier New", monospace`;
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.72)';
+    ctx.fillText("WORLD'S FIRST MEGACITY", titlePt.x, titlePt.y + titleSize * 1.0);
 
     ctx.restore();
   }
@@ -887,8 +1087,8 @@ export class BaystateMapRenderer {
         d.id === 'medical_center' ||
         d.id === 'new_harbor';
       const fontSize = Math.max(
-        9,
-        Math.min(17, (isMajor ? 11.8 : 10.2) * Math.pow(camera.zoom, 0.35)),
+        6.5,
+        Math.min(17, (isMajor ? 11.8 : 10.2) * Math.pow(camera.zoom, camera.zoom < 0.85 ? 0.75 : 0.35)),
       );
 
       ctx.save();
