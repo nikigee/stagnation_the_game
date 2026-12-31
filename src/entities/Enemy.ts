@@ -634,6 +634,13 @@ export class Enemy {
     body.setVelocity((combX / combLen) * baseSpeed, (combY / combLen) * baseSpeed);
   }
 
+  /** Halts arcade physics velocity immediately (used during dialogue, pause, cutscenes, and hitstop). */
+  stop(): void {
+    const body = this.sprite?.body as Phaser.Physics.Arcade.Body | undefined;
+    if (body) body.setVelocity(0, 0);
+    this.intendedToMove = false;
+  }
+
   private updateStuckRecovery(dt: number, ctx: EnemyUpdateContext): void {
     if (this.unstuckTimer > 0) {
       this.unstuckTimer = Math.max(0, this.unstuckTimer - dt);

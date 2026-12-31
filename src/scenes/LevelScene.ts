@@ -690,6 +690,12 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  private stopEnemies(): void {
+    for (const enemy of this.enemies) {
+      if (enemy.alive) enemy.stop();
+    }
+  }
+
   // =========================================================================
   // MAIN 60 FPS UPDATE LOOP
   // =========================================================================
@@ -711,6 +717,7 @@ export class LevelScene extends Phaser.Scene {
 
     if (this.transitioning || this.modalOpen || services.dialogue.isOpen() || this.phase === 'dead') {
       this.player.stop();
+      this.stopEnemies();
       if (services.dialogue.isOpen() && this.cameraOverride) {
         this.updateCamera(dt, this.player.x, this.player.y);
       }
@@ -721,6 +728,7 @@ export class LevelScene extends Phaser.Scene {
 
     if (this.cutscene.isActive()) {
       this.player.stop();
+      this.stopEnemies();
       this.cutscene.update(dt);
       if (!this.cameras?.main || !this.scene?.isActive()) return;
       this.updateCamera(dt, this.player.x, this.player.y);
@@ -728,6 +736,8 @@ export class LevelScene extends Phaser.Scene {
     }
 
     if (this.combat.hitstopTimer > 0) {
+      this.player.stop();
+      this.stopEnemies();
       this.combat.hitstopTimer = Math.max(0, this.combat.hitstopTimer - dt);
       return;
     }
