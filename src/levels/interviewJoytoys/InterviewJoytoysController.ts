@@ -296,6 +296,8 @@ export class InterviewJoytoysController implements LevelController {
     // Once all 3 Joytoys have been interviewed, Princess's armed enforcers roll in!
     if (count >= 3 && !state.getFlag('ep10b.soldiersSpawned')) {
       state.setFlag('ep10b.soldiersSpawned', true);
+      const p = this.host.getPlayer();
+      this.host.scatterCrowd?.(p.x, p.y, 320);
       this.syncMedicalCenterCast(true);
       dialogue.enqueue(buildPrincessSoldiersConfrontationDialogue(this.callbacks));
     }
@@ -333,22 +335,22 @@ export class InterviewJoytoysController implements LevelController {
     const spawns: PartySpawnConfig[] = [
       {
         id: 'marcus',
-        x: 176,
-        y: 444,
+        x: 184,
+        y: 224,
         angle: 0,
         customProfile: { name: 'Marcus', accentColor: '#38bdf8', accentHex: 0x38bdf8, textureKey: 'char_marcus', combatCapable: false },
       },
       {
         id: 'houston',
-        x: 176,
-        y: 536,
+        x: 184,
+        y: 292,
         angle: 0,
         customProfile: { name: 'Houston', accentColor: '#e2e8f0', accentHex: 0xe2e8f0, textureKey: 'char_houston', combatCapable: false },
       },
       {
         id: 'skye',
-        x: 146,
-        y: 490,
+        x: 138,
+        y: 256,
         angle: 0,
         customProfile: { name: 'Skye', accentColor: '#c084fc', accentHex: 0xc084fc, textureKey: 'char_skye', combatCapable: false },
       },

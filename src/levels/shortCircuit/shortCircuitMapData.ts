@@ -134,6 +134,18 @@ export const SHORT_CIRCUIT_LEVEL_DEFINITION: LevelDefinition = {
         { x: 190, y: 120, text: 'ARGUS INC. // SERVICE EXIT', color: '#38bdf8', fontSize: 10 },
         { x: 620, y: 120, text: 'CURB ACCESS // NO STOPPING', color: '#f43f8e', fontSize: 10 },
       ],
+      crowd: {
+        density: 0.15,
+        maxCount: 8,
+        umbrellaRatio: 0.5,
+        rimColor: 0x38bdf8,
+        secondaryRimColor: 0xf43f8e,
+        lanes: [
+          // Very sparse passers-by along the alley fringe to preserve ambush tension
+          { axis: 'x', start: 80, end: 1040, bandMin: 132, bandMax: 168, minSpeed: 40, maxSpeed: 64, weight: 1 },
+          { axis: 'x', start: 80, end: 1040, bandMin: 460, bandMax: 500, minSpeed: 38, maxSpeed: 60, weight: 0.8 },
+        ],
+      },
     },
   },
 };

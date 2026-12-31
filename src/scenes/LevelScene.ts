@@ -15,6 +15,8 @@ import { WEAPONS } from '@/data/weapons';
 import { CombatSystem } from '@/systems/CombatSystem';
 import { InteractionSystem } from '@/systems/InteractionSystem';
 import { CutsceneSystem } from '@/systems/CutsceneSystem';
+import { CrowdSystem } from '@/systems/CrowdSystem';
+import { TrafficSystem } from '@/systems/TrafficSystem';
 import { NavigationGrid } from '@/systems/NavigationGrid';
 import { Player } from '@/entities/Player';
 import { Enemy } from '@/entities/Enemy';
@@ -61,6 +63,8 @@ export class LevelScene extends Phaser.Scene {
   private combat!: CombatSystem;
   private interactions!: InteractionSystem;
   private cutscene!: CutsceneSystem;
+  private crowd!: CrowdSystem;
+  private traffic!: TrafficSystem;
   private player!: Player;
   private enemies: Enemy[] = [];
   private turret: Turret | null = null;
@@ -135,6 +139,8 @@ export class LevelScene extends Phaser.Scene {
     this.combat = new CombatSystem(this, services.state, services.settingsManager);
     this.interactions = new InteractionSystem(this);
     this.cutscene = new CutsceneSystem();
+    this.crowd = new CrowdSystem(this);
+    this.traffic = new TrafficSystem(this);
 
     // Screen-space HUD/FX graphics
     this.rainGfx = this.add.graphics().setScrollFactor(0).setDepth(75);
@@ -178,6 +184,15 @@ export class LevelScene extends Phaser.Scene {
       },
       setRainOverride: (intensity) => {
         this.rainOverride = intensity;
+      },
+      setCrowdDensity: (density) => {
+        this.crowd.setDensity(density);
+      },
+      scatterCrowd: (originX, originY, radius) => {
+        this.crowd.triggerScatter(originX, originY, radius);
+      },
+      setTrafficDensity: (density) => {
+        this.traffic.setDensity(density);
       },
     };
 
@@ -431,6 +446,8 @@ export class LevelScene extends Phaser.Scene {
     this.turret?.destroy();
     this.turret = null;
     this.combat.clearAll();
+    this.traffic.loadZone(zone.traffic);
+    this.crowd.loadZone(zone.crowd);
 
     this.currentZone = zone;
     this.rainOverride = null;
@@ -683,6 +700,8 @@ export class LevelScene extends Phaser.Scene {
     this.timeSec += dt;
 
     this.updateLightsAndRain(dt);
+    this.traffic.update(dt, this.player.x, this.player.y);
+    this.crowd.update(dt, this.player.x, this.player.y);
     this.updateReticle();
     this.drawMinimap(services.settingsManager.get().showMinimap);
 

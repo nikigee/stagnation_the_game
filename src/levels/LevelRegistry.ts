@@ -51,6 +51,9 @@ export interface LevelHostContext {
   setCameraOverride(x: number, y: number): void;
   clearCameraOverride(): void;
   setRainOverride?(intensity: number | null): void;
+  setCrowdDensity?(density: number): void;
+  scatterCrowd?(originX: number, originY: number, radius?: number): void;
+  setTrafficDensity?(density: number): void;
 }
 
 export interface LevelController {

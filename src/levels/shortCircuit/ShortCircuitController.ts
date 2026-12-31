@@ -127,6 +127,7 @@ export class ShortCircuitController implements LevelController {
 
       if (!this.ambushTriggered && !state.getFlag('act2.done.short_circuit')) {
         this.ambushTriggered = true;
+        this.host.scatterCrowd?.(560, 310, 460);
         this.host.scene.time.delayedCall(420, () => {
           if (!dialogue.isOpen() && !state.getFlag('act2.done.short_circuit')) {
             dialogue.enqueue(buildPrincessSuvAmbushDialogue(this.callbacks));

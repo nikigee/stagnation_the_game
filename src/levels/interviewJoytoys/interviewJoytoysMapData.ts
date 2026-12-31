@@ -21,7 +21,7 @@ export const INTERVIEW_JOYTOYS_LEVEL_DEFINITION: LevelDefinition = {
       rainIntensity: 0.78,
       rainAudioLevel: 0.058,
       musicMode: 'baystate_streets',
-      defaultSpawn: { x: 220, y: 490, angle: 0 },
+      defaultSpawn: { x: 240, y: 256, angle: 0 },
       exteriorRects: [{ x: 0, y: 0, w: 1960, h: 980 }],
       floors: [
         // Rain-soaked wet boulevard asphalt
@@ -84,6 +84,45 @@ export const INTERVIEW_JOYTOYS_LEVEL_DEFINITION: LevelDefinition = {
         { x: 1085, y: 828, text: 'SAKAPUNK // GIVE UP', color: '#00f0ff', fontSize: 10 },
         { x: 1580, y: 828, text: 'TRAUMA TEAM // PLATINUM RESPONSE', color: '#ff2a4b', fontSize: 10 },
       ],
+      crowd: {
+        density: 0.8,
+        maxCount: 110,
+        umbrellaRatio: 0.42,
+        rimColor: 0x38bdf8,
+        secondaryRimColor: 0xf43f8e,
+        lanes: [
+          // North skyscraper promenade two-way pedestrian stream
+          { axis: 'x', start: 64, end: 1896, bandMin: 204, bandMax: 306, minSpeed: 42, maxSpeed: 84, weight: 1.15 },
+          // South skyscraper promenade two-way pedestrian stream
+          { axis: 'x', start: 64, end: 1896, bandMin: 676, bandMax: 786, minSpeed: 38, maxSpeed: 78, weight: 1.05 },
+        ],
+        clusters: [
+          // Outside The Grand Illusion marquee entrance
+          { id: 'grand_illusion_queue', x: 1034, y: 212, radius: 74, maxAgents: 12 },
+          // Hanging around 24/7 Synth-Café
+          { id: 'synth_cafe_group', x: 368, y: 746, radius: 52, maxAgents: 8 },
+          // East neon transit cluster
+          { id: 'east_transit_group', x: 1560, y: 256, radius: 60, maxAgents: 7 },
+        ],
+      },
+      traffic: {
+        density: 0.65,
+        maxCount: 16,
+        lanes: [
+          // Westbound 2-lane carriageway (strictly clear of north Skyway pylon y: 342-386)
+          { id: 'wb_outer', axis: 'x', start: 40, end: 1920, pos: 416, dir: -1, minSpeed: 135, maxSpeed: 195 },
+          { id: 'wb_inner', axis: 'x', start: 40, end: 1920, pos: 460, dir: -1, minSpeed: 165, maxSpeed: 225 },
+          // Eastbound 2-lane carriageway (strictly clear of south Skyway pylon y: 594-638)
+          { id: 'eb_inner', axis: 'x', start: 40, end: 1920, pos: 520, dir: 1, minSpeed: 160, maxSpeed: 220 },
+          { id: 'eb_outer', axis: 'x', start: 40, end: 1920, pos: 564, dir: 1, minSpeed: 130, maxSpeed: 190 },
+        ],
+        crosswalks: [
+          // West crosswalk near Crisis Medical Center & Synth-Café
+          { x: 400, y: 332, width: 52, height: 316, axis: 'vertical' },
+          // Central crosswalk right outside The Grand Illusion
+          { x: 1008, y: 332, width: 52, height: 316, axis: 'vertical' },
+        ],
+      },
     },
   },
 };

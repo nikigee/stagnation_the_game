@@ -406,6 +406,78 @@ export interface ZoneSpawnPoint {
   angle?: number;
 }
 
+export interface CrowdLaneDef {
+  id?: string;
+  /** 'x' = left/right sidewalk stream, 'y' = north/south stream */
+  axis: 'x' | 'y';
+  /** Start/end coordinates along the travel axis */
+  start: number;
+  end: number;
+  /** Perpendicular band min/max coordinate */
+  bandMin: number;
+  bandMax: number;
+  /** Speed range in px/sec */
+  minSpeed?: number;
+  maxSpeed?: number;
+  /** Optional relative weight for density distribution (default 1) */
+  weight?: number;
+}
+
+export interface CrowdClusterDef {
+  id?: string;
+  x: number;
+  y: number;
+  radius: number;
+  /** Base max agents at density=1.0 */
+  maxAgents: number;
+}
+
+export interface CrowdConfig {
+  /** Normalized crowd density scalar (0.0 = empty, 1.0 = packed) */
+  density: number;
+  /** Optional safety cap across all lanes + clusters */
+  maxCount?: number;
+  /** Fraction of agents carrying dark monochrome umbrellas in rainy zones (0..1) */
+  umbrellaRatio?: number;
+  /** Subtle neon rim highlight hex color for readability on dark asphalt */
+  rimColor?: number;
+  /** Optional alternate rim color tint for variety */
+  secondaryRimColor?: number;
+  lanes: CrowdLaneDef[];
+  clusters?: CrowdClusterDef[];
+}
+
+export interface TrafficLaneDef {
+  id?: string;
+  axis: 'x' | 'y';
+  /** Start/end coordinates along the travel axis */
+  start: number;
+  end: number;
+  /** Center coordinate perpendicular to travel axis */
+  pos: number;
+  /** Travel direction along the axis (+1 or -1) */
+  dir: 1 | -1;
+  minSpeed?: number;
+  maxSpeed?: number;
+}
+
+export interface TrafficCrosswalkDef {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  axis: 'horizontal' | 'vertical';
+}
+
+export interface TrafficConfig {
+  /** Normalized traffic density scalar (0.0 = empty, 1.0 = rush hour) */
+  density: number;
+  /** Optional safety cap across all lanes */
+  maxCount?: number;
+  lanes: TrafficLaneDef[];
+  crosswalks?: TrafficCrosswalkDef[];
+}
+
 export interface ZoneDefinition {
   id: string;
   name: string;
@@ -422,6 +494,8 @@ export interface ZoneDefinition {
   props: PropDef[];
   signs: TextSignDef[];
   exteriorRects?: Array<{ x: number; y: number; w: number; h: number }>;
+  crowd?: CrowdConfig;
+  traffic?: TrafficConfig;
 }
 
 export interface LevelDefinition {
